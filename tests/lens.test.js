@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SENSOR, BLUR, hyperfocalM, dofRange, cocMm, blurRadiusPx, safeShutterSeconds, shakeBlurPx,
+  SENSOR, BLUR, hyperfocalM, dofRange, cocMm, blurRadiusPx, safeShutterSeconds, shakeBlurPx, shakeMarginStops, verdictOf,
 } from '../src/sim/lens.js';
 
 const near = (actual, expected, tol, msg = '') =>
@@ -65,6 +65,18 @@ test('安全快门与手持抖动', () => {
   near(shakeBlurPx(1, 50, 4), Math.log2(1 / 0.32) * 1.2, 1e-9, '四挡减震后的慢门');
   assert.equal(shakeBlurPx(30, 50, Infinity), 0, '放在稳固处不抖');
   assert.ok(shakeBlurPx(1 / 2, 50, 0) > shakeBlurPx(1 / 8, 50, 0), '没有减震时快门越慢越抖');
+});
+
+test('手持余量和三档结论（重做 R-22-01，D-44）', () => {
+  // 快门刻度是精确的三分之一挡：标 1/15 的其实是 1/16 秒，标 1/8 的就是 1/8 秒
+  const steady = shakeMarginStops(1 / 16, 120, 4);
+  near(steady, Math.log2((16 / 120) / (1 / 16)), 1e-9, '手稳（减震算 4 挡）、120 mm、标 1/15 秒的余量');
+  assert.equal(verdictOf(steady), 'ok', '手稳、120 mm、1/15 秒：稳');
+  assert.equal(verdictOf(shakeMarginStops(1 / 8, 120, 4)), 'edge', '手稳、120 mm、1/8 秒：边缘（余量不到一挡）');
+  assert.equal(verdictOf(shakeMarginStops(1 / 8, 120, 3)), 'bad', '一般（3 挡）、120 mm、1/8 秒：会糊');
+  assert.equal(verdictOf(shakeMarginStops(1 / 8, 120, 2)), 'bad', '手僵（2 挡）、120 mm、1/8 秒：会糊');
+  assert.equal(verdictOf(Infinity), 'ok', '放在稳固处');
+  assert.equal(verdictOf(NaN), 'bad', '算不出来按会糊处理');
 });
 
 test('传感器参数是 Z5II 的', () => {

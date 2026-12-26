@@ -173,8 +173,9 @@
 ```js
 // 纯计算，Node 里也能跑：
 // evaluateGoals(goals, state) → [{ id, title, passed, checks: [{ key, value, passed, target }] }]
-//   goals  是课文 config 里的 goals 数组，每一项 { id, title, hint?, checks: [...] }
-//   checks 每一项 { key, eq } 或 { key, min, max }（可以只给一端）或 { key, in: [允许值...] }
+//   goals  是课文 config 里的 goals 数组，每一项 { id, title, hint?, checks: [...] }；title 必填
+//   checks 每一项 { key, label, eq } 或 { key, label, min, max }（可以只给一端）或 { key, label, in: [允许值...] }
+//   label 是这一条条件在面板上的名字（必填，课文内容）
 //   key 是组件 getState() 返回对象里的一级字段名
 //   state 里取不到这个字段（undefined）或取到 NaN：这一条不通过，value 显示 "—"
 //   checks 为空、key 不是字符串、eq/min/max/in 一个都没给、eq 与 min/max 混用：抛 Error
@@ -193,7 +194,7 @@
 
 - 阶段 2–6 的互动组件，`config` 里必须有 `goals`，至少 2 个任务、合计至少 3 个条件。
 - 组件为了配合目标，可以在 `getState()` 里多给一级字段（比如 `subjectOnThird: true`、`keptCount: 5`）。这些字段要能转成 JSON。
-- 条件名（`title`）和任务名（`hint`）是课文内容，写在课文里，组件代码里不许出现。
+- 任务名（`title`）、条件名（`label`）和提示（`hint`）是课文内容，写在课文里，组件代码里不许出现。
 
 **判题标准**
 
@@ -471,7 +472,7 @@ durationMin = 12（讲解和互动演示）+ 任务分钟 + 5（副线两段）+
 任务分钟：组件任务 8–12；相机实验室任务 12–18；情景诊所 6
 ```
 
-算出来在 30–45 之间。标出来的数字要能对上这个式子（检查 R-01-6，容差 ±2 分钟）。
+算出来在 30–45 之间。标出来的数字要能对上这个式子（时长里包含写课文的人自己估的任务分钟，没法自动检查：主会话验收时逐课对，容差 ±2 分钟）。
 
 ### 5.8 写一课的步骤（给写课文的人）
 
@@ -1318,7 +1319,7 @@ durationMin = 12（讲解和互动演示）+ 任务分钟 + 5（副线两段）+
 | `workflow-steps` | 每一步可以带 `where`（“在哪点、按什么键”），显示在标题下面；`orderQuiz: true` 时先打乱让人拖回顺序；getState 加 `orderCorrect`、`visited` |
 | `bucket-demo`、`stops-slider` | 不改行为 |
 
-- **判题标准**：每个组件在 `widget-samples.js` 的调试场景里都有一条带 `goals` 的，试玩走到达成条件后任务面板 `data-passed="true"`；R-22-01 `shake-demo` 手僵、120 mm、1/8 秒是 `bad`，手稳是 `ok`；R-22-02 `curve-lab` 的线性预设下 `clippedHigh` 和 0.02 比较的结果和底图一致。
+- **判题标准**：每个组件在 `widget-samples.js` 的调试场景里都有一条带 `goals` 的，试玩走到达成条件后任务面板 `data-passed="true"`；R-22-01（`tests/lens.test.js`）手稳（减震算 4 挡）、120 mm、1/15 秒是 `ok`；手稳 1/8 秒是 `edge`；一般（3 挡）和手僵（2 挡）1/8 秒是 `bad`。余量 = 安全快门比实际快门慢多少挡，够一挡是 `ok`，不到一挡是 `edge`，没有余量是 `bad`（`src/sim/lens.js` 的 `shakeMarginStops`、`verdictOf`）；R-22-02 `curve-lab` 的线性预设下，处理后的高光和暗部溢出比例等于底图的（`getState()` 里另给 `baseClippedHigh`、`baseClippedLow`）。
 
 ### 11.4 第 3 波 R3：课文（子智能体，按阶段并行）
 

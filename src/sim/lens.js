@@ -58,6 +58,17 @@ export function safeShutterSeconds(focalMm, vrStops = 0) {
   return (1 / focalMm) * 2 ** vrStops;
 }
 
+/** 手持余量（挡）：安全快门比实际快门慢多少挡。正数表示还留有余量。放在稳固处时传 vrStops = Infinity。 */
+export function shakeMarginStops(shutterSeconds, focalMm, vrStops = 0) {
+  return -log2(shutterSeconds / safeShutterSeconds(focalMm, vrStops));
+}
+
+/** 手持三档结论（docs/STAGES-2-6.md D-44）：余量够一挡是稳，不到一挡是边缘，没有余量是会糊。 */
+export function verdictOf(marginStops) {
+  if (!(marginStops >= 0)) return 'bad';
+  return marginStops >= 1 ? 'ok' : 'edge';
+}
+
 /** 手持时整帧的模糊半径（像素）。放在稳固处时传 vrStops = Infinity。 */
 export function shakeBlurPx(shutterSeconds, focalMm, vrStops = 0) {
   const safe = safeShutterSeconds(focalMm, vrStops);
