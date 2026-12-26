@@ -278,3 +278,38 @@
 4. 复核所有教学图：0.1 对比图、2.1 焦段组照、2.5 镜头对比图原本就是彩色；1.2–1.9 相机实验室与 1.8 直方图实验室现在都是彩色照片；0.2 的机顶/机背是尼康说明书黑白线图（原件如此）；2.2/2.6 教具是数值卡片和自绘彩色测试图；1.1 水桶、1.5 滑轨无照片。
 
 验证：`npm run test:core` 50/50；`npm run check` 资源清单没有问题（manifest 28 = CREDITS 28）；`npm run test:ui` 273/273；`npm test` 133/133；`npm run test:frame` 27 ms 左右；无头浏览器复核 7 个阶段 1 相机实验室任务仍全部通过（1.2/1.3/1.4/1.6/1.7 两处/1.9），0.2 热区截图与 1.8 夜景彩色直方图截图已目检；控制台无报错。
+
+## 2026-12-26 · 阶段 3–6 全部实现（T18–T28） · 执行者：主会话
+
+背景：负责人要求按阶段 1 的细化粒度完成阶段 3–6 全部实现并完善文档；需要决策的部分由主会话查资料后定，全部完成后再请负责人复核。
+
+改动：
+- 方案文档：新建 `docs/STAGES-3-6.md`（D-28–D-36 决策、9 个新组件契约、25 课清单、素材计划、任务卡 T18–T28、验收命令、实施记录）。
+- 素材（3 张新 CC0 配图，`assets/manifest.json` 与 `CREDITS.md` 同步 +3）：
+  - `figures/time-dawn.jpg`（Andy Li，CC0，Commons `Dawn at Station Amsterdam Sloterdijk 2024-11-30.jpg`）
+  - `figures/time-blue.jpg`（Wilfredo Rodríguez，CC0，Commons `Château Frontenac at blue hour in winter, Quebec City.jpg`）
+  - `figures/bw-street-musician.jpg`（Wilfredo Rodríguez，CC0，Commons `Street musician in central Sao Paulo in black and white.jpg`）
+- 新组件（`src/widgets/`，均已在 `src/widgets/index.js` 注册，`debug/widget-samples.js` 各追加 ≥2 条场景）：
+  - `light-lab.js`：2D 画布静物 + 5 光位预设（正面/45°/90°/135°/逆光）+ 可拖动光源 + 硬软/强度/冷暖滑轨与 ± 步进；`getState { lightX, lightY, hardness, intensity, warmth, position }`。
+  - `time-slider.js`：时刻滑轨 + 预设按钮切换真实照片（清晨/正午/黄金时刻/蓝调/夜晚）；`getState { index, id, label, total }`。
+  - `wb-lab.js`：2500–10000K 白平衡设定滑轨 + 预设，按现场色温与设定色温比值给画面着色；`getState { wbKelvin, sceneKelvin, preset, cast }`。
+  - `color-board.js`：色轮选基色 + 单色/邻近/互补/三角方案与色块；`getState { baseHue, scheme, hues }`。
+  - `workflow-steps.js`：导入→筛选→修改照片→导出→备份五步切换；`getState { index, id, total, visited }`。
+  - `curve-lab.js`：图片按 Catmull-Rom 控制点 LUT 实时变色调 + 可拖动曲线编辑器 + 线性/高调/低调/S 形预设；`getState { preset, points }`。
+  - `form-template.js`：多栏表单 + 字数统计 + 填入示例/清空 + 达标提示，不入 localStorage；`getState { values, filled, total, chars, ok }`。
+  - `contact-sheet.js`：缩略图保留/舍弃切换 + canvas 生成带编号联系表；`getState { kept, total, generated }`。
+  - `sequence-sorter.js`：卡片 ←/→ 移位、到头禁用 + 序号；`getState { order }`。
+- 课文（新建 25 课并在 `data/lessons/index.js` 注册；`data/glossary.js` 追加 26 个阶段 3–6 术语）：
+  - 阶段 3 九课：3.1 光的五个变量（light-lab）、3.2 一天的光线（time-slider 5 时刻）、3.3 硬光与软光（ab-choice 2 组）、3.4 白平衡（wb-lab）、3.5 色彩设计（color-board）、3.6 补光与反光板（table）、3.7 夜景手持（figure time-blue）、3.8 长曝光（table，作业注明需三脚架）、3.9 选修·闪光与滤镜（figure lens-polarizer + table，无作业）。
+  - 阶段 4 五课：4.1 RAW 工作流（workflow-steps）、4.2 直方图与曲线（curve-lab）、4.3 局部与质感（table + 作业）、4.4 黑白观察（hotspot 读片 bw-street-musician）、4.5 输出与打印（checklist 导出前检查）。
+  - 阶段 5 六课（5.1 街头、5.2 建筑与室内、5.3 城市风光与夜景、5.4 近摄与静物、5.5 纪实小专题、5.6 选修·人像）：统一“类型约定 → 三位大师读片（可点击官方/Commons 链接 + 表格）→ 小测 4 题 → 作业卡 → fieldGuide”；每课 3 个已用 curl 核对 200 的链接，不嵌入有版权的近当代作品图。
+  - 阶段 6 五课（6.1 选题与提案、6.2 拍摄与联系表、6.3 编辑与排序、6.4 陈述与输出、6.5 总评图）：form-template 四栏提案、contact-sheet 8 张已有图演示、sequence-sorter 6 张打乱顺序、form-template 陈述（80–300 字）、checklist 八项终检 + 4 题小测；每课都有项目交付卡。
+- 目检后的组件修正：`wb-lab` 滑轨在全宽下不再被挤窄；`contact-sheet` 生成画布的标签改成深色字 + 白底编号胶囊；`curve-lab` 增加 `.cl-stage` 伸缩列，桌面宽度下图片与曲线并排（原来上下堆叠）；`sequence-sorter` 列表改 `flex-wrap: wrap`，6 张卡不再横向截断。
+- 文档：`README.md` 更新阶段 3–6 课程、9 个新组件、45 课/562 项试玩、文档列表和第三方图片许可说明；`docs/STAGES-3-6.md` 补“完成情况”和“实施记录与偏差”；`docs/EXECUTION.md` 顶部补状态注；本日志追加本条。`docs/EXECUTION.md` 历史任务卡未逐条改写。
+
+验证：`npm run test:core` 50/50；`npm test` 133/133；`npm run check` 通过（scene-base 5、depth 5、figure 19、manual 2，共 31 条，manifest 与 CREDITS 同步）；`npm run test:ui` 562/562（45 课全开并走完直觉题/术语/小测/作业清单/标记完成，全部组件调试场景通过，0 控制台错误、0 4xx）；`npm run test:frame` 通过；`npm run verify` 全绿；额外无头浏览器检查 8 个含新组件课程页（3-1、3-2、3-4、4-2、4-4、6-1、6-2、6-3）组件挂载正常、无占位框、0 报错，截图目检通过。
+
+备注/遗留：
+- 阶段 5 读片只给链接不嵌图（D-33）；没有新增场景底图/深度图；`form-template` 内容不持久化（D-34），页面提示用户复制到自己的笔记。
+- 3.3 用已有 `backlit-subject` 与 `window-still` 做硬/软对比；3.7 未复用 time-slider 而用 figure `time-blue`；均在 STAGES-3-6.md 实施记录中注明。
+- 自主决策 D-28–D-36 汇总在 `docs/STAGES-3-6.md` 第 1 节，等负责人最终复核。

@@ -28,8 +28,11 @@
 | figures/focal-35.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 35 mm |
 | figures/focal-50.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 50 mm |
 | figures/focal-72.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 72 mm |
-| figures/lens-polarizer.jpg | Angus MacRae | https://commons.wikimedia.org/wiki/File:Polarizer_Comparison_(4489206505).jpg | CC BY 2.0 | 第 2.5 课偏振镜对比配图 |
+| figures/lens-polarizer.jpg | Angus MacRae | https://commons.wikimedia.org/wiki/File:Polarizer_Comparison_(4489206505).jpg | CC BY 2.0 | 第 2.5 课偏振镜对比配图；第 3.9 课滤镜示例配图 |
 | figures/lens-flare.jpg | Tom Mrazek | https://commons.wikimedia.org/wiki/File:Lens_Flare_(20993747232).jpg | CC BY 2.0 | 第 2.5 课镜头眩光配图 |
 | figures/lens-vignetting.jpg | Bautsch | https://commons.wikimedia.org/wiki/File:Randlichtabfall.Projektion.jpg | CC0 | 第 2.5 课暗角示意配图 |
 | figures/lens-distortion.jpg | Bautsch | https://commons.wikimedia.org/wiki/File:Verzeichnung.Bildkreis.Aberration.jpg | CC0 | 第 2.5 课畸变与色差示意配图 |
 | figures/lens-aperture-diffraction.jpg | Bautsch（原图拼合） | https://commons.wikimedia.org/wiki/File:Stein.Blende.4.jpg（另见 Stein.Blende.8 / Stein.Blende.32） | CC0 | 第 2.5 课衍射模糊对比配图（拼合） |
+| figures/time-dawn.jpg | Andy Li | https://commons.wikimedia.org/wiki/File:Dawn_at_Station_Amsterdam_Sloterdijk_2024-11-30.jpg | CC0 | 第 3.2 课时刻滑块 · 清晨 |
+| figures/time-blue.jpg | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_at_blue_hour_in_winter,_Quebec_City.jpg | CC0 | 第 3.2 课时刻滑块 · 蓝调时刻；第 3.7 课夜景示例配图 |
+| figures/bw-street-musician.jpg | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Street_musician_in_central_Sao_Paulo_in_black_and_white.jpg | CC0 | 第 4.4 课黑白读片标注 |

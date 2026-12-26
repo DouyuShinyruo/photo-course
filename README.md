@@ -21,7 +21,11 @@ npm start          # 本地服务器，打开 http://127.0.0.1:5173/
 - 阶段 0 四课：0.1 眼力、0.2 认识 Z5II、0.3 一次做好的设置、0.4 文件与备份。
 - 阶段 1 十课：1.1 曝光是什么 … 1.10 曝光八步。
 - 阶段 2 六课：2.1 焦段与视角、2.2 景深三要素与超焦距、2.3 对焦模式与区域、2.4 最近对焦与准微距、2.5 镜头的脾气、2.6 稳定。
-- 互动组件：`ab-choice` 对比选择器、`hotspot` 找按键、`checklist` 设置清单、`bucket-demo` 水桶演示、`stops-slider` 等效曝光滑轨、`histogram-lab` 直方图实验室、`camera-lab` 相机实验室（机身、取景、曝光指示、回放、任务）、`focal-sim` 焦段模拟器、`dof-calculator` 景深计算器、`shake-demo` 抖动演示、`quiz` 小测。
+- 阶段 3 九课：3.1 光的五个变量、3.2 一天的光线、3.3 硬光与软光、3.4 白平衡、3.5 配色设计、3.6 补光与反光板、3.7 夜景手持、3.8 长曝光、3.9 选修·闪光与滤镜。
+- 阶段 4 五课：4.1 RAW 工作流、4.2 直方图与曲线、4.3 局部与质感、4.4 黑白观察、4.5 输出与打印。
+- 阶段 5 六课：5.1 街头、5.2 建筑与室内、5.3 城市风光与夜景、5.4 近摄与静物、5.5 纪实小专题、5.6 选修·人像（每课含类型约定、三位大师读片链接、作业与自评）。
+- 阶段 6 五课：6.1 选题与提案、6.2 拍摄与联系表、6.3 编辑与排序、6.4 陈述与输出、6.5 总评图（完整项目：8–12 张成片 + 联系表 + 陈述 + 自评）。
+- 互动组件：`ab-choice` 对比选择器、`hotspot` 找按键 / 读片、`checklist` 设置与导出清单、`bucket-demo` 水桶演示、`stops-slider` 等效曝光滑轨、`histogram-lab` 直方图实验室、`camera-lab` 相机实验室（机身、取景、曝光指示、回放、任务）、`focal-sim` 焦段模拟器、`dof-calculator` 景深计算器、`shake-demo` 抖动演示、`quiz` 小测，以及阶段 3–6 新增的 9 个：`light-lab` 光位实验室、`time-slider` 一天光线滑轨、`wb-lab` 白平衡实验室、`color-board` 配色转盘、`workflow-steps` 工作流步骤、`curve-lab` 曲线实验室、`form-template` 提案 / 陈述模板、`contact-sheet` 联系表生成、`sequence-sorter` 组照排序器。
 
 ## 怎么验证
 
@@ -30,7 +34,7 @@ npm run verify:base   # 50 条核心/数据测试 + 素材清单检查 + 无头�
 npm test              # 133 条单元/契约测试
 npm run test:core     # 只跑核心、外壳、数据校验 50 条
 npm run check         # 素材清单和场景清单校验
-npm run test:ui       # 无头浏览器试玩 14 课和全部组件调试场景，截图到 tools/screenshots/
+npm run test:ui       # 无头浏览器试玩 45 课和全部组件调试场景（562 项检查），截图到 tools/screenshots/
 npm run test:frame    # 画面引擎性能检查，导出九张截图到 tools/screenshots/frame/
 npm run verify        # 全部跑一遍：单元测试、素材校验、试玩、画面引擎
 ```
@@ -106,7 +110,8 @@ docs/                 EXECUTION.md 执行手册、HANDOFF.md 交接、WORKLOG.md
 
 ## 文档
 
-- `docs/EXECUTION.md` 执行手册：规则、接口索引、决策账本、任务卡、内容工作流。
+- `docs/EXECUTION.md` 执行手册：规则、接口索引、决策账本、任务卡、内容工作流（M1 / 阶段 0–2 时期的记录）。
+- `docs/STAGES-3-6.md` 阶段 3–6 细化方案：决策记录 D-28–D-36、9 个新组件契约、25 课清单、素材计划与任务卡 T18–T28。
 - `docs/HANDOFF.md` 交接文件：第 0 波结束时做到哪、还剩什么。
 - `docs/WORKLOG.md` 工作日志：每个任务改了什么、怎么验证的、遇到的坑。
 - 上一级目录的 `photo-course-plan.md`（课程与产品）和 `photo-course-tech-plan.md`（技术方案）。
@@ -115,6 +120,6 @@ docs/                 EXECUTION.md 执行手册、HANDOFF.md 交接、WORKLOG.md
 
 - 代码：PolyForm Noncommercial 1.0.0（完整原文见 `LICENSE`）
 - 课程文字和自己画的图：CC BY-NC-SA 4.0
-- 第三方图片：各自的许可（全部是 CC0 或说明书截图），逐条记在 `assets/manifest.json` 和 `CREDITS.md`
+- 第三方图片：各自的许可（CC0、公有领域、CC BY 2.0 或说明书截图），逐条记在 `assets/manifest.json` 和 `CREDITS.md`；阶段 5 的大师读片只放官方或 Wikimedia Commons 链接，不嵌入有版权的作品图片
 
 都禁止商用。仓库是公开的；相机说明书截图（`assets/manual/`）仅用于个人非盈利学习，版权归 Nikon Corporation。

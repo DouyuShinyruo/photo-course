@@ -250,5 +250,32 @@
     "source": "https://commons.wikimedia.org/wiki/File:Stein.Blende.4.jpg（另见 Stein.Blende.8 / Stein.Blende.32）",
     "license": "CC0",
     "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/time-dawn.jpg",
+    "kind": "figure",
+    "title": "清晨：阿姆斯特丹 Sloterdijk 车站的粉色朝霞",
+    "author": "Andy Li",
+    "source": "https://commons.wikimedia.org/wiki/File:Dawn_at_Station_Amsterdam_Sloterdijk_2024-11-30.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/time-blue.jpg",
+    "kind": "figure",
+    "title": "蓝调时刻：冬天的魁北克芳堤娜城堡",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_at_blue_hour_in_winter,_Quebec_City.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/bw-street-musician.jpg",
+    "kind": "figure",
+    "title": "黑白街头：圣保罗市中心的街头乐手",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "source": "https://commons.wikimedia.org/wiki/File:Street_musician_in_central_Sao_Paulo_in_black_and_white.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
   }
 ]

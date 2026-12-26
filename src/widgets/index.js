@@ -10,6 +10,15 @@ import './camera-lab/index.js';
 import './focal-sim.js';
 import './dof-calculator.js';
 import './shake-demo.js';
+import './light-lab.js';
+import './time-slider.js';
+import './wb-lab.js';
+import './color-board.js';
+import './workflow-steps.js';
+import './curve-lab.js';
+import './form-template.js';
+import './contact-sheet.js';
+import './sequence-sorter.js';
 
 export * from './registry.js';
 export { buildQuizQuestions, createQuizModel } from './quiz.js';
