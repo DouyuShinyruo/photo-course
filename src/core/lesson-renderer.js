@@ -61,9 +61,14 @@ function head(lesson, view) {
 }
 
 function renderSection(section, lesson, view, wrap) {
+  // 副线和阶段收尾课里的段落带 role：左上角加一个小标签，让读者知道这一段是干什么的（D-46）
+  if (section.role) {
+    wrap.dataset.roleSection = section.role;
+    wrap.prepend(el('span', { class: 'role-chip', dataset: { role: 'role-chip' }, text: ROLE_LABELS[section.role] || section.role }));
+  }
   switch (section.type) {
     case 'question':
-      return wrap.append(opener(section));
+      return wrap.append(opener(section, view));
     case 'prose':
       return wrap.append(el('div', { class: 'prose', html: renderTerms(section.html, view.glossary) }));
     case 'figure':
@@ -93,8 +98,8 @@ function placeWidget(type, widgetId, config, lesson, view, wrap) {
   return mountWidget(type, mount, config, { ...view.widgetCtx, lesson, widgetId });
 }
 
-/** 开头那道“先凭直觉选”的题：不记进度，只为让人先想一下。 */
-function opener(section) {
+/** 开头那道“先凭直觉选”的题：不记进度，只为让人先想一下。解析里的 {{术语}} 和正文一样渲染成可点的词。 */
+function opener(section, view) {
   const box = el('div', { class: 'question', dataset: { role: 'opener' } });
   box.append(el('p', { class: 'prompt', text: section.prompt }));
   const options = el('div', { class: 'options' });
@@ -109,7 +114,11 @@ function opener(section) {
         if (Number(btn.dataset.option) === section.answer) btn.dataset.correct = 'true';
       }
       if (i !== section.answer) b.dataset.wrong = 'true';
-      reveal.textContent = (i === section.answer ? '选对了。' : '换个角度想想。') + section.reveal;
+      // 解析是纯文字：先转义再替换术语，课文里写不了的标签不会被当成标签
+      reveal.replaceChildren(
+        el('span', { text: i === section.answer ? '选对了。' : '换个角度想想。' }),
+        el('span', { html: renderTerms(escapeHtml(section.reveal), view.glossary) }),
+      );
       reveal.hidden = false;
     });
     options.append(b);
@@ -117,6 +126,13 @@ function opener(section) {
   box.append(options, reveal);
   return box;
 }
+
+const ROLE_LABELS = {
+  'sideline-a': '构图一小段',
+  'sideline-b': '读片',
+  history: '摄影史',
+  review: '回看',
+};
 
 function figure(section, view) {
   const fig = el('figure', { class: 'figure', dataset: { role: 'figure', src: section.src } });
@@ -153,6 +169,10 @@ function assignment(card, lesson, view) {
     list.append(el('li', {}, el('label', {}, cb, el('span', { text }))));
   });
   body.append(list);
+  // 评图三步的提醒（主计划第 10 节）每次作业都一样，统一加在这里；项目阶段的交付卡可以写 review: false 关掉
+  if (card.review !== false) {
+    body.append(el('p', { class: 'assignment-review', dataset: { role: 'assignment-review' } }, '拍完：按清单自评 → 精选 3–5 张，导出一张联系表 → 发给我评。'));
+  }
   elCard.append(body);
   return elCard;
 }

@@ -51,23 +51,19 @@
     // 每次界面变化后刷新状态显示
     new MutationObserver(printState).observe(mount, { childList: true, subtree: true, attributes: true });
 
-    window.__mount = (type, n = 0) => {
+    function mountWith(type, config, lessonId, widgetId, name) {
       if (handle) handle.destroy();
       store.reset();
-      const sample = (SAMPLES[type] || [])[n];
-      const summary = document.getElementById('summary');
-      if (!sample) {
-        summary.textContent = `组件「${type}」没有第 ${n + 1} 条调试场景。`;
-        return false;
-      }
-      const lesson = LESSONS[sample.lessonId] || { id: 'debug', title: '调试', prereq: [], questions: sample.questions || [] };
-      handle = mountWidget(type, mount, sample.config, {
+      for (const k of Object.keys(results)) delete results[k];
+      const lesson = LESSONS[lessonId] || { id: 'debug', title: '调试', prereq: [], questions: [] };
+      handle = mountWidget(type, mount, config, {
         store,
         lesson,
         list,
-        widgetId: sample.widgetId || 'debug',
+        widgetId: widgetId || 'debug',
         profile: { body: BODY, lens: LENS },
         assetUrl: (rel) => '../assets/' + rel,
+        // 调试台不给清单：组件遇到“清单里找不到的图”要显示占位框而不是报错
         manifest: [],
         glossary: GLOSSARY,
         markResult: (id, result) => { results[id] = result; },
@@ -75,12 +71,34 @@
       });
       window.__widget = handle;
       window.__results = results;
-      summary.textContent = `${type} · 场景 ${n + 1} / ${SAMPLES[type].length}：${sample.name}`;
+      document.getElementById('summary').textContent = name;
       // 让键盘事件有落点：优先聚焦组件里的第一个可聚焦元素
       const focusable = mount.querySelector('[tabindex],button,input,select,textarea');
       if (focusable) focusable.focus();
       else { mount.setAttribute('tabindex', '-1'); mount.focus(); }
       printState();
+      return true;
+    }
+
+    window.__mount = (type, n = 0) => {
+      const sample = (SAMPLES[type] || [])[n];
+      if (!sample) {
+        document.getElementById('summary').textContent = `组件「${type}」没有第 ${n + 1} 条调试场景。`;
+        return false;
+      }
+      return mountWith(type, sample.config, sample.lessonId, sample.widgetId, `${type} · 场景 ${n + 1} / ${SAMPLES[type].length}：${sample.name}`);
+    };
+
+    // 按任意配置挂载（试玩脚本用它来验证课文里相机实验室的任务：给正解要过、给反例要不过）
+    window.__mountConfig = (type, config, lessonId, widgetId) => mountWith(type, config, lessonId, widgetId, `${type} · 课文 ${lessonId} 的 ${widgetId}`);
+
+    // 往实验室的拨盘上打 n 格滚轮（kind 是 'main' 或 'sub'；n 为负是往回打）
+    window.__dial = (kind, n) => {
+      const root = mount.querySelector('.camera-lab');
+      if (!root) return false;
+      for (let i = 0; i < Math.abs(n); i++) {
+        root.dispatchEvent(new WheelEvent('wheel', { deltaY: n > 0 ? 120 : -120, deltaMode: 0, bubbles: true, cancelable: true, shiftKey: kind === 'sub' }));
+      }
       return true;
     };
     window.__samples = (type) => (SAMPLES[type] || []).map((s) => s.name);

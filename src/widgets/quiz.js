@@ -11,7 +11,8 @@
 //   getState() → { index, total, round, done, answers: [{ id, picked, correct }] }
 //     index / total 是本轮里的位置；answers 是所有轮次的作答。
 
-import { el } from '../core/dom.js';
+import { el, escapeHtml } from '../core/dom.js';
+import { renderTerms } from '../core/glossary-ui.js';
 import { pickReviewQuestions } from '../core/review.js';
 import { register } from './registry.js';
 
@@ -134,7 +135,11 @@ function mount(container, config, ctx) {
         }
         box.dataset.answered = String(i);
         box.dataset.correct = String(correct);
-        explain.textContent = (correct ? '答对了。' : '不对。') + q.explain;
+        // 解析是纯文字：先转义再替换术语，和开场题的解析一样
+        explain.replaceChildren(
+          el('span', { text: correct ? '答对了。' : '不对。' }),
+          el('span', { html: renderTerms(escapeHtml(q.explain), ctx.glossary) }),
+        );
         explain.hidden = false;
         nextBtn.textContent = model.index === model.total - 1 ? '看结果' : '下一题';
         nextBtn.hidden = false;

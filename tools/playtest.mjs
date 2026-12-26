@@ -9,11 +9,14 @@ import { createServer, listen } from './serve.mjs';
 import { launchBrowser } from './browser.mjs';
 import { LESSONS } from '../data/lessons/index.js';
 import { SAMPLES } from '../debug/widget-samples.js';
+import { MISSION_SOLUTIONS } from '../debug/mission-solutions.js';
 import { widgetTypes } from '../src/widgets/index.js';
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'screenshots');
 const failures = [];
 let checks = 0;
+// 只跑某几个组件的调试场景：node tools/playtest.mjs --only=crop-frame,timeline（开发某个组件时用）
+const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (cond, message) => {
   checks++;
@@ -42,6 +45,31 @@ async function main() {
 
     // 1. 课程地图和速查表
     await page.setViewport({ width: 1280, height: 800 });
+    if (only.length) {
+      // 只跑指定组件的调试场景（第 5 步），其余全跳过
+      for (const type of only) {
+        await page.goto(base + `debug/widgets.html?w=${encodeURIComponent(type)}`);
+        await page.waitForFunction(() => window.__ready === true, { timeout: 10000 });
+        const names = await page.evaluate((t) => window.__samples(t), type);
+        check(names.length >= 2, `组件 ${type} 在 debug/widget-samples.js 里至少要有两条调试场景`);
+        for (const [n, name] of names.entries()) {
+          const label = `组件 ${type} · ${name}`;
+          await page.evaluate((t, index) => window.__mount(t, index), type, n);
+          for (const step of SAMPLES[type][n].steps) {
+            if ('wait' in step) { await sleep(step.wait); continue; }
+            if ('screenshot' in step) { await page.screenshot({ path: path.join(OUT, 'widgets', `${type}-${step.screenshot}.png`) }); continue; }
+            const result = await page.evaluate((s) => window.__step(s), step);
+            if (!result.ok) {
+              check(false, `${label}：步骤 ${JSON.stringify(step)}\n    ${result.message}`);
+              break;
+            }
+          }
+          noErrors(label);
+        }
+      }
+      finish();
+      return;
+    }
     await page.goto(base + '#/');
     await page.waitForSelector('.map');
     check((await page.$$('.lesson-row[data-lesson]')).length === Object.keys(LESSONS).length, '课程地图上的课数不对');
@@ -92,6 +120,19 @@ async function main() {
       if (await page.$('[data-role="quiz-summary"]')) {
         await click('[data-role="quiz-retry"]').catch(() => {});
       }
+      // R-02-1：直觉题和小测的解析都渲染过了，页面上不该再有没替换的 {{术语}}
+      check(
+        !(await page.evaluate(() => document.body.innerText.includes('{{'))),
+        `${label}：页面上出现了没渲染的 {{`,
+      );
+      // R-03-2：每个作业卡都带评图的页脚（声明了 review: false 的交付卡除外）
+      const reviewExpected = lesson.sections.some((s) => s.type === 'assignment' && s.card.review !== false);
+      const reviewOff = lesson.sections.some((s) => s.type === 'assignment' && s.card.review === false);
+      check(
+        !!(await page.$('[data-role="assignment-review"]')) === reviewExpected,
+        `${label}：作业卡${reviewExpected ? '缺' : '不该有'}评图页脚`,
+      );
+      if (reviewOff && reviewExpected === false) check(true);
 
       // 作业清单和“标记学完”
       if (await page.$('[data-role="assignment-checklist"] input')) {
@@ -161,11 +202,93 @@ async function main() {
     await page.waitForSelector('#view');
     await sleep(300);
     noErrors('画面引擎调试页');
+
+    // 7. 相机实验室的任务：按正解设置要通过，按反解设置要不通过（R-07-03）
+    await page.goto(base + 'debug/widgets.html');
+    await page.waitForFunction(() => window.__ready === true);
+    const mountLab = async (lessonId, section) => {
+      await page.evaluate(
+        (type, config, id, widgetId) => window.__mountConfig(type, config, id, widgetId),
+        section.widget,
+        section.config,
+        lessonId,
+        section.widget,
+      );
+      await page.waitForFunction(() => {
+        const s = window.__widget && window.__widget.getState();
+        return !!(s && s.frame);
+      }, { timeout: 8000 });
+    };
+    const runSolution = async (solution, mission) => {
+      await page.evaluate((set) => window.__widget.setSettings(set), solution.set);
+      if (solution.dial) await page.evaluate(([kind, n]) => window.__dial(kind, n), solution.dial);
+      return page.evaluate((id) => {
+        const m = window.__widget.getState().missions.find((x) => x.id === id);
+        return m ? { passed: m.passed, checks: m.checks.map((c) => `${c.type} ${c.passed ? '✓' : '✗'}`).join(' ') } : null;
+      }, mission);
+    };
+    // 课文还没写到的地方，任务暂时不存在：先记成“待补”，最后合成一项检查，重做完成后必须是 0
+    const pendingMissions = [];
+    for (const [lessonId, items] of Object.entries(MISSION_SOLUTIONS)) {
+      const lesson = LESSONS[lessonId];
+      if (!lesson) {
+        check(false, `任务正解表里有不存在的课：${lessonId}`);
+        continue;
+      }
+      for (const item of items) {
+        const section = lesson.sections.find((s) => s.type === 'widget' && s.id === item.widget);
+        if (!section || !(section.config.missions || []).some((m) => m.id === item.mission)) {
+          pendingMissions.push(`${lessonId}/${item.mission}`);
+          continue;
+        }
+        await mountLab(lessonId, section);
+        const hit = await runSolution(item.pass, item.mission);
+        check(hit && hit.passed === true, `任务 ${lessonId}/${item.mission}：按正解没有通过（${hit ? hit.checks : '找不到这个任务'}）`);
+        const miss = await runSolution(item.fail, item.mission);
+        check(miss && miss.passed === false, `任务 ${lessonId}/${item.mission}：按反解却通过了（${miss ? miss.checks : ''}）`);
+      }
+      noErrors(`任务 ${lessonId}`);
+    }
+    check(pendingMissions.length === 0, `还有 ${pendingMissions.length} 个任务没写进课文：${pendingMissions.join('、')}`);
+
+    // 8. 相机实验室的渲染合帧和按键（R-07-04 到 R-07-06）
+    const anyLesson = Object.values(LESSONS).find((l) => l.sections.some((s) => s.widget === 'camera-lab'));
+    await mountLab(anyLesson.id, { widget: 'camera-lab', config: { sceneId: 'white-facade', initial: { mode: 'S' } } });
+    const lab = () => page.evaluate(() => {
+      const root = document.querySelector('.camera-lab');
+      return { root: !!root, state: window.__widget.getState() };
+    });
+    await page.evaluate(() => window.__widget.setSettings({ mode: 'S', shutterLabel: '1/125', iso: 100, isoAuto: false, ecSteps: 0 }));
+    const before = (await lab()).state.renders;
+    await page.evaluate(() => window.__dial('main', 20));
+    await sleep(120);
+    const after = (await lab()).state.renders;
+    check(after - before <= 10, `R-07-04：连打 20 格滚轮只该重画几次，实际重画了 ${after - before} 次`);
+    await page.evaluate(() => {
+      const root = document.querySelector('.camera-lab');
+      const press = (repeat) => root.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', repeat, bubbles: true, cancelable: true }));
+      press(false);
+      press(true);
+      press(true);
+    });
+    check((await lab()).state.shots === 1, `R-07-05：按住空格只该拍 1 张，实际拍了 ${(await lab()).state.shots} 张`);
+    await page.evaluate(() => {
+      const root = document.querySelector('.camera-lab');
+      root.dispatchEvent(new KeyboardEvent('keydown', { key: 'i', code: 'KeyI', bubbles: true, cancelable: true }));
+    });
+    check(await page.$eval('[data-role="btn-iso"]', (n) => n.dataset.held === 'true'), 'R-07-06：按住 I 键时 ISO 键应该处于按住状态');
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    check(await page.$eval('[data-role="btn-iso"]', (n) => n.dataset.held !== 'true'), 'R-07-06：窗口失焦以后 ISO 键不该还处于按住状态');
+    noErrors('相机实验室（合帧和按键）');
   } finally {
     await browser.close();
     server.close();
   }
 
+  finish();
+}
+
+function finish() {
   console.log(`试玩：共 ${checks} 项检查，通过 ${checks - failures.length} 项。截图在 ${path.relative(process.cwd(), OUT)}\\`);
   if (failures.length) {
     console.error('\n没通过的：');

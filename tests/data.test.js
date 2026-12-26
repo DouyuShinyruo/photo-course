@@ -1,5 +1,6 @@
-// 【第 0 波已通过，不要改】课程数据的校验：每篇课文、术语表、机身镜头档案、亮度表、资源清单。
+// 课程数据的校验：每篇课文、术语表、机身镜头档案、亮度表、资源清单。
 // 课文写错了这里会报，按提示改数据，不要改这个文件。
+// D-01 到 D-07 是第 0 波的。【R 开头的是重做阶段 2–6 时加的（docs/STAGES-2-6.md），由主会话维护。】
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -126,7 +127,12 @@ test('D-07 资源清单', () => {
     assert.ok(KINDS.includes(e.kind), `${where}: kind 只能是 ${KINDS.join(' / ')}`);
     // 说明书截图（manual）可以进仓库，不受许可规则约束；它只能在 manual/ 目录里，别的图不能放进去
     if (e.kind === 'manual') assert.ok(e.file.startsWith('manual/'), `${where}: 说明书截图要放在 manual/ 目录`);
-    else {
+    else if (e.own === true) {
+      // 课程自己画的图随课程内容授权（D-47）：许可必须正好是 CC BY-NC-SA 4.0，作者写“课程自绘”
+      assert.equal(e.license, 'CC BY-NC-SA 4.0', `${where}: 自绘的图许可要写 CC BY-NC-SA 4.0`);
+      assert.equal(e.author, '课程自绘', `${where}: 自绘的图 author 要写“课程自绘”`);
+    } else {
+      assert.notEqual(e.license, 'CC BY-NC-SA 4.0', `${where}: 别人的图不收 CC BY-NC-SA（带相同方式共享）`);
       assert.ok(!e.file.startsWith('manual/'), `${where}: manual/ 目录里的图，kind 必须是 manual`);
       assert.ok(isAllowedLicense(e.license), `${where}: 许可「${e.license}」不能用（只收 CC0、公有领域、CC BY、CC BY-NC）`);
     }
@@ -146,5 +152,160 @@ test('D-07 资源清单', () => {
     if (!/\.(jpe?g|png|webp)$/i.test(p)) continue;
     const rel = path.relative(ASSETS, p).split(path.sep).join('/');
     assert.ok(listed.has(rel), `assets/${rel} 没有登记到 manifest.json`);
+  }
+});
+
+// ── 重做阶段 2–6 加的检查（docs/STAGES-2-6.md 第 3 节、第 5 节）────────────────
+
+/** 一课里所有要作答的题：开场的直觉题加小测题。直觉题没有 id，用 question-N 代替。 */
+const allQuestions = (l) =>
+  l.sections
+    .filter((s) => s.type === 'question')
+    .map((s, i) => ({ id: `question-${i + 1}`, ...s }))
+    .concat(l.questions || []);
+
+/** 复习抽题的数量（D-39）：普通课 1 到 3 道，收尾课 6 道。 */
+const reviewFor = (l) => (l.id.endsWith('-review') ? 6 : Math.min(3, 1 + Math.floor((l.order - 1) / 3)));
+
+test('R-01-1 小测和直觉题的正确答案要错开位置', () => {
+  for (const l of Object.values(LESSONS)) {
+    const qs = allQuestions(l);
+    const counts = [0, 0, 0, 0];
+    for (const q of qs) counts[q.answer] += 1;
+    const limit = Math.max(2, Math.ceil(qs.length / 2));
+    const worst = Math.max(...counts);
+    assert.ok(worst <= limit, `${l.id}: ${qs.length} 道题里有 ${worst} 道的正确答案在同一个位置，上限是 ${limit}`);
+  }
+});
+
+test('R-01-2 正确答案不能总是最长的那个选项', () => {
+  for (const l of Object.values(LESSONS)) {
+    const qs = allQuestions(l);
+    const longest = qs.filter((q) => {
+      const right = q.options[q.answer].length;
+      return q.options.every((o) => o.length <= right) && q.options.filter((o) => o.length === right).length === 1;
+    });
+    assert.ok(longest.length <= qs.length - 2, `${l.id}: ${qs.length} 道题里有 ${longest.length} 道的正确答案是唯一最长的选项，至少要有 2 道不是`);
+  }
+});
+
+test('R-01-3 干扰项不能比正确选项短太多', () => {
+  for (const l of Object.values(LESSONS)) {
+    for (const q of allQuestions(l)) {
+      const right = q.options[q.answer].length;
+      const others = q.options.filter((_, i) => i !== q.answer);
+      const avg = others.reduce((a, o) => a + o.length, 0) / others.length;
+      assert.ok(avg >= right * 0.7, `${l.id} ${q.id}: 干扰项平均 ${avg.toFixed(0)} 字，不到正确选项 ${right} 字的七成`);
+    }
+  }
+});
+
+test('R-01-4 小测题 3 到 4 个互不相同的选项，解析不少于 30 字', () => {
+  for (const l of Object.values(LESSONS)) {
+    for (const q of l.questions || []) {
+      assert.ok(q.options.length >= 3 && q.options.length <= 4, `${l.id} ${q.id}: 选项要有 3 到 4 个，现在是 ${q.options.length} 个`);
+      assert.equal(new Set(q.options).size, q.options.length, `${l.id} ${q.id}: 选项有重复`);
+      assert.ok(q.explain.trim().length >= 30, `${l.id} ${q.id}: 解析太短（${q.explain.trim().length} 字），要说清为什么`);
+    }
+  }
+});
+
+test('R-01-5 复习抽题的数量按规则', () => {
+  for (const l of Object.values(LESSONS)) {
+    const quiz = l.sections.find((s) => s.type === 'quiz');
+    if (!quiz) continue;
+    assert.equal(quiz.review || 0, reviewFor(l), `${l.id}: review 应该是 ${reviewFor(l)}`);
+  }
+});
+
+test('R-03-1 副线段落都带了角色', () => {
+  // 这三课是手法课或选修，没有副线 A
+  const NO_A = new Set(['2-6-stability', '3-9-flash-filters', '4-5-output']);
+  for (const l of Object.values(LESSONS)) {
+    const roles = l.sections.map((s) => s.role);
+    if (l.id === '1-10-review' || (l.stage >= 2 && l.id.endsWith('-review'))) {
+      assert.ok(roles.includes('history'), `${l.id}: 收尾课要有摄影史一讲（role: 'history'）`);
+      assert.ok(roles.includes('review'), `${l.id}: 收尾课要有回看（role: 'review'）`);
+      continue;
+    }
+    if (l.stage < 2) continue;
+    assert.ok(roles.includes('sideline-b'), `${l.id}: 缺读片段落（role: 'sideline-b'）`);
+    if (!NO_A.has(l.id)) assert.ok(roles.includes('sideline-a'), `${l.id}: 缺构图段落（role: 'sideline-a'）`);
+  }
+});
+
+/** 支持任务灯的组件。阶段 2–6 用到它们时必须带 goals。 */
+const GOAL_WIDGETS = new Set([
+  'focal-sim', 'dof-calculator', 'shake-demo', 'light-lab', 'time-slider', 'wb-lab', 'color-board', 'curve-lab',
+  'crop-frame', 'local-lab', 'contact-sheet', 'sequence-sorter', 'form-template', 'booklet-print', 'review-board',
+  'workflow-steps', 'timeline', 'bucket-demo', 'stops-slider', 'histogram-lab',
+]);
+/** 算“有互动”的组件。 */
+const INTERACTIVE_WIDGETS = new Set([...GOAL_WIDGETS, 'camera-lab', 'ab-choice', 'hotspot']);
+
+test('R-05-10 任务灯：阶段 2–6 的互动组件都带 goals，至少 2 个任务、3 个条件', () => {
+  for (const l of Object.values(LESSONS)) {
+    if (l.stage < 2) continue;
+    for (const s of l.sections) {
+      if (s.type !== 'widget' || !GOAL_WIDGETS.has(s.widget)) continue;
+      const goals = s.config.goals || [];
+      const checks = goals.reduce((a, g) => a + (g.checks || []).length, 0);
+      assert.ok(goals.length >= 2 && checks >= 3, `${l.id} 的 ${s.widget}（${s.id}）: goals 要有至少 2 个任务、合计 3 个条件，现在是 ${goals.length} 个任务、${checks} 个条件`);
+      for (const g of goals) {
+        assert.ok(g.id && g.title && Array.isArray(g.checks) && g.checks.length, `${l.id} 的 ${s.id}: 每个任务要有 id、title 和至少一个条件`);
+      }
+    }
+    // 相机实验室：至少一个任务，每个任务至少 3 个条件
+    for (const s of l.sections.filter((x) => x.type === 'widget' && x.widget === 'camera-lab')) {
+      const missions = s.config.missions || [];
+      assert.ok(missions.length >= 1, `${l.id} 的相机实验室（${s.id}）至少要有一个任务`);
+      for (const m of missions) assert.ok((m.conditions || []).length >= 3, `${l.id} 的任务 ${m.id}: 至少 3 个条件`);
+    }
+  }
+});
+
+test('R-03-3 阶段 2–6 每一课都有互动', () => {
+  for (const l of Object.values(LESSONS)) {
+    if (l.stage < 2) continue;
+    const n = l.sections.filter((s) => s.type === 'widget' && INTERACTIVE_WIDGETS.has(s.widget)).length;
+    assert.ok(n >= 1, `${l.id}: 没有互动组件`);
+  }
+});
+
+test('R-06-07 相机实验室的逐课解锁配置（D-41）', () => {
+  const ALL = ['aperture', 'shutter', 'program', 'iso', 'isoAuto', 'ec', 'metering'];
+  const expected = {
+    '1-2-aperture': { modes: ['P', 'A'], controls: ['aperture'] },
+    '1-3-shutter': { modes: ['P', 'S', 'A'], controls: ['aperture', 'shutter'] },
+    '1-4-iso': { modes: ['P', 'S', 'A'], controls: ['aperture', 'shutter', 'iso'] },
+    '1-6-modes': { modes: ['P', 'S', 'A', 'M'], controls: ['aperture', 'shutter', 'program', 'iso'] },
+    '1-7-metering': { modes: ['P', 'S', 'A', 'M'], controls: ['aperture', 'shutter', 'program', 'iso', 'ec', 'metering'] },
+    '1-9-manual-auto-iso': { modes: ['P', 'S', 'A', 'M'], controls: ALL },
+  };
+  for (const l of Object.values(LESSONS)) {
+    for (const s of l.sections.filter((x) => x.type === 'widget' && x.widget === 'camera-lab')) {
+      const u = s.config.unlock;
+      if (expected[l.id]) {
+        assert.deepEqual(u, expected[l.id], `${l.id} 的相机实验室（${s.id}）unlock 配置不对`);
+      } else {
+        assert.equal(u, undefined, `${l.id} 的相机实验室（${s.id}）不应该写 unlock（阶段 2 起全部解锁）`);
+      }
+      if (u) for (const c of u.controls) assert.ok(ALL.includes(c), `${l.id}: 不认识的控件 ${c}`);
+    }
+  }
+});
+
+test('R-09-1 自绘素材的许可规则', () => {
+  assert.equal(isAllowedLicense('CC BY-NC-SA 4.0', true), true);
+  assert.equal(isAllowedLicense('CC0', true), false, '自绘的图不该标 CC0');
+  assert.equal(isAllowedLicense('CC BY-NC-SA 4.0', false), false, '别人的图不收带相同方式共享的');
+  assert.equal(isAllowedLicense('CC BY-NC 4.0', false), true);
+});
+
+test('R-52 镜头规格的口径（D-52）', () => {
+  // 课文里不许把 0.35 米和 120 端绑在一起
+  for (const l of Object.values(LESSONS)) {
+    const text = JSON.stringify(l);
+    assert.ok(!/120\s*(端|mm|毫米)?[^。]{0,12}(靠近到|贴到|最近)|最近对焦距离全焦段约\s*0\.35/.test(text), `${l.id}: 出现了“120 端 + 0.35 米”这种说法（D-52）`);
   }
 });

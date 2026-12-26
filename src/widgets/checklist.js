@@ -2,6 +2,7 @@
 //
 // config: {
 //   title: 清单标题，例如 '出门前'
+//   doneText: 全部勾选后的完成提示，可省略（默认“全部就绪，可以出门了。”）
 //   items: [ { id, text, url? } ]   url 是说明书对应页，可省略；带 url 的项显示“看说明”链接
 // }
 //
@@ -110,7 +111,8 @@ function mount(container, config, ctx) {
     }
 
     if (done) {
-      root.append(el('p', { class: 'checklist-done', dataset: { role: 'checklist-done' }, text: '全部就绪，可以出门了。' }));
+      // 完成提示默认是出门前的那句；别的场合（导出前检查、终检）由课文的 config.doneText 指定
+      root.append(el('p', { class: 'checklist-done', dataset: { role: 'checklist-done' }, text: config.doneText || '全部就绪，可以出门了。' }));
       ctx.markResult(ctx.widgetId, { checked: checked.length, total: items.length, done: true });
     }
   }

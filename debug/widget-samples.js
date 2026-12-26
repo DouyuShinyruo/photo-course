@@ -1,7 +1,10 @@
 // 每个组件的调试场景。试玩脚本（npm run test:ui）会把每个场景都跑一遍，跑不通就不算做完。
 // 新组件至少要有两条场景：一条正常流程，一条边界情况（出错、到头、什么都没有……）。
 // 步骤的写法见 debug/harness.js。这个文件只有数据，Node 里也能导入。
-export const SAMPLES = {
+// 重做期间，各组件新增的调试场景放在 debug/samples/<组件名>.js 里（EXTRA_SAMPLES），和这里的基本场景合并。
+import { EXTRA_SAMPLES } from './samples/index.js';
+
+const BASE = {
   quiz: [
     {
       name: '三题全对',
@@ -938,6 +941,68 @@ export const SAMPLES = {
         { expectCount: '[data-role="playback-panel"][hidden]', equals: 1 },
       ],
     },
+    {
+      name: '逐课解锁：只有 P、A 和光圈',
+      config: {
+        sceneId: 'white-facade',
+        unlock: { modes: ['P', 'A'], controls: ['aperture'] },
+        initial: { mode: 'P', apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100, isoAuto: false, ecSteps: 0 },
+      },
+      lessonId: '0-1-eye',
+      steps: [
+        { wait: 900 },
+        { expectCount: '[data-role="mode-dial"] [data-locked="true"]', equals: 2 },
+        { expectCount: '[data-role="mode-dial"] [data-mode="S"][disabled]', equals: 1 },
+        { expectCount: '[data-role="btn-iso"][data-locked="true"]', equals: 1 },
+        { expectCount: '[data-role="btn-ec"][data-locked="true"]', equals: 1 },
+        { expectCount: '[data-role="btn-metering"][data-locked="true"]', equals: 1 },
+        { expectCount: '[data-role="readout"] [data-locked="true"]', equals: 5 },
+        { click: '[data-role="mode-dial"] [data-mode="S"]' },
+        { expect: 'camera.mode', equals: 'P' },
+        { expect: 'resolved.apertureLabel', equals: 'f/11' },
+        { wheel: 120, target: '.camera-lab' },
+        { expect: 'resolved.apertureLabel', equals: 'f/11' },
+        { click: '[data-role="btn-iso"]' },
+        { wheel: 120, target: '.camera-lab' },
+        { expect: 'camera.isoIdx', equals: 0 },
+        { click: '[data-role="btn-ec"]' },
+        { wheel: 120, target: '.camera-lab' },
+        { expect: 'camera.ec', equals: 0 },
+        { click: '[data-role="mode-dial"] [data-mode="A"]' },
+        { expect: 'camera.mode', equals: 'A' },
+        { expect: 'resolved.apertureLabel', equals: 'f/5.6' },
+        { click: '[data-role="dial-sub"] [data-dir="1"]' },
+        { expect: 'resolved.apertureLabel', equals: 'f/6.3' },
+        { screenshot: 'unlock-p-a-aperture' },
+      ],
+    },
+    {
+      name: '逐课解锁：S 挡和快门已解锁，曝光补偿还锁着',
+      config: {
+        sceneId: 'white-facade',
+        unlock: { modes: ['P', 'S', 'A', 'M'], controls: ['aperture', 'shutter', 'program', 'iso'] },
+        initial: { mode: 'S', apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100, isoAuto: false, ecSteps: 0 },
+      },
+      lessonId: '0-1-eye',
+      steps: [
+        { wait: 900 },
+        { expectCount: '[data-role="mode-dial"] [data-locked="true"]', equals: 0 },
+        { expectCount: '[data-role="btn-ec"][data-locked="true"]', equals: 1 },
+        { expectCount: '[data-role="btn-metering"][data-locked="true"]', equals: 1 },
+        { expectCount: '[data-role="readout"] [data-locked="true"]', equals: 3 },
+        { click: '[data-role="dial-main"] [data-dir="-1"]' },
+        { expect: 'resolved.shutterLabel', equals: '1/80' },
+        { click: '[data-role="btn-ec"]' },
+        { expectCount: '[data-role="btn-ec"][data-held="true"]', equals: 0 },
+        { wheel: 120, target: '.camera-lab' },
+        { expect: 'camera.ec', equals: 0 },
+        { expect: 'resolved.shutterLabel', equals: '1/60' },
+        { click: '[data-role="btn-iso"]' },
+        { expectCount: '[data-role="btn-iso"][data-held="true"]', equals: 1 },
+        { wheel: 120, target: '.camera-lab' },
+        { expect: 'camera.isoIdx', equals: 1 },
+      ],
+    },
   ],
   'focal-sim': [
     {
@@ -1760,3 +1825,11 @@ export const SAMPLES = {
     },
   ],
 };
+
+
+// 基本场景在前，各组件自己的额外场景在后
+export const SAMPLES = Object.fromEntries(
+  Object.entries(BASE).map(([type, list]) => [type, [...list, ...(EXTRA_SAMPLES[type] || [])]]),
+);
+// 新组件没有基本场景，额外场景就是它的全部场景
+for (const [type, list] of Object.entries(EXTRA_SAMPLES)) if (!BASE[type]) SAMPLES[type] = list.slice();

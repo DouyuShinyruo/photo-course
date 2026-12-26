@@ -15,7 +15,27 @@
 // 回放：按快门存下这一帧；按回放键切换回放面板（RGB 直方图 + 高光闪烁）；不自动播放动画。
 // 任务：每次画面更新用 metrics.evaluateMission 判定，条件逐条亮灯；有任务通过时调用
 //       ctx.markResult(widgetId, { passed: [通过的任务 id...] })。
-// getState() → { camera, resolved, frame, stats, playing: false,
+//
+// 【重做 R06 / R07，docs/STAGES-2-6.md 4.2、4.3】
+// config.unlock = { modes: [...], controls: [...] }   两项都可省略，省略的那项是“全锁”（D-41）
+//   modes    允许用的挡位，是 'P' 'S' 'A' 'M' 的子集
+//   controls 允许用的控件，是这七个名字的子集，每个控件管一件事：
+//            'aperture' A、M 挡下的副指令拨盘    'shutter' S、M 挡下的主指令拨盘
+//            'program' P 挡下的主指令拨盘（柔性程序）
+//            'iso' 按住 ISO 键转主拨盘            'isoAuto' 按住 ISO 键转副拨盘
+//            'ec' 按住 ± 键转拨盘                 'metering' 测光按钮
+//   没写 unlock：全部解锁。名字不认识：mount 时抛 Error。
+//   锁着的挡位按钮和按键 disabled，带 data-locked="true"；读数里对应的值也带 data-locked="true"；
+//   对它的滚轮、键盘操作被忽略；鼠标停上去的 title 是 config.lockText（默认“学到后面的课才解锁”）。
+// 取景画面：场景没有运动主体时时间固定在 LIVE_TIME。有运动主体（scene.moving 且带 sprite）时，
+//   按键行多一个 [data-role="lab-play"]（“动起来 / 停下”），点了时间才往前走（组件规则 3：用户没操作之前
+//   不自动播放），画面每 3 个动画帧重画一次。
+// 性能：每一次输入只同步更新相机状态和读数；整帧渲染合并到下一个动画帧。
+//   getState() 发现还有没画的帧会先画再返回，所以读完状态立刻读到的是最新的。
+// 调试用：返回值里多一个 setSettings({ mode, apertureLabel, shutterLabel, iso, isoAuto, ecSteps, metering })，
+//   直接把相机设成指定的状态（试玩脚本用它来验证每个任务“能过的解”）。
+//
+// getState() → { camera, resolved, frame, stats, playing, time, renders,
 //                lastShot: { frame, stats, resolved } | null,
 //                missions: [{ id, passed, checks }] }
 
@@ -45,6 +65,11 @@ const HEIGHT = 320;
 // 取景画面里的场景时间：让 street-noon 的行人停在画面中间附近，慢门拖影看得见。
 const LIVE_TIME = 1.5;
 const LIVE_SEED = 1;
+// 逐课解锁里认识的控件（D-41）
+const UNLOCK_CONTROLS = ['aperture', 'shutter', 'program', 'iso', 'isoAuto', 'ec', 'metering'];
+const LOCK_TEXT = '学到后面的课才解锁';
+// 播放时每 3 个动画帧画一次，大约每秒 20 帧
+const PLAY_EVERY = 3;
 
 const CSS = `
   .camera-lab { display: flex; flex-direction: column; gap: 12px; outline: none; }
@@ -91,6 +116,12 @@ const CSS = `
   .camera-lab .cl-playback [data-role="playback-histogram"] { background: var(--paper); }
   .camera-lab .cl-playback-status { margin: 0; font-size: 14px; color: var(--muted); }
   .camera-lab .cl-error { color: var(--c-meter); margin: 0; }
+  /* 逐课解锁：锁着的控件变灰、带锁形标记 */
+  .camera-lab [data-locked="true"] { opacity: 0.45; cursor: not-allowed; }
+  .camera-lab .cl-mode-dial button[data-locked="true"]::after { content: " 🔒"; font-size: 11px; }
+  .camera-lab .cl-key[data-locked="true"]::after { content: " 🔒"; font-size: 11px; }
+  .camera-lab .cl-readout [data-locked="true"] { color: #6b7480 !important; }
+  .camera-lab .cl-btn[data-role="lab-play"][data-playing="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 `;
 
 const CONDITION_LABELS = {
@@ -164,6 +195,14 @@ function mount(container, config, ctx) {
   const on = (node, type, fn, opts) => node.addEventListener(type, fn, { signal: ac.signal, ...opts });
   const sceneId = config.sceneId || 'synth';
   const missionDefs = Array.isArray(config.missions) ? config.missions : [];
+  // 逐课解锁（D-41）。mount 时就把名字查一遍，不认识的直接抛错，不要静默当成全解锁。
+  const unlock = config.unlock ? { modes: config.unlock.modes || [], controls: config.unlock.controls || [] } : null;
+  if (unlock) {
+    for (const m of unlock.modes) if (!MODES.includes(m)) throw new Error(`unlock.modes 里有不认识的挡位：${m}`);
+    for (const c of unlock.controls) if (!UNLOCK_CONTROLS.includes(c)) throw new Error(`unlock.controls 里有不认识的控件：${c}`);
+  }
+  const lockText = config.lockText || LOCK_TEXT;
+  const locked = (name) => unlock !== null && !unlock.controls.includes(name);
   let camera = createCamera(config.initial || {});
   let sceneObj = null;
   let engine = null;
@@ -180,6 +219,16 @@ function mount(container, config, ctx) {
   let playbackTimer = null;
   let playbackBase = null;
   let playbackOverlay = null;
+  // 渲染合帧与播放（见文件头“性能”“取景画面”）
+  let renderPending = false;
+  let renderRaf = null;
+  let playing = false;
+  let playRaf = null;
+  let playLast = 0;
+  let playFrame = 0;
+  let sceneTime = LIVE_TIME;
+  let renders = 0;
+  let shots = 0;
 
   // ---------- DOM ----------
   const liveCanvas = el('canvas', { class: 'cl-live-canvas', width: WIDTH, height: HEIGHT });
@@ -211,9 +260,14 @@ function mount(container, config, ctx) {
   const modeDial = el('div', { class: 'cl-mode-dial', dataset: { role: 'mode-dial' } });
   for (const mode of MODES) {
     const b = el('button', { type: 'button', dataset: { mode }, text: mode });
+    if (unlock && !unlock.modes.includes(mode)) {
+      b.disabled = true;
+      b.dataset.locked = 'true';
+      b.title = lockText;
+    }
     on(b, 'click', () => {
       camera = setMode(camera, mode);
-      update();
+      requestUpdate();
     });
     modeButtons[mode] = b;
     modeDial.append(b);
@@ -236,12 +290,24 @@ function mount(container, config, ctx) {
   );
   const dialRow = el('div', { class: 'cl-row' }, el('span', { class: 'cl-label' }, '拨盘'), mainDial, subDial);
 
+  const lockButton = (b, isLocked) => {
+    if (!isLocked) return;
+    b.disabled = true;
+    b.dataset.locked = 'true';
+    b.title = lockText;
+  };
   const btnIso = el('button', { class: 'cl-key', type: 'button', dataset: { role: 'btn-iso' } }, 'ISO');
   const btnEc = el('button', { class: 'cl-key', type: 'button', dataset: { role: 'btn-ec' } }, '±');
   const btnMeter = el('button', { class: 'cl-key', type: 'button', dataset: { role: 'btn-metering' } }, '测光');
+  lockButton(btnIso, locked('iso') && locked('isoAuto'));
+  lockButton(btnEc, locked('ec'));
+  lockButton(btnMeter, locked('metering'));
+  // 场景有运动主体时才显示（见文件头“取景画面”）
+  const btnPlay = el('button', { class: 'cl-btn', type: 'button', dataset: { role: 'lab-play', playing: 'false' } }, '▶ 动起来');
+  btnPlay.hidden = true;
   const btnShutter = el('button', { class: 'cl-btn-primary', type: 'button', dataset: { role: 'shutter' } }, '快门');
   const btnPlayback = el('button', { class: 'cl-btn', type: 'button', dataset: { role: 'playback' } }, '回放');
-  const keyRow = el('div', { class: 'cl-row' }, el('span', { class: 'cl-label' }, '按键'), btnIso, btnEc, btnMeter, btnShutter, btnPlayback);
+  const keyRow = el('div', { class: 'cl-row' }, el('span', { class: 'cl-label' }, '按键'), btnIso, btnEc, btnMeter, btnPlay, btnShutter, btnPlayback);
   const body = el('div', { class: 'cl-body' }, modeRow, dialRow, keyRow);
 
   const missionPanel = el('div', { class: 'cl-missions', dataset: { role: 'mission-panel' }, hidden: true });
@@ -350,6 +416,17 @@ function mount(container, config, ctx) {
     const m = BODY.metering.find((x) => x.id === camera.metering);
     readoutValues.metering.textContent = m ? m.label : camera.metering;
     btnMeter.textContent = `测光：${m ? m.label : camera.metering}`;
+    // 锁着的控件，读数里对应的值也标出来
+    const dim = (key, name) => {
+      if (locked(name)) readoutValues[key].dataset.locked = 'true';
+      else delete readoutValues[key].dataset.locked;
+    };
+    dim('aperture', 'aperture');
+    dim('shutter', 'shutter');
+    dim('iso', 'iso');
+    dim('iso-auto', 'isoAuto');
+    dim('ec', 'ec');
+    dim('metering', 'metering');
     for (const [mode, btn] of Object.entries(modeButtons)) {
       if (mode === camera.mode) btn.dataset.current = 'true';
       else delete btn.dataset.current;
@@ -403,40 +480,93 @@ function mount(container, config, ctx) {
     }
   }
 
-  function update() {
+  /** 同步部分：按当前相机状态算出曝光结果，更新读数和曝光指示。便宜，每次输入都做。 */
+  function syncState() {
     drawReadout();
     if (!engine) {
       drawIndicator();
-      return;
+      return false;
     }
     const ev100 = currentEv100();
     liveEv100 = ev100;
     if (ev100 === null) {
       drawIndicator();
-      return;
+      return false;
     }
     resolved = resolve(camera, { ev100 });
+    drawReadout();
+    drawIndicator();
+    return true;
+  }
+
+  /** 昂贵的部分：画一帧取景画面、判任务。只在动画帧里做。 */
+  function renderFrame() {
+    if (!engine || !resolved) return;
     let out = null;
     try {
-      out = engine.render({ resolved, time: LIVE_TIME, seed: LIVE_SEED, support: 'handheld' });
+      out = engine.render({ resolved, time: sceneTime, seed: LIVE_SEED, support: 'handheld' });
+      renders += 1;
     } catch (err) {
       errorText.textContent = '画面渲染失败：' + err.message;
       errorText.hidden = false;
     }
     liveOut = out;
     if (out) drawToCanvas(liveCanvas, out.data);
-    drawReadout();
-    drawIndicator();
     if (out) paintMissions(out);
+  }
+
+  function cancelRender() {
+    renderPending = false;
+    if (renderRaf !== null) {
+      cancelAnimationFrame(renderRaf);
+      renderRaf = null;
+    }
+  }
+
+  /** 有没画的帧就现在画。getState() 和按快门之前调用，保证读到的、拍下的都是最新的。 */
+  function flushRender() {
+    if (!renderPending) return;
+    cancelRender();
+    renderFrame();
+  }
+
+  /** 每次输入之后调：状态立刻更新，画面合并到下一个动画帧。 */
+  function requestUpdate() {
+    if (!syncState()) return;
+    renderPending = true;
+    if (renderRaf === null) {
+      renderRaf = requestAnimationFrame(() => {
+        renderRaf = null;
+        if (renderPending) {
+          renderPending = false;
+          renderFrame();
+        }
+      });
+    }
+  }
+
+  /** 当前挡位下、按住哪个键时，这个拨盘管的是哪一件事。什么都不管时返回 null。 */
+  function dialControl(kind) {
+    if (held.iso) return kind === 'main' ? 'iso' : 'isoAuto';
+    if (held.ec) return 'ec';
+    if (kind === 'main') {
+      if (camera.mode === 'S' || camera.mode === 'M') return 'shutter';
+      if (camera.mode === 'P') return 'program';
+      return null;
+    }
+    return camera.mode === 'A' || camera.mode === 'M' ? 'aperture' : null;
   }
 
   // ---------- 拨盘操作 ----------
   function dial(kind, dir) {
+    // 按“这个拨盘现在管哪一件事”判断锁没锁，不按拨盘本身判断
+    const control = dialControl(kind);
+    if (control !== null && locked(control)) return;
     const ev100 = currentEv100();
     if (ev100 === null) return;
     const sceneArg = { ev100 };
     camera = kind === 'main' ? rotateMainDial(camera, dir, sceneArg, held) : rotateSubDial(camera, dir, sceneArg, held);
-    update();
+    requestUpdate();
   }
 
   function dialClick(kind) {
@@ -453,7 +583,7 @@ function mount(container, config, ctx) {
     const idx = BODY.metering.findIndex((m) => m.id === camera.metering);
     const next = BODY.metering[(idx + 1) % BODY.metering.length].id;
     camera = setMetering(camera, next);
-    update();
+    requestUpdate();
   });
 
   // ---------- 滚轮和键盘 ----------
@@ -470,6 +600,11 @@ function mount(container, config, ctx) {
   );
 
   on(root, 'keydown', (e) => {
+    // 按住不放时系统会连发 keydown：快门不能跟着连拍，按住的键置一次就够
+    if (e.repeat) {
+      if (e.code === 'Space' || e.key === ' ') e.preventDefault();
+      return;
+    }
     if (e.code === 'Space' || e.key === ' ') {
       e.preventDefault();
       takeShot();
@@ -477,15 +612,23 @@ function mount(container, config, ctx) {
     }
     if (e.code === 'KeyI' || e.key === 'i' || e.key === 'I') {
       e.preventDefault();
+      if (locked('iso') && locked('isoAuto')) return;
       keyHeld.iso = true;
       applyHeld();
       return;
     }
     if (e.code === 'KeyE' || e.key === 'e' || e.key === 'E') {
       e.preventDefault();
+      if (locked('ec')) return;
       keyHeld.ec = true;
       applyHeld();
     }
+  });
+  // 窗口失焦时收不到 keyup：把键盘按住的状态复位，免得回来以后一直处于“按住”
+  on(window, 'blur', () => {
+    keyHeld.iso = false;
+    keyHeld.ec = false;
+    applyHeld();
   });
   on(root, 'keyup', (e) => {
     if (e.code === 'KeyI' || e.key === 'i' || e.key === 'I') {
@@ -589,7 +732,10 @@ function mount(container, config, ctx) {
 
   function takeShot() {
     if (!engine || !resolved) return;
-    const out = engine.render({ resolved, time: LIVE_TIME, seed: LIVE_SEED, support: 'handheld' });
+    flushRender();
+    // 拍下的是按下快门那一刻的画面：播放中就是当时的场景时间
+    const out = engine.render({ resolved, time: sceneTime, seed: LIVE_SEED, support: 'handheld' });
+    shots += 1;
     shotOut = out;
     shotResolved = { ...resolved };
     if (playbackOpen) {
@@ -600,13 +746,53 @@ function mount(container, config, ctx) {
   }
   on(btnShutter, 'click', takeShot);
 
+  // ---------- 运动主体：播放 ----------
+  function stopPlayLoop() {
+    if (playRaf !== null) {
+      cancelAnimationFrame(playRaf);
+      playRaf = null;
+    }
+  }
+
+  function playLoop(now) {
+    playRaf = null;
+    if (!playing || destroyed) return;
+    // 场景时间按真实时间往前走；画面每 PLAY_EVERY 帧重画一次
+    sceneTime += Math.min(0.1, Math.max(0, (now - playLast) / 1000));
+    playLast = now;
+    playFrame += 1;
+    if (playFrame % PLAY_EVERY === 0) renderFrame();
+    playRaf = requestAnimationFrame(playLoop);
+  }
+
+  function setPlaying(next) {
+    if (next === playing) return;
+    playing = next;
+    btnPlay.dataset.playing = String(playing);
+    btnPlay.textContent = playing ? '⏸ 停下' : '▶ 动起来';
+    if (playing) {
+      playLast = performance.now();
+      playFrame = PLAY_EVERY - 1;
+      playRaf = requestAnimationFrame(playLoop);
+    } else {
+      stopPlayLoop();
+      // 停下时按停下那一刻的画面把任务面板重判一遍
+      renderFrame();
+    }
+  }
+
+  on(btnPlay, 'click', () => setPlaying(!playing));
+
   // ---------- 加载场景 ----------
   loadScene(sceneId)
     .then(({ scene, assets }) => {
       if (destroyed) return;
       sceneObj = scene;
+      sceneTime = LIVE_TIME;
       engine = createFrameEngine(scene, assets, { width: WIDTH, height: HEIGHT });
-      update();
+      // 有运动主体才给播放按钮；没有的话时间一直停在 LIVE_TIME
+      btnPlay.hidden = !(scene.moving && assets.sprite);
+      requestUpdate();
     })
     .catch((err) => {
       if (destroyed) return;
@@ -621,18 +807,30 @@ function mount(container, config, ctx) {
   return {
     destroy() {
       destroyed = true;
+      playing = false;
+      stopPlayLoop();
+      cancelRender();
       stopPlaybackBlink();
       ac.abort();
       if (engine) engine.dispose();
       container.replaceChildren();
     },
+    /** 调试用：直接把相机设成指定的状态（字段同 config.initial）。 */
+    setSettings(partial = {}) {
+      camera = createCamera({ ...readout(camera), ...partial });
+      requestUpdate();
+    },
     getState() {
+      flushRender();
       return {
         camera: { ...camera },
         resolved: resolved ? { ...resolved } : null,
         frame: liveOut ? { ...liveOut.frame, blurPx: { ...liveOut.frame.blurPx } } : null,
         stats: liveOut ? { ...liveOut.stats } : null,
-        playing: false,
+        playing,
+        time: Math.round(sceneTime * 1000) / 1000,
+        renders,
+        shots,
         lastShot: shotOut
           ? { frame: { ...shotOut.frame, blurPx: { ...shotOut.frame.blurPx } }, stats: { ...shotOut.stats }, resolved: { ...shotResolved } }
           : null,

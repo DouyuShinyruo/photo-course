@@ -53,6 +53,12 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; }
 .badge-draft { background: #fff3cd; color: #7a5a00; border: 1px solid #f0d98c; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
 
 .section { margin-top: 32px; }
+/* 副线和收尾课的段落带一个小标签（D-46） */
+.section[data-role-section] { position: relative; padding-top: 26px; }
+.role-chip { position: absolute; top: 0; left: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--paper); background: var(--accent); padding: 0 8px; border-radius: 999px; line-height: 20px; }
+.section[data-role-section="sideline-b"] .role-chip,
+.section[data-role-section="history"] .role-chip { background: var(--c-iso); }
+.section[data-role-section="review"] .role-chip { background: var(--c-meter); }
 .prose p { margin: 0 0 1em; }
 .prose h2 { font-size: 22px; margin: 8px 0 12px; }
 .prose h3 { font-size: 18px; margin: 8px 0 8px; }
@@ -137,6 +143,7 @@ table.data th { background: #f1eee7; }
 
 /* 实拍作业 */
 .assignment-card .constraints { padding-left: 1.2em; }
+.assignment-review { margin: 14px 0 0; padding: 8px 12px; border-left: 4px solid var(--c-ec); background: #eef8f2; border-radius: 0 8px 8px 0; font-size: 15px; }
 .checklist { list-style: none; padding: 0; margin: 10px 0 0; }
 .checklist label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; padding: 4px 0; }
 .lesson-row.empty { color: var(--muted); }

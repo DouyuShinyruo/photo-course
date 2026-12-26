@@ -51,8 +51,12 @@ for (const e of manifest) {
   } else if (e?.kind && e.kind !== 'manual' && e.file.startsWith('manual/')) {
     problems.push(`${where}：manual/ 目录里的图，kind 必须是 manual`);
   }
-  // 说明书截图（manual）不受许可规则约束，其余图片只收 CC0、公有领域、CC BY、CC BY-NC
-  if (e?.license && e?.kind !== 'manual' && !isAllowedLicense(e.license)) {
+  // 说明书截图（manual）不受许可规则约束；课程自己画的图（own: true）必须是 CC BY-NC-SA 4.0（D-47）；
+  // 其余图片只收 CC0、公有领域、CC BY、CC BY-NC
+  if (e?.kind !== 'manual' && e?.own === true) {
+    if (e.license !== 'CC BY-NC-SA 4.0') problems.push(`${where}：自绘的图（own: true）许可要写 CC BY-NC-SA 4.0`);
+    if (e.author !== '课程自绘') problems.push(`${where}：自绘的图 author 要写“课程自绘”`);
+  } else if (e?.license && e?.kind !== 'manual' && !isAllowedLicense(e.license)) {
     problems.push(`${where}：许可「${e.license}」不能用，只收 CC0、公有领域、CC BY、CC BY-NC`);
   }
   if (e?.accessed && !/^\d{4}-\d{2}-\d{2}$/.test(e.accessed)) problems.push(`${where}：accessed 要写成 YYYY-MM-DD`);

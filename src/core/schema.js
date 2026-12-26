@@ -4,6 +4,8 @@
 export const LESSON_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const QUESTION_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const SECTION_TYPES = Object.freeze(['question', 'prose', 'figure', 'widget', 'keyidea', 'assignment', 'quiz', 'table']);
+// 段落的“角色”（可省略）：标出三条副线和阶段收尾课里的段落，让它们能被程序检查（D-46，docs/STAGES-2-6.md 3.4）
+export const SECTION_ROLES = Object.freeze(['sideline-a', 'sideline-b', 'history', 'review']);
 export const STATUSES = Object.freeze(['draft', 'ready']);
 
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -53,6 +55,7 @@ export function validateLesson(lesson, opts = {}) {
       const at = `第 ${i + 1} 段（${s && s.type}）`;
       if (!isObj(s)) return bad(`${at} 不是对象`);
       if (!SECTION_TYPES.includes(s.type)) return bad(`${at} 未知的段落类型`);
+      if (s.role != null && !SECTION_ROLES.includes(s.role)) bad(`${at} role 只能是 ${SECTION_ROLES.join(' / ')}`);
       switch (s.type) {
         case 'question':
           if (!isText(s.prompt)) bad(`${at} 缺 prompt`);
@@ -156,13 +159,18 @@ export function assetRefs(lesson) {
   return [...refs];
 }
 
-/** 正文里用到的术语 id（{{术语}} 写法）。 */
+/** 课文里用到的术语 id（{{术语}} 写法）。正文、直觉题的解析、小测的解析都算——这三处的术语都会渲染成可点的词。 */
 export function termIds(lesson) {
   const ids = new Set();
+  const collect = (text) => {
+    if (typeof text !== 'string') return;
+    for (const m of text.matchAll(/\{\{([a-z0-9-]+)\}\}/g)) ids.add(m[1]);
+  };
   for (const s of lesson.sections || []) {
-    if (isObj(s) && s.type === 'prose' && typeof s.html === 'string') {
-      for (const m of s.html.matchAll(/\{\{([a-z0-9-]+)\}\}/g)) ids.add(m[1]);
-    }
+    if (!isObj(s)) continue;
+    if (s.type === 'prose') collect(s.html);
+    if (s.type === 'question') collect(s.reveal);
   }
+  for (const q of lesson.questions || []) if (isObj(q)) collect(q.explain);
   return ids;
 }

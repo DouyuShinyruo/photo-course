@@ -129,10 +129,11 @@ function mount(container, config, ctx) {
   on(img, 'load', () => {
     // 图真正加载成功才放热区，加载失败时图上什么都不留
     spots.forEach((spot, i) => {
+      // 无障碍名称只说“第几个位置”，不写答案：答案要学员自己选
       const b = el('button', {
         class: 'hotspot-spot',
         type: 'button',
-        'aria-label': spot.label || '',
+        'aria-label': `位置 ${i + 1}`,
         dataset: { spot: String(i) },
         style: `left:${(Number(spot.x) || 0) * 100}%;top:${(Number(spot.y) || 0) * 100}%;width:${(Number(spot.r) || 0) * 200}%;`,
       });

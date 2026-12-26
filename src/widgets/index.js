@@ -19,6 +19,11 @@ import './curve-lab.js';
 import './form-template.js';
 import './contact-sheet.js';
 import './sequence-sorter.js';
+import './crop-frame.js';
+import './timeline.js';
+import './booklet-print.js';
+import './review-board.js';
+import './local-lab.js';
 
 export * from './registry.js';
 export { buildQuizQuestions, createQuizModel } from './quiz.js';
