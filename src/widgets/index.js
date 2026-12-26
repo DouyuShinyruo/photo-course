@@ -7,6 +7,9 @@ import './stops-slider.js';
 import './bucket-demo.js';
 import './histogram-lab.js';
 import './camera-lab/index.js';
+import './focal-sim.js';
+import './dof-calculator.js';
+import './shake-demo.js';
 
 export * from './registry.js';
 export { buildQuizQuestions, createQuizModel } from './quiz.js';

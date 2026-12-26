@@ -169,5 +169,95 @@
     "source": "https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg",
     "license": "CC0",
     "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/focal-24.jpg",
+    "kind": "figure",
+    "title": "多焦段组照：伦敦眼 24mm",
+    "author": "Patche99z",
+    "source": "https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/focal-28.jpg",
+    "kind": "figure",
+    "title": "多焦段组照：伦敦眼 28mm",
+    "author": "Patche99z",
+    "source": "https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/focal-35.jpg",
+    "kind": "figure",
+    "title": "多焦段组照：伦敦眼 35mm",
+    "author": "Patche99z",
+    "source": "https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/focal-50.jpg",
+    "kind": "figure",
+    "title": "多焦段组照：伦敦眼 50mm",
+    "author": "Patche99z",
+    "source": "https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/focal-72.jpg",
+    "kind": "figure",
+    "title": "多焦段组照：伦敦眼 72mm",
+    "author": "Patche99z",
+    "source": "https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/lens-polarizer.jpg",
+    "kind": "figure",
+    "title": "偏振镜对比：左为最有效位置，右为几乎无效",
+    "author": "Angus MacRae",
+    "source": "https://commons.wikimedia.org/wiki/File:Polarizer_Comparison_(4489206505).jpg",
+    "license": "CC BY 2.0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/lens-flare.jpg",
+    "kind": "figure",
+    "title": "对着太阳拍摄时的镜头眩光",
+    "author": "Tom Mrazek",
+    "source": "https://commons.wikimedia.org/wiki/File:Lens_Flare_(20993747232).jpg",
+    "license": "CC BY 2.0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/lens-vignetting.jpg",
+    "kind": "figure",
+    "title": "镜头暗角（边角失光）示意",
+    "author": "Bautsch",
+    "source": "https://commons.wikimedia.org/wiki/File:Randlichtabfall.Projektion.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/lens-distortion.jpg",
+    "kind": "figure",
+    "title": "镜头畸变与色差示意（网格）",
+    "author": "Bautsch",
+    "source": "https://commons.wikimedia.org/wiki/File:Verzeichnung.Bildkreis.Aberration.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/lens-aperture-diffraction.jpg",
+    "kind": "figure",
+    "title": "同一画面在 f/4、f/8、f/32 下的衍射模糊对比（拼合）",
+    "author": "Bautsch（原图拼合）",
+    "source": "https://commons.wikimedia.org/wiki/File:Stein.Blende.4.jpg（另见 Stein.Blende.8 / Stein.Blende.32）",
+    "license": "CC0",
+    "accessed": "2026-12-26"
   }
 ]

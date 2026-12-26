@@ -223,3 +223,33 @@
 验证：`npm test` 133/133；`npm run test:ui` 195/195；`npm run test:frame` 通过（中位数 28.7 ms，08-shake 抖动 3.5 px，截图已目检有条纹模糊）；用无头浏览器按课文提示真实点击复核 7 个相机实验室任务全部 `data-passed="true"`（1.2 打开光圈 6 格、1.3 快门快 9 格、1.4 ISO 到 5000、1.6 柔性程序 3 格、1.7 白墙 +4 格 EC / 逆光点测光、1.9 打开自动 ISO）；`npm run verify` 全绿。
 
 备注：相机实验室第一版仍是灰度画面（按 frame.js 契约），按建议留到阶段 4 前再改；git 仍未建。
+
+## 2026-12-26 · Git 初始化与首次提交 · 执行者：主会话
+
+改动：在 `photo-course/` 执行 `git init -b main` 并首次提交 `dec2499`（115 个文件）。`.gitignore` 已排除 `node_modules/`、`.venv/`、`.cache/`、`tools/screenshots/`、`assets/private/`；确认没有把私人照片、依赖或截图提交进去。未添加远程、未推送（等仓库地址和登录）。项目总计划文档在仓库上一级目录，暂未纳入。
+
+验证：`git log --oneline -1`、`git status --short` 干净、`git ls-files | wc -l` = 115；`npm run verify` 仍全绿。
+
+备注：负责人后续决定仓库公开，并决定公开保留 `assets/manual/` 两张尼康说明书截图（个人非盈利项目）。
+
+## 2026-12-26 · 阶段 2 内容与新教具（2.1–2.6） · 执行者：主会话
+
+改动：
+- 素材（`assets/figures/` 新增 11 张；`assets/manifest.json` + `CREDITS.md` 各 +11 条，共 29 = 29）：
+  - 多焦段组照：`focal-24/28/35/50/72.jpg`（从 Wikimedia Commons 的 Public domain 拼图 `24-72mm zoom demo horizontal.jpg`（Patche99z，伦敦眼，Ricoh Caplio GX100 step zoom 实拍）裁出 5 格，各 800×604）；用于 2.1 焦段模拟器。
+  - 镜头特性：`lens-distortion.jpg`、`lens-vignetting.jpg`（Bautsch，CC0）、`lens-aperture-diffraction.jpg`（Bautsch 的 `Stein.Blende.4/8/32.jpg`，CC0，拼合加 f/4·f/8·f/32 标签）、`lens-flare.jpg`（Tom Mrazek，CC BY 2.0）、`lens-polarizer.jpg`（Angus MacRae，CC BY 2.0，左最有效/右几乎无效）。
+- 新组件（`src/widgets/`）：
+  - `focal-sim.js`：焦段模拟器（series 多焦段图 + 滑轨/焦段按钮，`getState {focal,index,total}`，缺图显示占位框，调试场景 3 条）。
+  - `dof-calculator.js`：景深计算器（用 `src/sim/lens.js` 的 hyperfocalM/dofRange/blurRadiusPx；焦段/光圈/对焦距离滑块 + 按钮 + 24/35/50/85/120 预设；输出近界/远界/景深总长/超焦距/20m 背景模糊半径；`getState` 字段见文件头；调试场景 3 条）。
+  - `shake-demo.js`：抖动演示（焦段预设/滑块、快门刻度和 ± 挡、机身减震开关、放在稳固处开关；用 safeShutterSeconds/shakeBlurPx 算安全快门与抖动像素，测试图按抖动 px 模糊；`getState` 字段见文件头；调试场景 3 条）。
+  - `src/widgets/index.js` 加 3 行 import；`debug/widget-samples.js` 追加 focal-sim/dof-calculator/shake-demo 各 3 条场景。
+- 课文：新建 `data/lessons/2-1-focal-length.js`、`2-2-dof.js`、`2-3-autofocus.js`、`2-4-macro.js`、`2-5-lens-character.js`、`2-6-stability.js`，并在 `data/lessons/index.js` 注册；`data/glossary.js` 追加 17 个术语（fov、perspective、hyperfocal、af-mode、af-area、subject-detect、min-focus、magnification、distortion、vignetting、diffraction、flare、lens-hood、polarizer、nd-filter、best-aperture 等）。
+- `README.md` 更新：加入阶段 2 六课和三个新组件；按负责人的决定写明仓库公开、说明书截图保留用于个人非盈利学习。
+
+验证：`npm run test:core` → 50/50；`npm run check` → 资源清单没有问题（figure 16 张；manifest 29 = CREDITS 29）；`npm run test:ui` → 273/273（20 课全开，三个新组件 9 条场景）；`npm test` → 133/133；`npm run verify` exit 0（画面引擎中位数 24.8 ms）；无头浏览器截图目检 2.1–2.6（地图 20 课、速查表 24 张表、图片全部加载、控制台无报错）；六课正文 385–497 字，小测 4–5 题，作业卡和 fieldGuide 齐全。
+
+备注：
+- 多焦段组照允许的许可里 Commons 只有 CC BY-SA 的经典组照用不了；找到 Public domain 的伦敦眼 24/28/35/50/72 组照（真实同一机位变焦实拍），裁成 5 张使用；没有 85/120 的真实照片，课本 2.1 用表说明 85/120 的视角，作业让用户自己拍 85/120。
+- 2.5 衍射对比图用的是 Bautsch 的 CC0 `Stein.Blende` 系列（作者描述为不同光圈下的衍射受限画面），拼合时加了 f/4、f/8、f/32 标签（标签第一次带中文默认字体显示成方块，已改 ASCII 重做）。
+- 2.3 的“情景选择题”直接做成该课小测的 5 道情景题（未新增组件）；2.4 按主计划没有互动组件。
+- 2.6 的减震数据基于修好的 lens.js（4 挡 = 快门再慢 4 挡，×16）；2.6 示例：120mm 1/4 秒 开减震 1.09px 轻微抖，关减震 5.89px 会糊，放稳 0。安全快门/最大放大等数字都对照 `data/profiles/` 和主计划附录 B。

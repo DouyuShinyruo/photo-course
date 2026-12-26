@@ -24,3 +24,13 @@
 | figures/eye-02-b.jpg | 玄史生 | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 第 0.1 课对比选择器配图（裁切） |
 | figures/eye-03-wide.jpg | Rosalind Chang (rosalindjchang) | https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg | CC0 | 第 0.1 课对比选择器配图 |
 | figures/eye-03-tight.jpg | Rosalind Chang (rosalindjchang) | https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg | CC0 | 第 0.1 课对比选择器配图（裁切） |
+| figures/focal-24.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 24 mm |
+| figures/focal-28.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 28 mm |
+| figures/focal-35.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 35 mm |
+| figures/focal-50.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 50 mm |
+| figures/focal-72.jpg | Patche99z | https://commons.wikimedia.org/wiki/File:24-72mm_zoom_demo_horizontal.jpg | Public domain | 第 2.1 课焦段模拟器 72 mm |
+| figures/lens-polarizer.jpg | Angus MacRae | https://commons.wikimedia.org/wiki/File:Polarizer_Comparison_(4489206505).jpg | CC BY 2.0 | 第 2.5 课偏振镜对比配图 |
+| figures/lens-flare.jpg | Tom Mrazek | https://commons.wikimedia.org/wiki/File:Lens_Flare_(20993747232).jpg | CC BY 2.0 | 第 2.5 课镜头眩光配图 |
+| figures/lens-vignetting.jpg | Bautsch | https://commons.wikimedia.org/wiki/File:Randlichtabfall.Projektion.jpg | CC0 | 第 2.5 课暗角示意配图 |
+| figures/lens-distortion.jpg | Bautsch | https://commons.wikimedia.org/wiki/File:Verzeichnung.Bildkreis.Aberration.jpg | CC0 | 第 2.5 课畸变与色差示意配图 |
+| figures/lens-aperture-diffraction.jpg | Bautsch（原图拼合） | https://commons.wikimedia.org/wiki/File:Stein.Blende.4.jpg（另见 Stein.Blende.8 / Stein.Blende.32） | CC0 | 第 2.5 课衍射模糊对比配图（拼合） |

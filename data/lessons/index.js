@@ -14,6 +14,12 @@ import metering from './1-7-metering.js';
 import histogram from './1-8-histogram.js';
 import manualAutoIso from './1-9-manual-auto-iso.js';
 import review from './1-10-review.js';
+import focalLength from './2-1-focal-length.js';
+import dof from './2-2-dof.js';
+import autofocus from './2-3-autofocus.js';
+import macro from './2-4-macro.js';
+import lensCharacter from './2-5-lens-character.js';
+import stability from './2-6-stability.js';
 
 export const LESSONS = Object.freeze({
   [eye.id]: eye,
@@ -30,4 +36,10 @@ export const LESSONS = Object.freeze({
   [histogram.id]: histogram,
   [manualAutoIso.id]: manualAutoIso,
   [review.id]: review,
+  [focalLength.id]: focalLength,
+  [dof.id]: dof,
+  [autofocus.id]: autofocus,
+  [macro.id]: macro,
+  [lensCharacter.id]: lensCharacter,
+  [stability.id]: stability,
 });

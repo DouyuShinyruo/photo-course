@@ -18,7 +18,8 @@ npm start          # 本地服务器，打开 http://127.0.0.1:5173/
 
 - 阶段 0 四课：0.1 眼力、0.2 认识 Z5II、0.3 一次做好的设置、0.4 文件与备份。
 - 阶段 1 十课：1.1 曝光是什么 … 1.10 曝光八步。
-- 互动组件：`ab-choice` 对比选择器、`hotspot` 找按键、`checklist` 设置清单、`bucket-demo` 水桶演示、`stops-slider` 等效曝光滑轨、`histogram-lab` 直方图实验室、`camera-lab` 相机实验室（机身、取景、曝光指示、回放、任务）、`quiz` 小测。
+- 阶段 2 六课：2.1 焦段与视角、2.2 景深三要素与超焦距、2.3 对焦模式与区域、2.4 最近对焦与准微距、2.5 镜头的脾气、2.6 稳定。
+- 互动组件：`ab-choice` 对比选择器、`hotspot` 找按键、`checklist` 设置清单、`bucket-demo` 水桶演示、`stops-slider` 等效曝光滑轨、`histogram-lab` 直方图实验室、`camera-lab` 相机实验室（机身、取景、曝光指示、回放、任务）、`focal-sim` 焦段模拟器、`dof-calculator` 景深计算器、`shake-demo` 抖动演示、`quiz` 小测。
 
 ## 怎么验证
 
@@ -77,7 +78,7 @@ npm run verify        # 全部跑一遍：单元测试、素材校验、试玩�
 ## 素材与许可
 
 - 只收 **CC0、公有领域、CC BY、CC BY-NC** 四类图片；带 SA 或 ND 的、来源说不清的一律不收。图片从 Wikimedia Commons 的 CC0 分类、博物馆开放获取库等正规来源找，来源页的许可声明必须和清单里写的一致。
-- 唯一例外是相机说明书截图：放 `assets/manual/`，`assets/manifest.json` 里 `kind` 写 `manual`，许可写 `© Nikon Corporation，个人学习使用`；用到它的教具必须做成图片可替换（图路径只写在课文配置里）。
+- 唯一例外是相机说明书截图：放 `assets/manual/`，`assets/manifest.json` 里 `kind` 写 `manual`，许可写 `© Nikon Corporation，个人学习使用`；用到它的教具必须做成图片可替换（图路径只写在课文配置里）。仓库是公开的，负责人决定这两张尼康说明书截图保留用于个人非盈利学习；如以后转作其他用途，先换成自己画的示意图。
 - `assets/private/` 是用户自己的照片，不进仓库、不登记、不被课文引用。不要从盗版库下载任何东西。
 - 每张图都要在 `assets/manifest.json` 登记 `file / kind / title / author / source / license / accessed`，并同步抄进 `CREDITS.md`。`npm run check` 会检查：没登记的图、缺字段、许可不合规、文件不存在。
 - 图片命名用小写字母、数字、连字符。舞台素材（场景）放 `assets/scenes/`，每张底图配同 id 的深度图 `<id>.depth.png`（8 位灰度，0 = 最远，255 = 最近）和一份 `<id>.json` 场景清单；第一批素材的重建脚本是 `scripts/make-depth.py`（需要项目里的 `.venv`：CPU 版 torch + transformers + pillow，模型 Depth Anything V2 Small，临时文件都在被忽略的 `.cache/` 里）。
@@ -114,4 +115,4 @@ docs/                 EXECUTION.md 执行手册、HANDOFF.md 交接、WORKLOG.md
 - 课程文字和自己画的图：CC BY-NC-SA 4.0
 - 第三方图片：各自的许可（全部是 CC0 或说明书截图），逐条记在 `assets/manifest.json` 和 `CREDITS.md`
 
-都禁止商用。仓库是私有的；以后若要公开，先把 `assets/manual/` 换成自己画的示意图（教具已做成图可替换）。
+都禁止商用。仓库是公开的；相机说明书截图（`assets/manual/`）仅用于个人非盈利学习，版权归 Nikon Corporation。
