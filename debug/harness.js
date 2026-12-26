@@ -10,7 +10,7 @@
 //                                                   造几张测试图片，替掉接下来弹出的文件选择框，然后点 then（一般是“导入”按钮）。
 //                                                   图片是纯色底加文件名的 JPEG，各个颜色不同
 //   { clipboard: 'stub' }                           把剪贴板换成假的：之后复制出去的文字存进 window.__copiedText
-//   { eval: '表达式', equals?: 值, gte?: 值, lte?: 值, contains?: '文字' }
+//   { eval: '表达式', equals?: 值, notEquals?: 值, gte?: 值, lte?: 值, contains?: '文字', notContains?: '文字' }
 //                                                   在页面里求一个表达式的值（里面可以用 root 和 window.__widget），可以顺手比较。
 //                                                   表达式可以返回 Promise
 //   { expect: '状态路径', equals: 值 }                检查 window.__widget.getState()；也可以用 gte（不小于）、lte（不大于）
@@ -102,6 +102,7 @@ function compareValue(actual, s) {
   if ('gte' in s && !(actual >= s.gte)) return fail(`表达式应该不小于 ${show(s.gte)}，实际是 ${show(actual)}`);
   if ('lte' in s && !(actual <= s.lte)) return fail(`表达式应该不大于 ${show(s.lte)}，实际是 ${show(actual)}`);
   if ('contains' in s && !String(actual).includes(s.contains)) return fail(`表达式应该包含「${s.contains}」，实际是「${show(actual)}」`);
+  if ('notContains' in s && String(actual).includes(s.notContains)) return fail(`表达式不应该包含「${s.notContains}」，实际是「${show(actual)}」`);
   return { ok: true };
 }
 
