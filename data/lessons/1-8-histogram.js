@@ -33,12 +33,12 @@ export default {
       type: 'widget',
       id: 'hist-lab',
       widget: 'histogram-lab',
-      config: { sceneId: 'synth', initialEcSteps: 0 },
+      config: { sceneId: 'night-street', initialEcSteps: 0 },
     },
     {
       type: 'prose',
       html: `
-        <p>在模拟器里把曝光滑轨往“+”推：画面越来越亮，直方图的柱子往右挤，高光裁切比例一路涨到 60% 以上；往“−”拉，柱子挤到左边，暗部裁切比例涨起来。</p>
+        <p>在模拟器里把曝光滑轨往“+”推：夜景的灯越来越亮，直方图的柱子往右挤，高光裁切比例明显上升；往“−”拉，柱子挤到左边，暗部裁切比例涨起来。</p>
         <p>打开“高光警告”开关，过曝的像素会一紫一白地闪烁。回头做 1.7 的白墙任务时也可以把它打开，看看“白要白、但别溢出”的分界线在哪。</p>
       `,
     },

@@ -62,6 +62,8 @@
 //   7. 每个像素：x = 亮度 × 2 ^ brightnessStops，叠噪点 max(0, x + gauss × noiseSigma)，
 //      过色调曲线（buildToneLut(shadowStopsForIso(iso))），再做 sRGB 编码，四舍五入成字节。
 //      每个像素的噪点标准差用 exposure.noiseSigma(x, photons(该像素的场景亮度, lightStops), iso)。
+//      色彩：底图是彩色时，按原始线性 RGB 与亮度的比例（chroma）分别给 R、G、B 过同一色调曲线和
+//      sRGB，所以真实照片场景输出彩色；底图本身是灰阶（如合成测试场景）时 R=G=B，与旧行为一致。
 //      随机数用 createRng(seed)，每次 render 都重新创建。
 //   8. 算 stats、hist、highlightMask，以及 scene.regions 里每个区域的 meanLuma 和 sharpness。
 //
@@ -79,6 +81,7 @@ import {
   createRng,
   lightStops,
   linearToSrgb,
+  srgbToLinear,
   log2,
   noiseSigma,
   photons,
@@ -173,6 +176,45 @@ function blurThree(src, w, h, radius) {
   return b;
 }
 
+// sRGB 字节 → 线性亮度的 256 项查表，建 chroma 时用，避免逐像素 Math.pow。
+let srgbLinLut = null;
+function srgbLinearTable() {
+  if (!srgbLinLut) {
+    srgbLinLut = new Float64Array(256);
+    for (let i = 0; i < 256; i++) srgbLinLut[i] = srgbToLinear(i / 255);
+  }
+  return srgbLinLut;
+}
+
+/**
+ * 从重采样后的底图算每个像素的色度比例（线性 R/G/B ÷ 亮度，带权平均为 1）。
+ * 全图是灰阶时返回 null，渲染走单通道快路径（合成测试场景和旧行为一致）。
+ */
+function buildChroma(imageData, n) {
+  const lut = srgbLinearTable();
+  const cr = new Float32Array(n);
+  const cg = new Float32Array(n);
+  const cb = new Float32Array(n);
+  let hasColor = false;
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    const r = lut[imageData[p]];
+    const g = lut[imageData[p + 1]];
+    const b = lut[imageData[p + 2]];
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (l > 0) {
+      cr[i] = r / l;
+      cg[i] = g / l;
+      cb[i] = b / l;
+      if (!hasColor && (Math.abs(r - g) > 1e-4 || Math.abs(g - b) > 1e-4)) hasColor = true;
+    } else {
+      cr[i] = 1;
+      cg[i] = 1;
+      cb[i] = 1;
+    }
+  }
+  return hasColor ? { r: cr, g: cg, b: cb } : null;
+}
+
 /** 最近邻重采样 RGBA 底图。 */
 function resampleImage(image, w, h) {
   const sw = image.width;
@@ -242,6 +284,7 @@ export function createFrameEngine(scene, assets, opts = {}) {
 
   const imageData = resampleImage(assets.image, width, height);
   const radiance = radianceBufferFromImage(imageData, width, height);
+  const chroma = buildChroma(imageData, n);
 
   const depthResampled = assets.depth ? resampleDepth(assets.depth, width, height) : null;
   const masks = depthResampled ? depthSlices(depthResampled, width, height, scene) : depthSlices(null, width, height, scene);
@@ -377,19 +420,38 @@ export function createFrameEngine(scene, assets, opts = {}) {
     const read = 0.003 * 2 ** (0.5 * Math.max(0, log2(iso / 100)));
     const srgb = srgbTable();
     const out = new Uint8ClampedArray(n * 4);
-    for (let i = 0, p = 0; i < n; i++, p += 4) {
-      const r = comp[i];
-      const x = r * gain;
-      const ph = lightFactor * r;
-      const shot = ph > 0 ? x / Math.sqrt(ph) : 0;
-      const sigma = Math.sqrt(shot * shot + read * read);
-      const val = Math.max(0, x + rng.gaussian() * sigma);
-      const lin = lut.eval(val);
-      const byte = srgb[Math.min(4095, Math.max(0, Math.round(lin * 4095)))];
-      out[p] = byte;
-      out[p + 1] = byte;
-      out[p + 2] = byte;
-      out[p + 3] = 255;
+    if (!chroma) {
+      for (let i = 0, p = 0; i < n; i++, p += 4) {
+        const r = comp[i];
+        const x = r * gain;
+        const ph = lightFactor * r;
+        const shot = ph > 0 ? x / Math.sqrt(ph) : 0;
+        const sigma = Math.sqrt(shot * shot + read * read);
+        const val = Math.max(0, x + rng.gaussian() * sigma);
+        const lin = lut.eval(val);
+        const byte = srgb[Math.min(4095, Math.max(0, Math.round(lin * 4095)))];
+        out[p] = byte;
+        out[p + 1] = byte;
+        out[p + 2] = byte;
+        out[p + 3] = 255;
+      }
+    } else {
+      const { r: cr, g: cg, b: cb } = chroma;
+      for (let i = 0, p = 0; i < n; i++, p += 4) {
+        const r = comp[i];
+        const x = r * gain;
+        const ph = lightFactor * r;
+        const shot = ph > 0 ? x / Math.sqrt(ph) : 0;
+        const sigma = Math.sqrt(shot * shot + read * read);
+        const val = Math.max(0, x + rng.gaussian() * sigma);
+        const lr = lut.eval(val * cr[i]);
+        const lg = lut.eval(val * cg[i]);
+        const lb = lut.eval(val * cb[i]);
+        out[p] = srgb[Math.min(4095, Math.max(0, Math.round(lr * 4095)))];
+        out[p + 1] = srgb[Math.min(4095, Math.max(0, Math.round(lg * 4095)))];
+        out[p + 2] = srgb[Math.min(4095, Math.max(0, Math.round(lb * 4095)))];
+        out[p + 3] = 255;
+      }
     }
     const data = { data: out, width, height };
 

@@ -266,3 +266,15 @@
 验证：Pages 首次构建 status=built；curl 首页、`assets/manifest.json`、`data/lessons/index.js`、`src/app.js`、`assets/figures/focal-24.jpg` 都返回 200，首页标题为“摄影系统课”；用无头 Edge 打开在线地址：课程地图 20 行、2.1 焦段模拟器图片加载成功、1.2 相机实验室 canvas 480×320、控制台 0 报错。按负责人决定：仓库公开、`assets/manual/` 两张尼康说明书截图保留用于个人非盈利学习。
 
 备注：本地 `tools/screenshots/`、`.cache/`、`.venv/`、`node_modules/`、`assets/private/` 仍被忽略、未上传。
+
+## 2026-12-26 · 负责人试看反馈的三项修复 · 执行者：主会话
+
+负责人反馈：① 0.2 找按键热区 #5（快门释放按钮）偏了，其他热区也要复核；② 1.3 相机实验室里手绘行人很突兀，直接用原图教学；③ 教学图都是黑白的，检查所有教学图。
+
+改动：
+1. **热区重新校准**：用原图坐标网格 + 圆环检测逐个复核 0.2 的机顶 6 个、机背 7 个热区（原来模式拨盘/主拨盘半径偏大、快门中心偏右上、放大播放偏左、DISP 偏右等）。新坐标：机顶 模式拨盘(0.593,0.507,r0.052)、快门(0.712,0.237,r0.030)、主拨盘(0.754,0.583,r0.052)、ISO(0.707,0.365,r0.026)、±(0.775,0.305,r0.026)、热靴(0.420,0.585,r0.055)；机背 播放(0.690,0.792,r0.030)、MENU(0.690,0.726,r0.030)、i(0.658,0.526,r0.026)、DISP(0.565,0.351,r0.027)、AF-ON(0.646,0.340,r0.026)、OK(0.659,0.628,r0.030)、放大播放(0.633,0.722,r0.028)。同步更新 `data/lessons/0-2-z5ii.js` 和 `debug/widget-samples.js` 里的 hotspot 坐标。
+2. **去掉手绘行人 sprite**：`assets/scenes/street-noon.json` 删除 `moving`；删除 `assets/scenes/street-noon-sprite.png`；`assets/manifest.json`、`CREDITS.md`、`README.md`、`scripts/make-depth.py` 同步移除/停止生成；`1-3-shutter.js` 的任务条件从 `frozen` 改为 `settings: { mode: 'S', shutterMax: 0.0078125 }`（1/125 秒），课文改成用原图讲白天慢门过曝、快门调快到 1/125 过关；`debug/widget-samples.js` 相机实验室任务场景同步改（条件 data-condition=settings）。画面引擎的 sprite 能力保留（合成测试场景 T06-08 还在用）。
+3. **教学图恢复彩色**：`src/sim/frame.js` 在保持 `radiance` 亮度和单通道测试不变的前提下，从重采样底图算每像素线性 RGB 的 chroma 比例，彩色底图按 chroma 分别给 R/G/B 过色调曲线和 sRGB（灰阶底图仍走原单通道快路径，合成测试结果不变）；文件头第 7 步补充说明。`1-8-histogram.js` 的直方图实验室场景从灰阶合成图改为真实彩色 `night-street`（调试场景仍用 synth 做数值验收）。实测 `camera-lab` 的 window-still、street-noon、white-facade 画面彩色像素占比 92% / 56% / 65%。
+4. 复核所有教学图：0.1 对比图、2.1 焦段组照、2.5 镜头对比图原本就是彩色；1.2–1.9 相机实验室与 1.8 直方图实验室现在都是彩色照片；0.2 的机顶/机背是尼康说明书黑白线图（原件如此）；2.2/2.6 教具是数值卡片和自绘彩色测试图；1.1 水桶、1.5 滑轨无照片。
+
+验证：`npm run test:core` 50/50；`npm run check` 资源清单没有问题（manifest 28 = CREDITS 28）；`npm run test:ui` 273/273；`npm test` 133/133；`npm run test:frame` 27 ms 左右；无头浏览器复核 7 个阶段 1 相机实验室任务仍全部通过（1.2/1.3/1.4/1.6/1.7 两处/1.9），0.2 热区截图与 1.8 夜景彩色直方图截图已目检；控制台无报错。

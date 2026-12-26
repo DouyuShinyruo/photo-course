@@ -1,11 +1,12 @@
 # 第一批场景素材的预处理脚本（T07）。
-# 做三件事：把下载的原图裁成 3:2、长边 960、JPEG 质量 85；用 Depth Anything V2 Small 生成深度图
-# （8 位灰度 PNG，0 = 最远，255 = 最近）；给 street-noon 画一张带透明通道的运动主体小图。
+# 做两件事：把下载的原图裁成 3:2、长边 960、JPEG 质量 85；用 Depth Anything V2 Small 生成深度图
+# （8 位灰度 PNG，0 = 最远，255 = 最近）。2026-12-26 按负责人反馈去掉了手绘运动主体 sprite，
+# 场景直接用原图教学（画面引擎仍保留 sprite 能力，合成测试场景在用）。
 #
 # 运行环境：项目里的 .venv（CPU 版 torch + transformers + pillow）
 #   .venv/Scripts/python scripts/make-depth.py
 # 原图放在 .cache/scout/src1600/（临时目录，不进仓库）；模型下载到 .cache/huggingface。
-# 输出：assets/scenes/<id>.jpg、assets/scenes/<id>.depth.png、assets/scenes/street-noon-sprite.png；
+# 输出：assets/scenes/<id>.jpg、assets/scenes/<id>.depth.png；
 #       左右并排的预览图写到 .cache/scene-previews/<id>-preview.png，供目检。
 import os
 import sys
@@ -13,7 +14,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / '.cache' / 'scout' / 'src1600'
@@ -70,67 +71,6 @@ def run_depth(pipe, scene, base_img):
     return depth_img, depth_path, preview_path, time.time() - t0
 
 
-def draw_sprite(path):
-    """画一个朝右走路的人（透明底）。底板 72×220，人物占底部 190 像素，
-    这样引擎把它垂直居中时，脚落在画面高度约 84% 的街面上。"""
-    S = 4
-    W, H = 72, 220
-    im = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-
-    def P(x, y):
-        # 人物局部坐标：脚底 y=190（相对底板），x 以 36 为中心
-        return ((x) * S, (y + 30) * S)
-
-    def poly(pts, fill):
-        d.polygon([P(x, y) for x, y in pts], fill=fill)
-
-    def ellipse(box, fill):
-        x0, y0, x1, y1 = box
-        d.ellipse((x0 * S, (y0 + 30) * S, x1 * S, (y1 + 30) * S), fill=fill)
-
-    def line(pts, fill, width):
-        d.line([P(x, y) for x, y in pts], fill=fill, width=width * S, joint='curve')
-
-    # 颜色：深色裤子、浅蓝衬衫、肤色、深色头发、深色鞋；整体偏暗一点，接近街头的逆光行人。
-    pants = (42, 48, 62, 255)
-    shirt = (126, 158, 184, 255)
-    skin = (196, 156, 128, 255)
-    hair = (44, 38, 34, 255)
-    shoe = (30, 30, 34, 255)
-    bag = (110, 78, 52, 255)
-
-    # 腿（迈步：左腿在前，右腿在后）
-    line([(34, 112), (26, 152), (30, 184)], pants, 11)   # 后腿
-    line([(37, 112), (45, 150), (40, 184)], pants, 11)   # 前腿
-    poly([(24, 181), (34, 181), (34, 189), (22, 189)], shoe)
-    poly([(35, 181), (46, 181), (48, 189), (35, 189)], shoe)
-
-    # 躯干（衬衫，稍微前倾）
-    poly([(25, 68), (45, 66), (50, 115), (28, 118)], shirt)
-
-    # 手臂：后摆一点，前摆一点
-    line([(48, 74), (56, 100), (52, 118)], shirt, 9)
-    line([(28, 76), (19, 98), (22, 112)], shirt, 9)
-    ellipse((47, 114, 57, 124), skin)   # 前手
-    ellipse((17, 108, 27, 118), skin)   # 后手
-
-    # 挎包
-    line([(28, 70), (22, 108)], bag, 3)
-    poly([(12, 104), (27, 108), (24, 128), (9, 124)], bag)
-
-    # 脖子、头、头发
-    poly([(33, 56), (41, 56), (42, 68), (32, 68)], skin)
-    ellipse((29, 34, 47, 58), skin)     # 脸
-    d.pieslice((27 * S, (30 + 30) * S, 48 * S, (52 + 30) * S), 180, 360, fill=hair)
-    # 鼻子朝右，一点侧脸
-    poly([(46, 44), (50, 47), (46, 50)], skin)
-
-    im = im.resize((W, H), Image.LANCZOS)
-    im.save(path, optimize=True)
-    return im
-
-
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
@@ -150,9 +90,6 @@ def main():
         print(f"{scene['id']}: 底图 {base_img.size} {kb:.0f} KB；深度图 {depth_img.size} {dkb:.0f} KB；推理 {secs:.1f}s", flush=True)
         assert kb <= 300, f"{scene['id']} 底图超过 300 KB: {kb:.0f}"
 
-    sprite_path = OUT_DIR / 'street-noon-sprite.png'
-    draw_sprite(sprite_path)
-    print('运动主体 sprite:', sprite_path.relative_to(ROOT), Image.open(sprite_path).size, flush=True)
     print('预览图在', PREVIEW_DIR.relative_to(ROOT))
 
 

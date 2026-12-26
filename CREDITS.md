@@ -9,7 +9,6 @@
 | manual/z5ii-back.png | Nikon Corporation | https://onlinemanual.nikonimglib.com/z5II/zh-cn/camera_body_14.html | © Nikon Corporation，个人学习使用 | 第 0.2 课找按键教具 · Z5II 机背示意图 |
 | scenes/street-noon.jpg | 玄史生 | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-noon` 底图 |
 | scenes/street-noon.depth.png | 玄史生（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-noon` 深度图 |
-| scenes/street-noon-sprite.png | 本项目原创 | scripts/make-depth.py | CC0 | 相机实验室场景 `street-noon` 运动主体 |
 | scenes/white-facade.jpg | Matthew Hamilton (thatsmrbio) | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 相机实验室场景 `white-facade` 底图 |
 | scenes/white-facade.depth.png | Matthew Hamilton (thatsmrbio)（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 相机实验室场景 `white-facade` 深度图 |
 | scenes/backlit-subject.jpg | Sidney Ken | https://commons.wikimedia.org/wiki/File:Sidney_Ken_Backlit_Sunset.jpg | CC0 | 相机实验室场景 `backlit-subject` 底图 |

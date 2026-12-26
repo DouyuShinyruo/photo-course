@@ -13,11 +13,6 @@
     "license": "CC0",
     "accessed": "2026-12-26"
   },
-  "moving": {
-    "sprite": "street-noon-sprite.png",
-    "speedPxPerSec": 160,
-    "path": "linear-x"
-  },
   "regions": {
     "subject": [0.36, 0.34, 0.30, 0.62],
     "street": [0.0, 0.42, 0.36, 0.5]

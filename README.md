@@ -96,7 +96,7 @@ src/core/             外壳：路由、进度存储、课文校验、资源清�
 src/sim/              模拟内核（纯计算，不碰 DOM）：exposure、lens、camera、scene-model、histogram、metrics、frame
 src/widgets/          互动组件，每个组件一个文件；camera-lab/ 是相机实验室
 data/                 课文 lessons/、术语表 glossary.js、课程阶段 course.js、亮度表 ev-table.js、机身和镜头档案 profiles/
-assets/               scenes 场景（底图、深度图、sprite、清单）、figures 配图、manual 说明书截图、private 私人照片（不进仓库）、manifest.json
+assets/               scenes 场景（底图、深度图、清单）、figures 配图、manual 说明书截图、private 私人照片（不进仓库）、manifest.json
 tests/                node --test 跑的单元和契约测试
 tools/                本地服务器、无头试玩、画面引擎检查、素材校验、合成测试场景
 debug/                调试页：widgets.html（组件调试台）、frame.html（画面引擎）

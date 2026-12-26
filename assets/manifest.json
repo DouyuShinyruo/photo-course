@@ -36,15 +36,6 @@
     "accessed": "2026-12-26"
   },
   {
-    "file": "scenes/street-noon-sprite.png",
-    "kind": "sprite",
-    "title": "正午街头 · 运动主体（走路的人）",
-    "author": "本项目原创",
-    "source": "scripts/make-depth.py（本项目绘制的透明底行人）",
-    "license": "CC0",
-    "accessed": "2026-12-26"
-  },
-  {
     "file": "scenes/white-facade.jpg",
     "kind": "scene-base",
     "title": "白色建筑立面",
