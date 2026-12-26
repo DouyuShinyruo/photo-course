@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>画面引擎调试页 · 摄影系统课</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <style>
+    .wrap { max-width: 860px; margin: 24px auto 60px; padding: 0 20px; }
+    canvas.view { width: 100%; display: block; border: 1px solid var(--line); border-radius: 8px; background: #000; }
+    canvas.hist { width: 100%; display: block; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; margin: 14px 0; }
+    .controls label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 2px; }
+    .controls select, .controls input { font: inherit; font-size: 15px; color: var(--ink); }
+    .controls input[type="checkbox"] { width: 18px; height: 18px; }
+    .readout { font-family: var(--mono); font-size: 13px; background: #f1eee7; padding: 10px 14px; border-radius: 8px; white-space: pre-wrap; }
+    .lead { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>画面引擎调试页</h1>
+    <p class="lead">用合成场景（tools/synth-scene.js）看画面引擎的效果：改设置，画面和直方图会跟着变。场景亮度自动设成“这组设置正好曝光”，再用“亮度偏移”看过曝和欠曝。</p>
+    <div class="controls">
+      <label>图案
+        <select id="pattern"><option value="gradient">渐变</option><option value="stripes">条纹</option><option value="flat">纯灰</option></select>
+      </label>
+      <label>深度
+        <select id="depth"><option value="half">左半远、右半近</option><option value="box">中间一块近</option><option value="">没有深度图</option></select>
+      </label>
+      <label>光圈 <select id="aperture"></select></label>
+      <label>快门 <select id="shutter"></select></label>
+      <label>ISO <select id="iso"></select></label>
+      <label>支撑
+        <select id="support"><option value="handheld">手持</option><option value="steady">放在稳固处</option></select>
+      </label>
+      <label>亮度偏移（挡） <input id="evoffset" type="number" step="0.33" value="0" min="-6" max="5"></label>
+      <label>焦距（毫米） <input id="focal" type="number" step="1" value="50" min="24" max="120"></label>
+      <label>对焦距离（米） <input id="focus" type="number" step="0.5" value="2" min="0.35" max="60"></label>
+      <label>时间（秒） <input id="time" type="number" step="0.05" value="0.3" min="0" max="20"></label>
+      <label>运动主体 <input id="moving" type="checkbox" checked></label>
+    </div>
+    <canvas id="view" class="view" width="480" height="320"></canvas>
+    <p class="readout" id="readout">加载中…</p>
+    <p class="lead">直方图（64 格，峰值归一）</p>
+    <canvas id="hist" class="hist" width="480" height="120"></canvas>
+  </div>
+  <script type="module">
+    import { createFrameEngine } from '../src/sim/frame.js';
+    import { BODY, LENS } from '../src/sim/profiles.js';
+    import { drawToCanvas } from '../src/core/image-buffer.js';
+    import { makeSynth, ev100For } from '../tools/synth-scene.js';
+
+    const $ = (id) => document.getElementById(id);
+    const fill = (select, items, toValue) => {
+      for (const item of items) {
+        const option = document.createElement('option');
+        option.value = toValue(item);
+        option.textContent = item.label;
+        select.append(option);
+      }
+    };
+    fill($('aperture'), LENS.apertures, (a) => a.label);
+    fill($('shutter'), BODY.shutters, (s) => s.label);
+    fill($('iso'), BODY.isos, (i) => i.v);
+    $('aperture').value = 'f/4';
+    $('shutter').value = '1/125';
+    $('iso').value = '100';
+
+    const W = 480;
+    const H = 320;
+    let engine = null;
+
+    function settings() {
+      return {
+        pattern: $('pattern').value,
+        depth: $('depth').value || null,
+        aperture: LENS.apertures.find((a) => a.label === $('aperture').value).v,
+        shutter: BODY.shutters.find((s) => s.label === $('shutter').value).v,
+        iso: Number($('iso').value),
+        support: $('support').value,
+        evOffset: Number($('evoffset').value) || 0,
+        focalLength: Number($('focal').value) || 50,
+        focusDistanceM: Number($('focus').value) || 2,
+        time: Number($('time').value) || 0,
+        moving: $('moving').checked ? { speedPxPerSec: 160 } : null,
+      };
+    }
+
+    function drawHist(hist) {
+      const canvas = $('hist');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const bw = canvas.width / hist.length;
+      const peak = Math.max(...hist, 1e-9);
+      ctx.fillStyle = '#2f6f8f';
+      hist.forEach((v, i) => {
+        const h = (v / peak) * (canvas.height - 8);
+        ctx.fillRect(i * bw, canvas.height - h, Math.max(1, bw - 1), h);
+      });
+      ctx.strokeStyle = '#b23a48';
+      ctx.beginPath();
+      ctx.moveTo(canvas.width * (250 / 256), 0);
+      ctx.lineTo(canvas.width * (250 / 256), canvas.height);
+      ctx.stroke();
+    }
+
+    function update() {
+      const s = settings();
+      if (engine) engine.dispose();
+      try {
+        const { scene, assets } = makeSynth({ width: W, height: H, pattern: s.pattern, depth: s.depth, ev100: ev100For(s.aperture, s.shutter, s.iso) + s.evOffset, focalLength: s.focalLength, focusDistanceM: s.focusDistanceM, moving: s.moving });
+        engine = createFrameEngine(scene, assets, { width: W, height: H });
+        const out = engine.render({ resolved: { aperture: s.aperture, shutter: s.shutter, iso: s.iso }, time: s.time, seed: 1, support: s.support });
+        drawToCanvas($('view'), out.data);
+        drawHist(out.hist);
+        const f = out.frame;
+        $('readout').textContent =
+          `曝光 ${f.brightnessStops >= 0 ? '+' : ''}${f.brightnessStops.toFixed(2)} 挡   裁切 高 ${(out.stats.clippedHigh * 100).toFixed(1)}%  低 ${(out.stats.clippedLow * 100).toFixed(1)}%\n` +
+          `模糊（像素） 对焦面 ${f.blurPx.subject.toFixed(1)}  背景 ${f.blurPx.background.toFixed(1)}  无穷远 ${f.blurPx.far.toFixed(1)}   手持抖动 ${f.shakePx.toFixed(1)}   运动 ${f.motionPx.toFixed(2)}\n` +
+          `中灰噪点 ${f.noiseSigma.toFixed(4)}   测光 EV100 ${engine.meterEV100().toFixed(2)}`;
+      } catch (err) {
+        $('readout').textContent = '画面引擎出错：' + err.message;
+        // 引擎还没实现（NOT_IMPLEMENTED）是预期中的情况，只在页面上提示
+        if (!/NOT_IMPLEMENTED/.test(err.message)) console.error(err);
+      }
+    }
+
+    for (const id of ['pattern', 'depth', 'aperture', 'shutter', 'iso', 'support', 'evoffset', 'focal', 'focus', 'time', 'moving']) {
+      $(id).addEventListener('input', update);
+    }
+    update();
+  </script>
+</body>
+</html>

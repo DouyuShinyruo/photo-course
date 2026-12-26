@@ -1,0 +1,144 @@
+/* 设计约定：每个控制固定一种颜色，出现即认识。 */
+:root {
+  --bg: #f5f3ee;
+  --paper: #ffffff;
+  --ink: #1f2328;
+  --muted: #66707a;
+  --line: #d9d5cc;
+  --accent: #2f6f8f;
+  --accent-ink: #ffffff;
+  --c-aperture: #b97600;
+  --c-shutter: #147f99;
+  --c-iso: #7452c8;
+  --c-ec: #24885a;
+  --c-meter: #b23a48;
+  --radius: 10px;
+  --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.75; }
+a { color: var(--accent); }
+button { font-family: inherit; font-size: inherit; cursor: pointer; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px; background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: 0.04em; }
+.topnav a { margin-left: 14px; text-decoration: none; padding: 4px 10px; border-radius: 999px; }
+.topnav a.active { background: var(--accent); color: var(--accent-ink); }
+
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .sidebar { order: 2; } }
+
+.sidebar { font-size: 14px; }
+.sidebar h3 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); text-transform: none; letter-spacing: 0.08em; }
+.sidebar ol { list-style: none; margin: 0; padding: 0; }
+.sidebar a { display: block; padding: 4px 8px; border-radius: 6px; text-decoration: none; color: var(--ink); }
+.sidebar a.active { background: #e6eef3; color: var(--accent); font-weight: 600; }
+.sidebar a.locked { color: var(--muted); }
+.sidebar .done::after { content: " ✓"; color: var(--c-ec); }
+
+.main { min-width: 0; }
+.lesson, .page { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 40px 40px; }
+@media (max-width: 640px) { .lesson, .page { padding: 20px; } }
+
+.lesson-head .kicker { color: var(--muted); font-size: 14px; }
+.lesson-head h1 { margin: 4px 0 8px; font-size: 30px; line-height: 1.25; }
+.lesson-head .meta { color: var(--muted); font-size: 14px; display: flex; gap: 14px; align-items: center; }
+.badge-draft { background: #fff3cd; color: #7a5a00; border: 1px solid #f0d98c; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+
+.section { margin-top: 32px; }
+.prose p { margin: 0 0 1em; }
+.prose h2 { font-size: 22px; margin: 8px 0 12px; }
+.prose h3 { font-size: 18px; margin: 8px 0 8px; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+
+.term { background: none; border: 0; padding: 0; color: var(--accent); border-bottom: 1px dotted var(--accent); font: inherit; }
+.term:hover { background: #e6eef3; }
+
+.keyidea { border-left: 4px solid var(--accent); background: #eef4f7; padding: 14px 18px; border-radius: 0 var(--radius) var(--radius) 0; }
+.keyidea strong { color: var(--accent); }
+
+.figure { margin: 0; }
+.figure img { max-width: 100%; border-radius: 8px; display: block; border: 1px solid var(--line); }
+.figure figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+.question { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; background: #fbfaf7; }
+.question .options { display: flex; flex-wrap: wrap; gap: 10px; }
+.question .options button { border: 1px solid var(--line); background: var(--paper); padding: 8px 14px; border-radius: 999px; }
+.question .options button:hover { border-color: var(--accent); }
+.question .reveal { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+
+.assignment-card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.assignment-card header { background: #f1eee7; padding: 10px 18px; font-weight: 600; }
+.assignment-card .body { padding: 14px 18px; }
+.assignment-card .spot { color: var(--muted); }
+.assignment-card ul { margin: 6px 0; }
+
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); padding: 8px 18px; border-radius: 8px; }
+.btn.secondary { background: var(--paper); color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.widget-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: #fbfaf7; }
+.widget-placeholder { border: 2px dashed var(--line); border-radius: var(--radius); padding: 22px; color: var(--muted); text-align: center; background: repeating-linear-gradient(45deg, #fbfaf7, #fbfaf7 12px, #f5f3ee 12px, #f5f3ee 24px); }
+.widget-placeholder code { font-family: var(--mono); background: #ece9e1; padding: 1px 6px; border-radius: 4px; }
+
+table.data { border-collapse: collapse; width: 100%; font-size: 15px; }
+table.data th, table.data td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+table.data th { background: #f1eee7; }
+
+.lesson-foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pager a { text-decoration: none; }
+
+.map h1, .page h1 { margin-top: 0; }
+.stage-block { margin-top: 26px; }
+.stage-block h2 { font-size: 20px; margin-bottom: 8px; }
+.stage-block h2 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+.lesson-row { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: 8px; }
+.lesson-row:hover { background: #f5f3ee; }
+.lesson-row .num { font-family: var(--mono); color: var(--muted); min-width: 34px; }
+.lesson-row a { text-decoration: none; font-weight: 600; }
+.lesson-row.locked a { color: var(--muted); font-weight: 400; }
+.lesson-row .state { margin-left: auto; font-size: 13px; color: var(--muted); }
+.lesson-row .state.done { color: var(--c-ec); }
+
+#glossary-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+#glossary-modal[hidden] { display: none; }
+#glossary-modal .card { background: var(--paper); border-radius: var(--radius); max-width: 460px; padding: 20px 24px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2); }
+#glossary-modal .card h3 { margin: 0 0 6px; }
+#glossary-modal .card .en { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 14px; }
+#glossary-modal .card .close { float: right; border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; }
+
+/* 控制颜色类：教具里统一使用 */
+.c-aperture { color: var(--c-aperture); }
+.c-shutter { color: var(--c-shutter); }
+.c-iso { color: var(--c-iso); }
+.c-ec { color: var(--c-ec); }
+.c-meter { color: var(--c-meter); }
+.mono { font-family: var(--mono); }
+
+/* 小测与答题 */
+.quiz-progress { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.quiz-from { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin: 0 0 6px; }
+.question .prompt { font-weight: 600; margin: 0 0 12px; }
+.question .options button:disabled { cursor: default; opacity: 1; }
+.question .options button[data-correct] { border-color: var(--c-ec); background: #e6f4ec; color: #17573a; font-weight: 600; }
+.question .options button[data-wrong] { border-color: var(--c-meter); background: #fbe9eb; color: #8a2230; }
+.question .btn { margin-top: 12px; }
+.quiz-summary { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 20px; background: #f1eee7; font-weight: 600; }
+.quiz-summary .btn { font-weight: 400; margin-left: 12px; }
+.badge-done { background: #e6f4ec; color: #17573a; border: 1px solid #bfe0cd; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+.notice { background: #fff3cd; border: 1px solid #f0d98c; border-radius: var(--radius); padding: 8px 14px; font-size: 15px; }
+
+/* 实拍作业 */
+.assignment-card .constraints { padding-left: 1.2em; }
+.checklist { list-style: none; padding: 0; margin: 10px 0 0; }
+.checklist label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; padding: 4px 0; }
+.lesson-row.empty { color: var(--muted); }
+.page .lead { color: var(--muted); margin-top: 0; }
+.widget-mount { min-height: 0; }

@@ -1,0 +1,173 @@
+[
+  {
+    "file": "manual/z5ii-top.png",
+    "kind": "manual",
+    "title": "尼康 Z5II 参考指南 · 照相机机身（顶部）",
+    "author": "Nikon Corporation",
+    "source": "https://onlinemanual.nikonimglib.com/z5II/zh-cn/camera_body_14.html",
+    "license": "© Nikon Corporation，个人学习使用",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "manual/z5ii-back.png",
+    "kind": "manual",
+    "title": "尼康 Z5II 参考指南 · 照相机机身（背面）",
+    "author": "Nikon Corporation",
+    "source": "https://onlinemanual.nikonimglib.com/z5II/zh-cn/camera_body_14.html",
+    "license": "© Nikon Corporation，个人学习使用",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/street-noon.jpg",
+    "kind": "scene-base",
+    "title": "正午街头（台北午餐时间的街道）",
+    "author": "玄史生",
+    "source": "https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/street-noon.depth.png",
+    "kind": "depth",
+    "title": "正午街头 · 深度图",
+    "author": "玄史生（原图）；深度估计：Depth Anything V2 Small",
+    "source": "https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/street-noon-sprite.png",
+    "kind": "sprite",
+    "title": "正午街头 · 运动主体（走路的人）",
+    "author": "本项目原创",
+    "source": "scripts/make-depth.py（本项目绘制的透明底行人）",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/white-facade.jpg",
+    "kind": "scene-base",
+    "title": "白色建筑立面",
+    "author": "Matthew Hamilton (thatsmrbio)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/white-facade.depth.png",
+    "kind": "depth",
+    "title": "白色建筑立面 · 深度图",
+    "author": "Matthew Hamilton (thatsmrbio)（原图）；深度估计：Depth Anything V2 Small",
+    "source": "https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/backlit-subject.jpg",
+    "kind": "scene-base",
+    "title": "逆光主体（日落前的剪影）",
+    "author": "Sidney Ken",
+    "source": "https://commons.wikimedia.org/wiki/File:Sidney_Ken_Backlit_Sunset.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/backlit-subject.depth.png",
+    "kind": "depth",
+    "title": "逆光主体 · 深度图",
+    "author": "Sidney Ken（原图）；深度估计：Depth Anything V2 Small",
+    "source": "https://commons.wikimedia.org/wiki/File:Sidney_Ken_Backlit_Sunset.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/night-street.jpg",
+    "kind": "scene-base",
+    "title": "夜景街头（阿姆斯特丹的夜晚）",
+    "author": "Fons Heijnsbroek",
+    "source": "https://commons.wikimedia.org/wiki/File:2024_-_Photo_of_the_street_Koningsstraat_and_square_Nieuwmarkt_with_Christmas_lights_by_night_in_Amsterdam_city_in_winter_-_free_image_of_street_photography_in_The_Netherlands_by_Fons_Heijnsbroek.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/night-street.depth.png",
+    "kind": "depth",
+    "title": "夜景街头 · 深度图",
+    "author": "Fons Heijnsbroek（原图）；深度估计：Depth Anything V2 Small",
+    "source": "https://commons.wikimedia.org/wiki/File:2024_-_Photo_of_the_street_Koningsstraat_and_square_Nieuwmarkt_with_Christmas_lights_by_night_in_Amsterdam_city_in_winter_-_free_image_of_street_photography_in_The_Netherlands_by_Fons_Heijnsbroek.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/window-still.jpg",
+    "kind": "scene-base",
+    "title": "窗光静物（雨窗边的书桌）",
+    "author": "Rosalind Chang (rosalindjchang)",
+    "source": "https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/window-still.depth.png",
+    "kind": "depth",
+    "title": "窗光静物 · 深度图",
+    "author": "Rosalind Chang (rosalindjchang)（原图）；深度估计：Depth Anything V2 Small",
+    "source": "https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/eye-01-a.jpg",
+    "kind": "figure",
+    "title": "第 0.1 课对比图：什么都有、看不出要说什么的街景",
+    "author": "玄史生",
+    "source": "https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/eye-01-b.jpg",
+    "kind": "figure",
+    "title": "第 0.1 课对比图：雨中的红色自行车，只讲一件事",
+    "author": "Lauren Kay (lakael)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bike_in_the_Rain_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/eye-02-a.jpg",
+    "kind": "figure",
+    "title": "第 0.1 课对比图：人群中主体不突出",
+    "author": "DimiTalen",
+    "source": "https://commons.wikimedia.org/wiki/File:Throngs_of_people_walking_towards_Himeji_Castle,_Himeji,_2016.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/eye-02-b.jpg",
+    "kind": "figure",
+    "title": "第 0.1 课对比图：粉衬衫行人在人群里跳出来",
+    "author": "玄史生",
+    "source": "https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/eye-03-wide.jpg",
+    "kind": "figure",
+    "title": "第 0.1 课对比图：窗边书桌原图（较宽）",
+    "author": "Rosalind Chang (rosalindjchang)",
+    "source": "https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/eye-03-tight.jpg",
+    "kind": "figure",
+    "title": "第 0.1 课对比图：窗边书桌裁紧后",
+    "author": "Rosalind Chang (rosalindjchang)",
+    "source": "https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "night-street",
+  "title": "夜景街头",
+  "ev100": 4,
+  "focalLength": 28,
+  "focusDistanceM": 8,
+  "depthRangeM": [2, 80],
+  "slices": 6,
+  "base": "night-street.jpg",
+  "license": {
+    "author": "Fons Heijnsbroek",
+    "source": "https://commons.wikimedia.org/wiki/File:2024_-_Photo_of_the_street_Koningsstraat_and_square_Nieuwmarkt_with_Christmas_lights_by_night_in_Amsterdam_city_in_winter_-_free_image_of_street_photography_in_The_Netherlands_by_Fons_Heijnsbroek.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  "regions": {
+    "subject": [0.01, 0.47, 0.19, 0.34],
+    "street": [0.25, 0.40, 0.50, 0.55]
+  }
+}

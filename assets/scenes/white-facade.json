@@ -1,0 +1,20 @@
+{
+  "id": "white-facade",
+  "title": "白色建筑立面",
+  "ev100": 15,
+  "focalLength": 24,
+  "focusDistanceM": 8,
+  "depthRangeM": [4, 100],
+  "slices": 6,
+  "base": "white-facade.jpg",
+  "license": {
+    "author": "Matthew Hamilton (thatsmrbio)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  "regions": {
+    "subject": [0.45, 0.10, 0.55, 0.90],
+    "sky": [0.0, 0.0, 0.35, 0.60]
+  }
+}

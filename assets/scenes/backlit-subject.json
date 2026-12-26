@@ -1,0 +1,20 @@
+{
+  "id": "backlit-subject",
+  "title": "逆光主体",
+  "ev100": 12,
+  "focalLength": 85,
+  "focusDistanceM": 3,
+  "depthRangeM": [1.5, 150],
+  "slices": 6,
+  "base": "backlit-subject.jpg",
+  "license": {
+    "author": "Sidney Ken",
+    "source": "https://commons.wikimedia.org/wiki/File:Sidney_Ken_Backlit_Sunset.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  "regions": {
+    "subject": [0.50, 0.35, 0.22, 0.58],
+    "background": [0.0, 0.0, 1.0, 0.30]
+  }
+}

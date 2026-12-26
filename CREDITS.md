@@ -1,0 +1,26 @@
+# 来源记录
+
+仓库里用到的每一张第三方图片都记在这里，和 `assets/manifest.json` 一一对应。
+许可规则见 `src/core/assets.js` 文件头和 `docs/EXECUTION.md` 第 1 节。
+
+| 图片 | 作者 | 来源 | 许可 | 用在哪 |
+|---|---|---|---|---|
+| manual/z5ii-top.png | Nikon Corporation | https://onlinemanual.nikonimglib.com/z5II/zh-cn/camera_body_14.html | © Nikon Corporation，个人学习使用 | 第 0.2 课找按键教具 · Z5II 机顶示意图 |
+| manual/z5ii-back.png | Nikon Corporation | https://onlinemanual.nikonimglib.com/z5II/zh-cn/camera_body_14.html | © Nikon Corporation，个人学习使用 | 第 0.2 课找按键教具 · Z5II 机背示意图 |
+| scenes/street-noon.jpg | 玄史生 | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-noon` 底图 |
+| scenes/street-noon.depth.png | 玄史生（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-noon` 深度图 |
+| scenes/street-noon-sprite.png | 本项目原创 | scripts/make-depth.py | CC0 | 相机实验室场景 `street-noon` 运动主体 |
+| scenes/white-facade.jpg | Matthew Hamilton (thatsmrbio) | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 相机实验室场景 `white-facade` 底图 |
+| scenes/white-facade.depth.png | Matthew Hamilton (thatsmrbio)（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 相机实验室场景 `white-facade` 深度图 |
+| scenes/backlit-subject.jpg | Sidney Ken | https://commons.wikimedia.org/wiki/File:Sidney_Ken_Backlit_Sunset.jpg | CC0 | 相机实验室场景 `backlit-subject` 底图 |
+| scenes/backlit-subject.depth.png | Sidney Ken（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Sidney_Ken_Backlit_Sunset.jpg | CC0 | 相机实验室场景 `backlit-subject` 深度图 |
+| scenes/night-street.jpg | Fons Heijnsbroek | https://commons.wikimedia.org/wiki/File:2024_-_Photo_of_the_street_Koningsstraat_and_square_Nieuwmarkt_with_Christmas_lights_by_night_in_Amsterdam_city_in_winter_-_free_image_of_street_photography_in_The_Netherlands_by_Fons_Heijnsbroek.jpg | CC0 | 相机实验室场景 `night-street` 底图 |
+| scenes/night-street.depth.png | Fons Heijnsbroek（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:2024_-_Photo_of_the_street_Koningsstraat_and_square_Nieuwmarkt_with_Christmas_lights_by_night_in_Amsterdam_city_in_winter_-_free_image_of_street_photography_in_The_Netherlands_by_Fons_Heijnsbroek.jpg | CC0 | 相机实验室场景 `night-street` 深度图 |
+| scenes/window-still.jpg | Rosalind Chang (rosalindjchang) | https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg | CC0 | 相机实验室场景 `window-still` 底图 |
+| scenes/window-still.depth.png | Rosalind Chang (rosalindjchang)（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg | CC0 | 相机实验室场景 `window-still` 深度图 |
+| figures/eye-01-a.jpg | 玄史生 | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 第 0.1 课对比选择器配图 |
+| figures/eye-01-b.jpg | Lauren Kay (lakael) | https://commons.wikimedia.org/wiki/File:Bike_in_the_Rain_(Unsplash).jpg | CC0 | 第 0.1 课对比选择器配图 |
+| figures/eye-02-a.jpg | DimiTalen | https://commons.wikimedia.org/wiki/File:Throngs_of_people_walking_towards_Himeji_Castle,_Himeji,_2016.jpg | CC0 | 第 0.1 课对比选择器配图 |
+| figures/eye-02-b.jpg | 玄史生 | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 第 0.1 课对比选择器配图（裁切） |
+| figures/eye-03-wide.jpg | Rosalind Chang (rosalindjchang) | https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg | CC0 | 第 0.1 课对比选择器配图 |
+| figures/eye-03-tight.jpg | Rosalind Chang (rosalindjchang) | https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg | CC0 | 第 0.1 课对比选择器配图（裁切） |

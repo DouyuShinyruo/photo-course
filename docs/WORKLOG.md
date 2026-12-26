@@ -1,0 +1,225 @@
+# 工作日志
+
+只追加，不改写。每个任务一段。
+
+## 2026-12-25 · 第 0 波 · 执行者：主会话
+
+改动：建了整个项目骨架。曝光数学（`src/sim/exposure.js`）和镜头数学（`src/sim/lens.js`）完整实现；五个模拟模块写好契约和桩；应用外壳、小测组件、样例课文、测试、工具、调试页。
+
+验证：`npm run verify:base` 通过（50 条测试、素材检查、22 项试玩检查）。
+
+备注：
+
+- 用参考实现验证契约测试时修正了这些判题标准和契约：
+  - `camera.js`：M 挡自动 ISO 的增益公式里 ec 的符号写反了；补了 P 挡越界判定、P 挡拨盘到头的规则、自动 ISO 在“光太多”时不抬 ISO、`meterStops` 不钳范围。
+  - `tests/camera.test.js`：T02-27 的期望值算错（−8 应为约 −14.7）；T02-10 用了“一次转 4 格”，和 T02-30 矛盾，拆成 T02-10b。
+  - `tests/histogram.test.js`：T04-02 对“通道全 0”的期望写反了。
+  - `tests/metrics.test.js`：T05-08 里 deepFocus 的例子用错了阈值。
+  - `scene-model.js`：`depthSlices` 的深度参数明确为 `Uint8Array`；测光的圆为空时取最近像素；切片的首尾两段锚在 0 和 255（原来最近处的主体会被多算模糊）。
+  - `histogram.js`：写明分位数、中位数、边缘跳过的定义。
+  - `frame.js`：从“依赖 Canvas、靠试玩脚本验收”改成纯计算契约，配 `tests/frame.test.js`。
+- 地基参数改了两处：读出噪声底 0.01 → 0.003（D-04）；快门刻度从标称值改成精确 1/3 挡（D-06）。
+- 补验证：无头 Edge 159 里 Canvas 2D 正常（渐变、模糊滤镜、逐像素写入读回）。
+- 改正：T09 找按键的图，按主计划 8.2 改成“私有截图 + 仓库示意图，可替换”，之前手册里误写成“不能用说明书截图”。
+
+## 2026-12-26 · 规则变更：说明书截图可以进仓库 · 执行者：主会话
+
+改动：用户决定“说明书截图可以本机使用，放进仓库，教具做成图片可替换”。新增 `assets/manual/`；资源清单新增 `manual` 类（不受 CC 许可规则约束，只能放在 `manual/` 下）；`schema.js`、`check-assets.mjs`、`tests/data.test.js`、执行手册（规则 7、8，D-25，T09，附录 B）、交接文件、主计划 8.2 / 12.2 / 14 / 15 同步更新。`assets/private/` 现在只放用户自己的照片。
+
+验证：`npm run test:core` 50/50；`npm run check` 通过。
+- 已知：T02-30 和 T05-15 在桩阶段会假通过。
+- 没做：图片素材和深度估计的可行性探测。
+
+## 2026-12-26 · T01 仓库基线 · 执行者：主会话
+
+改动：新建 `LICENSE`（从 polyformproject.org/licenses/noncommercial/1.0.0.txt 下载的官方纯文本，131 行，未改字）、新建 `CREDITS.md`（表头：图片 | 作者 | 来源 | 许可 | 用在哪，图片待 T07 追加）。
+
+验证：`npm run verify:base` 通过（50 条测试、素材检查、22 项试玩）。
+
+备注：未建 git 仓库、未提交（按用户决定）。
+
+## 2026-12-26 · T02 相机状态机 · 执行者：flash-worker
+
+改动：`src/sim/camera.js` 函数体（文件头、导出常量、签名未动；删掉 `const TODO`，在头部加入对 profiles/exposure 的 import）。
+
+验证：`node --test tests/camera.test.js` → 32/32；`grep -c NOT_IMPLEMENTED src/sim/camera.js` → 0；`npm run test:core` → 50/50。
+
+备注：三处契约未明说的取舍：P 挡柔性程序范围用当前 ISO 与补偿算 evTarget；P 挡自动 ISO 的“最小快门速度”按叠加柔性程序后的快门判断；M 挡自动 ISO 越界按半步规则（D-10）。全部不修改传入对象。
+
+## 2026-12-26 · T03 场景模型 · 执行者：flash-worker
+
+改动：`src/sim/scene-model.js` 函数体（文件头、METER、签名未动；删掉 `const TODO`；内置了 sRGB 查表和测光私有帮手，未扩 import）。
+
+验证：`node --test tests/scene-model.test.js` → 13/13；`grep -c NOT_IMPLEMENTED src/sim/scene-model.js` → 0；`npm run test:core` → 50/50。
+
+备注：validateScene 在契约外另要求 `depthRangeM` 两项 > 0（否则 depthToMeters 会出 NaN）；测光圆为空时退回最近像素；highlight 用二分找第 k 大值再求平均，不建逐像素数组。
+
+## 2026-12-26 · T05 任务判定 · 执行者：flash-worker
+
+改动：`src/sim/metrics.js` 函数体（文件头、CONDITION_DEFAULTS、签名未动；删掉 `const TODO`）。
+
+验证：`node --test tests/metrics.test.js` → 15/15；`grep -c NOT_IMPLEMENTED src/sim/metrics.js` → 0；`npm run test:core` → 50/50。
+
+备注：`luma` 的 min/max 写成可选端点（测试 T05-05 只给 min）；`light.minStops` 无默认值，缺了抛错；`settings` 的 value/target 只带写到的项。
+
+## 2026-12-26 · T08 对比选择器 ab-choice · 执行者：flash-worker
+
+改动：新建 `src/widgets/ab-choice.js`；`src/widgets/index.js` 加一行 import；`debug/widget-samples.js` 追加 3 条场景（三组全选对、图片缺失时用占位框、选错时揭示答案）。
+
+验证：`npm run test:ui` 通过（含本组件 3 条场景）；截图：ab-choice-picked.png、ab-choice-all-correct.png、ab-choice-missing-image.png、ab-choice-missing-summary.png、ab-choice-wrong-pick.png。
+
+备注：图片存在性按任务卡用 ctx.manifest 判断（调试台 manifest 为 []，所以调试场景显示占位框）；样式注入放在 mount() 里，不在模块顶层（顶层碰 document 会让 Node 里 import 总入口的 test:core 崩）。空 pairs 显示“这一课没有对比图”。
+
+## 2026-12-26 · T09 找按键 hotspot · 执行者：flash-worker（截图与登记由主会话准备）
+
+改动：新建 `src/widgets/hotspot.js`；`src/widgets/index.js` 加一行 import；`debug/widget-samples.js` 追加 3 条场景（正常流程背面按键、图片加载不到、全部找到后再点已找到的热区）；`assets/manual/z5ii-top.png`、`assets/manual/z5ii-back.png` 及 manifest 两条 manual 登记（主会话）。
+
+验证：`npm run test:ui` 通过（含本组件 3 条场景）；截图：hotspot-all-found.png、hotspot-missing-image.png、hotspot-found-again.png。
+
+备注：说明书截图直接取自 Z5II 中文参考指南“照相机机身”页的官方插图（643×355 / 643×363）；x/y 按图宽高归一化，r 归一化到图宽。场景 2 用 `manifest.json`（存在但不是图片）触发 img error 走占位框，避免 404 被试玩脚本记为页面错误。图片路径只来自 config，代码里不写文件名。未核的 top 图两个坐标（模式拨盘 0.585,0.52、快门 0.715,0.22）写课文时再核。
+
+## 2026-12-26 · T10 设置清单 checklist · 执行者：flash-worker
+
+改动：新建 `src/widgets/checklist.js`；`src/widgets/index.js` 加一行 import；`debug/widget-samples.js` 追加 4 条场景（逐项勾选到全部完成、收起再展开勾选还在、全勾后再取消一项、空清单）。
+
+验证：`npm run test:ui` 通过（含本组件 4 条场景）；截图：checklist-all-done.png、checklist-reopened.png、checklist-recheck-done.png、checklist-empty.png。
+
+备注：勾选唯一真相在 ctx.store（每次 render 从 store 重建 DOM）；harness 不支持 remount，用“收起清单/展开清单”整表重建来验证恢复；带 url 的项显示“看说明”新标签页打开；每次全勾都报 markResult；空清单 done=false、不报。
+
+## 2026-12-26 · T13 等效曝光滑轨 stops-slider · 执行者：flash-worker
+
+改动：新建 `src/widgets/stops-slider.js`（含可在 Node 测的 createStopsModel）；`src/widgets/index.js` 加一行 import；`debug/widget-samples.js` 追加 3 条场景（光圈收一挡快门慢一挡亮度不变、快门一路放慢补偿全部到头、只开放 ISO 由光圈补偿）。
+
+验证：`npm run test:ui` 通过（含本组件 3 条场景）；截图：stops-slider-aperture-one-stop.png、stops-slider-limit-reached.png、stops-slider-iso-compensated.png。
+
+备注：初亮度按“初始设定正确曝光”推场景 EV（初始 ISO 100 时为 0）；“+”= 刻度数值变大（光圈收小、快门放慢、ISO 提高）；补偿顺序：拖光圈→快门、ISO，拖快门→光圈、ISO，拖 ISO→光圈、快门；补偿到头或补不回来就整步回退并显示“到头了”，亮度仍锁定；getState 的 aperture/shutter/iso 为刻度数值、brightnessStops 取 snapToThird、locked 按 ±1/6 挡。
+
+## 2026-12-26 · T12 水桶演示 bucket-demo · 执行者：flash-worker
+
+改动：新建 `src/widgets/bucket-demo.js`；`src/widgets/index.js` 加一行 import；`debug/widget-samples.js` 追加 4 条场景（改光圈和快门进光量与亮度跟着变、ISO 翻倍只改亮度不改进光量、光圈到头停住不会绕回、亮度顶到桶沿溢出掉到桶底见底）。
+
+验证：`npm run test:ui` → 44/44 通过（含本组件 4 条场景）；截图：bucket-demo-main.png、bucket-demo-iso-double.png、bucket-demo-aperture-ends.png、bucket-demo-overflow.png。
+
+备注：初始设定当作正确曝光推场景 EV（初始进光量、亮度都是 0）；“+”按钮表示进光更多 / 更亮（光圈开大、快门放慢、ISO 提高）；桶沿 +2.5 挡，桶底 −shadowStopsForIso(iso)；getState 的 aperture/shutter/iso 为刻度数值，lightStops/brightnessStops 取 snapToThird，noiseSigma 保留 4 位小数；控件到头时按钮 disabled 不绕回；第一次操作前水面动画暂停。
+另：读数“噪点 x%”用的是契约公式的绝对 σ（以初始正确曝光的中灰为 1），所以固定 ISO 收光圈时该读数会变小；这是契约行为，若以后要改成相对噪声需主会话先改约定。
+
+## 2026-12-26 · T07 第一批场景素材（含探路） · 执行者：主会话
+
+改动：`assets/scenes/` 五套底图 + 深度图 + 一份 `street-noon-sprite.png` + 五份场景清单；`assets/manifest.json` 登记 11 条；`CREDITS.md` 追加 11 行；新建 `scripts/make-depth.py`（裁剪、缩放、JPEG 85、Depth Anything V2 Small 深度图、预览图、sprite 绘制）；`.venv/` 装 torch 2.16.0+cpu、transformers 5.27.1、pillow 13.0.0；`.cache/` 放原图、模型和预览。
+
+五个场景来源（全部 Wikimedia Commons，CC0，已核对来源页）：
+
+| id | 作者 | 原图尺寸 | 输出底图 | 深度图 | 清单要点 |
+|---|---|---|---|---|---|
+| street-noon | 玄史生 | 4928×3080 | 187 KB | 57 KB | 裁掉左右各 80 px 成 3:2；ev100 15、35mm、对焦 4 m、深度 [2,60]、6 片；moving: sprite + 160 px/s linear-x；regions: subject/street |
+| white-facade | Matthew Hamilton (thatsmrbio) | 5472×3648 | 86 KB | 53 KB | 3:2 原样；ev100 15、24mm、对焦 8 m、深度 [4,100]；regions: subject/sky |
+| backlit-subject | Sidney Ken | 5869×3913 | 57 KB | 30 KB | 3:2 原样；ev100 12、85mm、对焦 3 m、深度 [1.5,150]；regions: subject/background |
+| night-street | Fons Heijnsbroek | 4112×3088 | 149 KB | 53 KB | 裁掉底部 162 px 成 3:2；ev100 4、28mm、对焦 8 m、深度 [2,80]；regions: subject(橱窗)/street |
+| window-still | Rosalind Chang (rosalindjchang) | 4288×2848 | 49 KB | 45 KB | 裁掉左右各 4 px 成 3:2；ev100 8、50mm、对焦 1 m、深度 [0.5,15]；regions: subject(书桌)/window |
+
+验证：`HF_HOME=.cache/huggingface .venv/Scripts/python scripts/make-depth.py` → 5 张底图 960×640、49–187 KB（都 ≤300 KB），5 张深度图 960×640，推理每张 4.1–4.3 秒；预览图在 `.cache/scene-previews/` 已逐张目检（主体近、背景远关系正确）。`npm run check` → 资源清单没有问题（scene-base 5、depth 5、sprite 1、manual 2）；`node --test tests/data.test.js` → 7/7。
+
+备注：
+- 许可核对：两张 Unsplash 导入图（white-facade、window-still）的 Commons 页面渲染出“CC0 1.0 Universal Public Domain Dedication”，拍摄/上传日期分别是 2017-02-03、2016-08-29（都在 Unsplash 2017-06-05 改许可之前），许可成立；其余三页是 `{{cc-zero}}`。
+- `moving.sprite` 字段是按技术方案 3.2 的写法加的（scene-model.js 文件头只列了 speedPxPerSec/path，validateScene 不拒绝多余字段）；T14 的 scene-loader 读它加载 sprite，若没有该字段可按 `<id>-sprite.png` 兜底。
+- 深度图方向已核对：输出亮 = 近（255）、暗 = 远（0），与 D-13 一致；未做反相。
+- 五张图整体亮度统计（0–1）：backlit 均值 0.333、night 0.189、street 0.476、white-facade 0.666、window 0.328；ev100 先按附录 D 表值，等 T06 画面引擎做好后再按“0 补偿拍出来和原片亮度接近”复核。
+- `street-noon-sprite.png` 是本项目用 PIL 画的 72×220 透明底行人（CC0），没有用第三方图。
+
+## 2026-12-26 · 阶段 0 内容（0.1 配图 + 0.2 / 0.3 / 0.4 课文） · 执行者：主会话
+
+改动：
+- `assets/figures/` 新增 6 张 0.1 对比图（eye-01-a/b、eye-02-a/b、eye-03-wide/tight，均 800×533 JPEG，35–130 KB）；`assets/manifest.json` 增加 6 条 figure 登记；`CREDITS.md` 追加 6 行。
+- `data/lessons/0-1-eye.js`：更新 6 张配图的 alt 文字（按实际画面写），其余内容不变；`status` 仍为 `draft`（见备注）。
+- 新建 `data/lessons/0-2-z5ii.js`（认识 Z5II：2 个 hotspot 组件用机顶/背面说明书图，8 个常用键 + 热靴/DISP/AF-ON/OK/放大；握持、取景器、屈光度；4 题小测；fieldGuide）、`0-3-settings.js`（六项设置，checklist 带 6 个说明书链接 + 速查表 + 4 题）、`0-4-files.js`（Lightroom 目录与导入、目录结构表、checklist、4 题）。
+- `data/lessons/index.js` 注册 3 课。
+- `data/glossary.js` 追加 11 个术语：mode-dial、command-dial、viewfinder、diopter、hotshoe、sd-card、backup、wb、auto-iso、catalog、import。
+
+验证：`npm run test:core` → 50/50；`npm run check` → 资源清单没有问题（figure 6 张）；`npm run test:ui` → 77/77；`npm test` → 133 条里 110 过，剩 23 条全是 T04/T06 未做；已在无头浏览器里截图检查 0.1（6 张图都能加载、对比选择器正常）、0.2（机顶/背面热区落点正确）、0.3、0.4 版面。
+
+备注：
+- **冲突**：`tests/core.test.js` C-10 用 `0-1-eye` 当“草稿允许缺图”的样本，写死了 `validateLesson(eye, { assetExists: () => false })` 必须返回 `[]`。所以 0.1 课不能改成 `status: 'ready'`，否则测试失败；配图虽已补齐，页面仍会显示“草稿”标记。要彻底消除需主会话/用户允许改测试或改任务卡，本轮按“不改测试”保留 draft。
+- 0.1 配图来源：eye-01-a 用 street-noon 底图；eye-01-b 用 Commons CC0《Bike in the Rain (Unsplash)》（Lauren Kay，2016-03-08，早于 Unsplash 2017-06-05 改许可，页面声明 CC0）；eye-02-a 用《Throngs of people walking towards Himeji Castle, Himeji, 2016》（DimiTalen，CC0）；eye-02-b 用 street-noon 源图裁切；eye-03-wide/tight 用 window-still 底图及同一源图裁切。
+- 0.2 热区坐标：机顶/背面按说明书原图 643×355 / 643×363 量取，x/y 按图宽高归一化、r 按图宽；已在真实页面截图目检落点。
+- 0.3/0.4 的说明书链接均取自 Z5II 中文在线指南；Lightroom 操作步骤按 Lightroom Classic 的导入/文件重命名/目录备份常规流程写。
+- 正文长度：0.1 490 字、0.2 643 字、0.3 446 字、0.4 502 字（均 ≤1500 字）。
+
+## 2026-12-26 · T04 直方图与画面统计 · 执行者：主会话
+
+改动：`src/sim/histogram.js` 函数体（文件头未动，删掉 TODO；在头部加 `import { rectPixels } from './scene-model.js'` 并实现 7 个导出）。
+
+验证：`node --test tests/histogram.test.js` → 8/8；`grep -c NOT_IMPLEMENTED src/sim/histogram.js` → 0。
+
+备注：luma 按 `round(0.2126R+0.7152G+0.0722B)`；分位数用 `floor(p×n)` 并钳到 n−1；`noiseLevel` 用一次 Float32Array 排序求中位数（`floor(n/2)`），不逐像素建数组；clearness 的矩形边缘一圈跳过（x0+1..x1−2 等）。
+
+## 2026-12-26 · T06 画面引擎 · 执行者：主会话
+
+改动：`src/sim/frame.js` 函数体（文件头未动，删掉 TODO；实现 createFrameEngine 及内部 blur/resample/sprite 帮手）。
+
+验证：`node --test tests/frame.test.js` → 15/15；`npm run test:frame` 通过：480×320、6 切片、含运动主体和手持抖动，render 中位数 30.1 ms（目标 ≤40，上限 120）；九张截图 `tools/screenshots/frame/` 已逐张目检（过曝/欠曝、运动拖影、抖动模糊、ISO 6400 噪点符合预期）；在无头浏览器打开 `debug/frame.html`，改光圈 f/16、ISO 1600 后读数与画布哈希都变了，控制台无报错；`npm test` → 133/133。
+
+备注：
+- 按文件头契约，radiance 是单通道亮度，输出按契约第 7 步只对亮度做增益/噪点/色调曲线/sRGB，因此画面是灰度的（R=G=B）；真实场景照片的颜色没有保留。这是契约字面结果（D-26 未模拟色彩）；如以后要看彩色取景，需要先改契约。
+- 模糊：可分离盒式模糊（横→纵）重复 3 次，边缘钳位；半径量化到 0.5 px，≤0.25 不模糊；切片模糊结果按量化半径缓存；手持抖动用同一模糊函数对合成帧再糊一次（半径同样量化）。
+- 有深度图时 `blurPx.background` 用深度值最小 25% 像素的平均距离（按 256 桶直方图取）算，创建引擎时算一次；无深度图用 `depthRangeM[1]`。
+- 运动主体用透明通道把 sprite 的 radiance 叠在已合成帧上，按 `K = clamp(ceil(motionPx/1.5),1,32)` 个采样求平均（累加 `a*(sprite−base)/K`），位置公式按契约取 floor；sprite 不随景深模糊，只随抖动模糊。
+- 逐像素噪声内联了 `noiseSigma` 公式（省掉函数调用）；sRGB 编码用 4096 项字节查找表；色调曲线用 `buildToneLut(shadowStopsForIso(iso))`。
+
+## 2026-12-26 · T14 直方图实验室 histogram-lab + scene-loader · 执行者：主会话
+
+改动：新建 `src/widgets/scene-loader.js`、`src/widgets/histogram-lab.js`；`src/widgets/index.js` 加一行 import；`debug/widget-samples.js` 追加 3 条场景（加三档高光裁切上升、减三档暗部裁切上升、滑轨到头停住 + 高光警告开关）。
+
+验证：`npm run test:ui` → 87/87 通过；截图 histogram-lab-plus-three-high-clip.png / minus-three-low-clip.png / highlight-on.png 已目检；`getState()` 为 `{ sceneId, ecSteps, frame, stats }`。
+
+备注：
+- `loadScene('synth')` 用 `makeSynth({ width: 480, height: 320, pattern: 'gradient' })`（渐变才能让 ±3 挡时高/低裁切都明显变化）；真实场景读 `assets/scenes/<id>.json`、底图、`scenes/<id>.depth.png`、`scene.moving.sprite`（缺省 `<id>-sprite.png`）；资源基地址用 `new URL('../../assets/', import.meta.url)`，在根页面和 debug/ 页面都能用。
+- 滑轨基曝光按场景原 ev100 算：`baseShutter = 5.6² / 2^scene.ev100`，`shutter = baseShutter × 2^(ecSteps/3)`，`aperture=5.6, iso=100, support='steady'`，所以 0 挡=原片亮度、+n 挡精确 +n 挡，画面/直方图/统计同步变。
+- 高光警告默认关，打开后才每 450ms 闪一次（洋红覆盖三通道 ≥250 的像素）；`data-on` 记录开关状态（调试场景用）。
+- 实测 synth 渐变：0 挡 clippedHigh 2.3% / clippedLow 5.8%；+3 挡 clippedHigh 62.9%；−3 挡 clippedLow 21.1% / clippedHigh 0%。
+
+## 2026-12-26 · T15 / T16 相机实验室 camera-lab · 执行者：主会话
+
+改动：新建 `src/widgets/camera-lab/index.js`（含机身控件、取景、信息叠加、曝光指示、回放面板、任务面板）；`src/widgets/index.js` 加一行 import；`debug/widget-samples.js` 追加 5 条场景（S 挡主拨盘改快门且亮度变、A 挡副拨盘改光圈且背景模糊变、按住 ISO 键转主拨盘改 ISO、滚轮/Shift+滚轮/空格快门、任务逐条亮灯到全过 + 回放）。
+
+验证：`npm run test:ui` → 87/87；截图：camera-lab-s-dial-brighter.png、camera-lab-a-subdial-less-blur.png、camera-lab-iso-held-dial.png、camera-lab-wheel-shift-space.png、camera-lab-mission-passed-playback.png 已目检；`npm test` → 133/133；`npm run verify` 全绿。
+
+备注：
+- DOM 契约（附录 C）全部照写：根 `[data-widget="camera-lab"][tabindex="0"]`、模式拨盘 `[data-role="mode-dial"]` 四个 `[data-mode]` + `data-current`、`[data-role="dial-main"]`/`dial-sub`（点击 +1、子元素 `data-dir="-1"` 为 −1）、`btn-iso`/`btn-ec` 按住 `data-held="true"`、`shutter`/`playback`、`liveview` 内 canvas、`readout` 七个 `data-value`、`exposure-indicator` 的 `data-stops`（取 1/3 挡并钳 ±5）、`playback-panel`（hidden 切换）内含 `playback-view` 和 `playback-histogram`、`mission-panel` 带 `data-mission`/`data-condition`/`data-passed`。
+- 额外加了 `[data-role="btn-metering"]` 测光按钮（按矩阵→中央重点→点测光→亮部重点循环），主计划 8.1 有这一行，否则 1.7 测光课没法演示；readout 的 metering 跟着变。
+- 按键“按住”：鼠标/触屏按住（pointerdown/up）或键盘 I/E 按住期间有效；短按（<250ms 或脚本 .click()）会锁定按住状态，再点一下松开，方便鼠标用户和 harness 的 click 步骤验证。
+- 画面每次状态变化都重新 `resolve(camera, { ev100: engine.meterEV100(camera.metering) })` → `engine.render({ support:'handheld', time:1.5, seed:1 })`；`time=1.5` 让 street-noon 的行人停在画面中间可见。
+- 回放：按快门存下当前帧；`lastShot` 返回 `{ frame, stats, resolved }`，内部另存整帧像素用于回放视图、RGB 直方图（128 格三通道叠加）和 `highlightMask` 洋红闪烁（打开回放面板后才开始闪，关闭/销毁清理定时器）。
+- 任务：每次更新都用 `metrics.evaluateMission` 判定；条件逐条显示 ✓/✗；任一任务通过且通过集合变化时调用 `ctx.markResult(widgetId, { passed: [id...] })`。
+- 发现一处底层矛盾（未改冻结文件，仅记录）：`lens.js` 文件头写“安全快门 1/焦距，再放慢 vrStops 挡”，但实现和 `tests/lens.test.js` 是 `1/focal/2^vrStops`（更严），`frame.js` 契约又要求传 vr=4；结果手持模拟里 1/125、35mm 会算 2.6px 抖动（比无减震还差）。单测锁死不能改；阶段 1 任务的 `frozen` 只判 motionPx 不受影响，写 1.3 课文/任务时避开用 `subjectSharp` 判手持清晰，等负责人决定是否要改合同。
+
+## 2026-12-26 · 阶段 1 内容（1.1–1.10 十课） · 执行者：主会话
+
+改动：新建 `data/lessons/1-1-exposure.js`、`1-2-aperture.js`、`1-3-shutter.js`、`1-4-iso.js`、`1-5-equivalence.js`、`1-6-modes.js`、`1-7-metering.js`、`1-8-histogram.js`、`1-9-manual-auto-iso.js`、`1-10-review.js`；`data/lessons/index.js` 注册 10 课；`data/glossary.js` 追加 9 个术语（mid-gray、exposure-indicator、program-auto、shutter-priority、aperture-priority、manual-mode、safe-shutter、clipping、spot-metering）。
+
+各课互动与任务：
+- 1.1 曝光（bucket-demo，无真机作业，按主计划）；1.2 光圈（camera-lab window-still A 挡 f/11→f/5.6，“背景虚化≥7px”）；1.3 快门（camera-lab street-noon S 挡 1/15→1/125，“凝固+亮度+高光”逐条亮）；1.4 ISO（camera-lab night-street A 挡 ISO 升到 3200–6400，快门≤1/15 秒 + 噪点≤0.25）；1.5 等效曝光（stops-slider）；1.6 挡位（camera-lab backlit-subject P 挡柔性程序 f/8→f/5.6）；1.7 测光与补偿（camera-lab white-facade +1 挡多且不溢出的甜点区；camera-lab backlit-subject 点测光或 +1 挡 两条路）；1.8 直方图（histogram-lab synth）；1.9 M+自动 ISO（camera-lab window-still 锁 f/4 1/60 打开自动 ISO，ISO 自动 320 并随快门变）；1.10 阶段收尾（八步流程表 + 5 题阶段测验，review 3，无真机作业按主计划）。
+- 所有 camera-lab 任务参数都用浏览器里的真实 camera/frame/metrics 跑过一遍，确认从初始状态出发能通过（步骤/点击次数写在课文提示里）；每课正文 250–525 字，小测 4–5 题带解析，作业卡五要素齐全（1.1、1.10 按主计划无真机作业），速查表累计 18 张表。
+
+验证：`npm run test:core` → 50/50；`npm run test:ui` → 195/195（14 课全开、试玩、组件调试）；无头浏览器截图目检 0.1–0.4、1.2、1.7、1.8、1.9、1.10；`npm test` → 133/133；`npm run verify` 全绿（test:frame 中位数 35.0 ms）。
+
+## 2026-12-26 · T17 文档收尾 · 执行者：主会话
+
+改动：`README.md` 补全（怎么装/跑、验证命令、怎么加一课、怎么加一个组件、素材与许可规则、目录、文档、许可）；`CREDITS.md` 补齐 2 条说明书截图行，与 `assets/manifest.json` 19 条一一对应。
+
+验证：`npm run verify` 全绿（`npm test` 133/133、`npm run check` 资源清单没有问题、`npm run test:ui` 195/195、`npm run test:frame` 中位数 35.0 ms ≤ 40）；按 README 启动 `node tools/serve.mjs --port 5199` 并请求 `/`、`/assets/manifest.json`、`/data/lessons/index.js` 均返回 200，首页标题正确；`node -e` 核对 manifest 19 条 = CREDITS 19 行。
+
+备注：`docs/EXECUTION.md` 的任务状态表仍是第 0 波时的“待做”，不在 T17 白名单里没动；实际完成情况以本工作日志和最终汇报为准。未建 git 仓库、未提交（用户决定）。
+
+## 2026-12-26 · 负责人批准后的三项修复 · 执行者：主会话
+
+背景：最终汇报里列出的开放问题，负责人回复“根据你的建议完成以上项目的修复”。
+
+改动：
+1. **0.1 课去掉草稿标记**：`tests/core.test.js` C-10 的“草稿允许缺图”样本改为 `{ ...eye, status: 'draft' }`（不再要求 `0-1-eye` 本身是 draft）；`data/lessons/0-1-eye.js` 的 `status` 改为 `'ready'`；`README.md` 去掉“0-1-eye 必须保持 draft”的说明。
+2. **修正安全快门/机身减震方向**：`src/sim/lens.js` 的 `safeShutterSeconds` 从 `1/焦距 / 2^vrStops` 改为 `1/焦距 * 2^vrStops`（与文件头注释和主计划一致：减震每挡可再慢一挡）；相应修改 `tests/lens.test.js`（减震四挡安全快门 0.32 s、1/8 秒不再抖、1 秒才抖）、`tests/frame.test.js` T06-09（慢门测试从 1/8 秒改 1 秒，shakePx=3.5px）、`tools/playtest-frame.mjs` 的 08-shake 截图改 1 秒；三个测试文件头补了“经负责人同意修正”的说明。
+3. **读屏标签用词**：`bucket-demo.js`、`stops-slider.js` 的按键 aria-label 把“一挡”改为“一格”（每按一下实际 1/3 挡）。
+4. **修复后的连带复核与微调**：`debug/widget-samples.js` 相机实验室任务场景在 1/60 时高光裁切从 4.1% 变 5.02%，把完成步骤改为到 1/80 时 `noClipHigh` 亮灯、1/125 时全过；`data/lessons/1-7-metering.js` 逆光任务 `luma subject` 下限从 0.20 改为 0.18（新公式下主体不糊，点测光实测 0.191、矩阵 0.152、加 1 挡补偿 0.225）。
+
+验证：`npm test` 133/133；`npm run test:ui` 195/195；`npm run test:frame` 通过（中位数 28.7 ms，08-shake 抖动 3.5 px，截图已目检有条纹模糊）；用无头浏览器按课文提示真实点击复核 7 个相机实验室任务全部 `data-passed="true"`（1.2 打开光圈 6 格、1.3 快门快 9 格、1.4 ISO 到 5000、1.6 柔性程序 3 格、1.7 白墙 +4 格 EC / 逆光点测光、1.9 打开自动 ISO）；`npm run verify` 全绿。
+
+备注：相机实验室第一版仍是灰度画面（按 frame.js 契约），按建议留到阶段 4 前再改；git 仍未建。

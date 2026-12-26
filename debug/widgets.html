@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>组件调试台 · 摄影系统课</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <style>
+    .wrap { max-width: 860px; margin: 24px auto 60px; padding: 0 20px; }
+    .widget-mount { min-height: 80px; }
+    pre { background: #f1eee7; padding: 12px 16px; border-radius: 8px; font-size: 13px; overflow: auto; }
+    .lead { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>组件调试台</h1>
+    <p class="lead" id="summary">加载中…</p>
+    <div class="widget-box"><div id="mount" class="widget-mount"></div></div>
+    <h2>当前状态</h2>
+    <pre id="state">（没有挂载组件）</pre>
+    <h2>怎么用</h2>
+    <p class="prose">地址：<code>debug/widgets.html?w=组件类型&amp;n=场景序号</code>。场景定义在 <code>debug/widget-samples.js</code>。自动化测试会用 <code>window.__widget.getState()</code> 读右边的状态。</p>
+  </div>
+  <script type="module">
+    import { LESSONS } from '../data/lessons/index.js';
+    import { orderedLessons } from '../src/core/progress.js';
+    import { GLOSSARY } from '../data/glossary.js';
+    import { BODY, LENS } from '../src/sim/profiles.js';
+    import { createStore, memoryStorage } from '../src/core/store.js';
+    import { mountWidget } from '../src/widgets/index.js';
+    import { SAMPLES } from './widget-samples.js';
+    import { createRunner } from './harness.js';
+
+    const params = new URLSearchParams(location.search);
+    const store = createStore(memoryStorage());
+    const list = orderedLessons(LESSONS);
+    const results = {};
+    let handle = null;
+    const mount = document.getElementById('mount');
+
+    function printState() {
+      try {
+        document.getElementById('state').textContent = JSON.stringify(handle.getState(), null, 2);
+      } catch {
+        document.getElementById('state').textContent = '（组件没有给出状态）';
+      }
+    }
+
+    // 每次界面变化后刷新状态显示
+    new MutationObserver(printState).observe(mount, { childList: true, subtree: true, attributes: true });
+
+    window.__mount = (type, n = 0) => {
+      if (handle) handle.destroy();
+      store.reset();
+      const sample = (SAMPLES[type] || [])[n];
+      const summary = document.getElementById('summary');
+      if (!sample) {
+        summary.textContent = `组件「${type}」没有第 ${n + 1} 条调试场景。`;
+        return false;
+      }
+      const lesson = LESSONS[sample.lessonId] || { id: 'debug', title: '调试', prereq: [], questions: sample.questions || [] };
+      handle = mountWidget(type, mount, sample.config, {
+        store,
+        lesson,
+        list,
+        widgetId: sample.widgetId || 'debug',
+        profile: { body: BODY, lens: LENS },
+        assetUrl: (rel) => '../assets/' + rel,
+        manifest: [],
+        glossary: GLOSSARY,
+        markResult: (id, result) => { results[id] = result; },
+        onProgress() {},
+      });
+      window.__widget = handle;
+      window.__results = results;
+      summary.textContent = `${type} · 场景 ${n + 1} / ${SAMPLES[type].length}：${sample.name}`;
+      // 让键盘事件有落点：优先聚焦组件里的第一个可聚焦元素
+      const focusable = mount.querySelector('[tabindex],button,input,select,textarea');
+      if (focusable) focusable.focus();
+      else { mount.setAttribute('tabindex', '-1'); mount.focus(); }
+      printState();
+      return true;
+    };
+    window.__samples = (type) => (SAMPLES[type] || []).map((s) => s.name);
+    window.__step = createRunner(() => mount);
+
+    const type = params.get('w');
+    if (type) window.__mount(type, Number(params.get('n') || 0));
+    else document.getElementById('summary').textContent = '在地址里加上 ?w=组件类型，例如 ?w=quiz。';
+    window.__ready = true;
+  </script>
+</body>
+</html>

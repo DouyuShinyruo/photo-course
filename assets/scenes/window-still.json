@@ -1,0 +1,20 @@
+{
+  "id": "window-still",
+  "title": "窗光静物",
+  "ev100": 8,
+  "focalLength": 50,
+  "focusDistanceM": 1.0,
+  "depthRangeM": [0.5, 15],
+  "slices": 6,
+  "base": "window-still.jpg",
+  "license": {
+    "author": "Rosalind Chang (rosalindjchang)",
+    "source": "https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  "regions": {
+    "subject": [0.32, 0.60, 0.25, 0.26],
+    "window": [0.45, 0.02, 0.50, 0.50]
+  }
+}
