@@ -16,8 +16,7 @@ const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'screenshots
 const failures = [];
 let checks = 0;
 // 只跑某几个组件的调试场景：node tools/playtest.mjs --only=crop-frame,timeline（开发某个组件时用）
-const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (cond, message) => {
   checks++;
   if (!cond) failures.push(message);
@@ -43,30 +42,66 @@ async function main() {
     };
     const click = (selector) => page.$eval(selector, (node) => node.click());
 
+    // 用真的鼠标拖：坐标是元素里的比例位置（0 到 1），target 省略时是组件根节点
+    const drag = async (spec) => {
+      const box = await page.evaluate((sel) => {
+        const node = (sel && document.querySelector('#mount').querySelector(sel)) || document.querySelector('#mount').firstElementChild;
+        if (!node) return null;
+        node.scrollIntoView({ block: 'center' });
+        const r = node.getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height };
+      }, spec.target || null);
+      if (!box || !box.w || !box.h) return { ok: false, message: `找不到可以拖动的元素 ${spec.target || '（组件根节点）'}` };
+      const at = ([fx, fy]) => [box.x + box.w * fx, box.y + box.h * fy];
+      const from = at(spec.from);
+      const to = at(spec.to);
+      const steps = spec.steps || 8;
+      await page.mouse.move(...from);
+      await page.mouse.down();
+      for (let i = 1; i <= steps; i++) {
+        await page.mouse.move(from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps);
+      }
+      await page.mouse.up();
+      return { ok: true };
+    };
+
+    // 一个组件的全部调试场景：每条从干净的草稿开始，按步骤走，途中不许报错
+    const runSamples = async (type) => {
+      await page.goto(base + `debug/widgets.html?w=${encodeURIComponent(type)}`);
+      await page.waitForFunction(() => window.__ready === true, { timeout: 10000 });
+      const names = await page.evaluate((t) => window.__samples(t), type);
+      check(names.length >= 2, `组件 ${type} 的调试场景（debug/widget-samples.js 和 debug/samples/）至少要有两条`);
+      for (const [n, name] of names.entries()) {
+        const label = `组件 ${type} · ${name}`;
+        await page.evaluate(() => localStorage.clear());
+        await page.evaluate((t, index) => window.__mount(t, index), type, n);
+        for (const step of SAMPLES[type][n].steps) {
+          if ('wait' in step) { await sleep(step.wait); continue; }
+          if ('screenshot' in step) { await page.screenshot({ path: path.join(OUT, 'widgets', `${type}-${step.screenshot}.png`) }); continue; }
+          if ('remount' in step) { await page.evaluate((t, index) => window.__mount(t, index), type, n); continue; }
+          if ('drag' in step) {
+            const result = await drag(step.drag);
+            if (!result.ok) {
+              check(false, `${label}：拖动 ${JSON.stringify(step.drag)}\n    ${result.message}`);
+              break;
+            }
+            continue;
+          }
+          const result = await page.evaluate((s) => window.__step(s), step);
+          if (!result.ok) {
+            check(false, `${label}：步骤 ${JSON.stringify(step)}\n    ${result.message}`);
+            break;
+          }
+        }
+        noErrors(label);
+      }
+    };
+
     // 1. 课程地图和速查表
     await page.setViewport({ width: 1280, height: 800 });
     if (only.length) {
       // 只跑指定组件的调试场景（第 5 步），其余全跳过
-      for (const type of only) {
-        await page.goto(base + `debug/widgets.html?w=${encodeURIComponent(type)}`);
-        await page.waitForFunction(() => window.__ready === true, { timeout: 10000 });
-        const names = await page.evaluate((t) => window.__samples(t), type);
-        check(names.length >= 2, `组件 ${type} 在 debug/widget-samples.js 里至少要有两条调试场景`);
-        for (const [n, name] of names.entries()) {
-          const label = `组件 ${type} · ${name}`;
-          await page.evaluate((t, index) => window.__mount(t, index), type, n);
-          for (const step of SAMPLES[type][n].steps) {
-            if ('wait' in step) { await sleep(step.wait); continue; }
-            if ('screenshot' in step) { await page.screenshot({ path: path.join(OUT, 'widgets', `${type}-${step.screenshot}.png`) }); continue; }
-            const result = await page.evaluate((s) => window.__step(s), step);
-            if (!result.ok) {
-              check(false, `${label}：步骤 ${JSON.stringify(step)}\n    ${result.message}`);
-              break;
-            }
-          }
-          noErrors(label);
-        }
-      }
+      for (const type of only) await runSamples(type);
       finish();
       return;
     }
@@ -169,33 +204,9 @@ async function main() {
     // 5. 组件调试台：每个登记过的组件、每条调试场景都跑一遍
     await page.setViewport({ width: 1100, height: 900 });
     for (const type of registered) {
-      check((SAMPLES[type] || []).length >= 2, `组件 ${type} 在 debug/widget-samples.js 里至少要有两条调试场景`);
+      check((SAMPLES[type] || []).length >= 2, `组件 ${type} 的调试场景（debug/widget-samples.js 和 debug/samples/）至少要有两条`);
     }
-    for (const type of Object.keys(SAMPLES).sort()) {
-      await page.goto(base + `debug/widgets.html?w=${encodeURIComponent(type)}`);
-      await page.waitForFunction(() => window.__ready === true, { timeout: 10000 });
-      const names = await page.evaluate((t) => window.__samples(t), type);
-      for (const [n, name] of names.entries()) {
-        const label = `组件 ${type} · ${name}`;
-        await page.evaluate((t, index) => window.__mount(t, index), type, n);
-        for (const step of SAMPLES[type][n].steps) {
-          if ('wait' in step) {
-            await sleep(step.wait);
-            continue;
-          }
-          if ('screenshot' in step) {
-            await page.screenshot({ path: path.join(OUT, 'widgets', `${type}-${step.screenshot}.png`) });
-            continue;
-          }
-          const result = await page.evaluate((s) => window.__step(s), step);
-          if (!result.ok) {
-            check(false, `${label}：步骤 ${JSON.stringify(step)}\n    ${result.message}`);
-            break;
-          }
-        }
-        noErrors(label);
-      }
-    }
+    for (const type of Object.keys(SAMPLES).sort()) await runSamples(type);
 
     // 6. 画面引擎调试页（引擎没实现时会显示提示，但页面本身不能崩）
     await page.goto(base + 'debug/frame.html');

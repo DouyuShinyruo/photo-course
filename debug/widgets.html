@@ -21,7 +21,7 @@
     <h2>当前状态</h2>
     <pre id="state">（没有挂载组件）</pre>
     <h2>怎么用</h2>
-    <p class="prose">地址：<code>debug/widgets.html?w=组件类型&amp;n=场景序号</code>。场景定义在 <code>debug/widget-samples.js</code>。自动化测试会用 <code>window.__widget.getState()</code> 读右边的状态。</p>
+    <p class="prose">地址：<code>debug/widgets.html?w=组件类型&amp;n=场景序号</code>。基本场景在 <code>debug/widget-samples.js</code>，各组件追加的场景在 <code>debug/samples/</code>。能用的步骤写在 <code>debug/harness.js</code> 开头。自动化测试会用 <code>window.__widget.getState()</code> 读右边的状态。</p>
   </div>
   <script type="module">
     import { LESSONS } from '../data/lessons/index.js';
@@ -51,7 +51,7 @@
     // 每次界面变化后刷新状态显示
     new MutationObserver(printState).observe(mount, { childList: true, subtree: true, attributes: true });
 
-    function mountWith(type, config, lessonId, widgetId, name) {
+    function mountWith(type, config, lessonId, widgetId, name, manifest) {
       if (handle) handle.destroy();
       store.reset();
       for (const k of Object.keys(results)) delete results[k];
@@ -63,8 +63,9 @@
         widgetId: widgetId || 'debug',
         profile: { body: BODY, lens: LENS },
         assetUrl: (rel) => '../assets/' + rel,
-        // 调试台不给清单：组件遇到“清单里找不到的图”要显示占位框而不是报错
-        manifest: [],
+        // 调试台默认不给清单：组件遇到“清单里找不到的图”要显示占位框而不是报错。
+        // 场景里写了 manifest（assets/manifest.json 的片段）才把它交给组件
+        manifest: Array.isArray(manifest) ? manifest : [],
         glossary: GLOSSARY,
         markResult: (id, result) => { results[id] = result; },
         onProgress() {},
@@ -86,7 +87,7 @@
         document.getElementById('summary').textContent = `组件「${type}」没有第 ${n + 1} 条调试场景。`;
         return false;
       }
-      return mountWith(type, sample.config, sample.lessonId, sample.widgetId, `${type} · 场景 ${n + 1} / ${SAMPLES[type].length}：${sample.name}`);
+      return mountWith(type, sample.config, sample.lessonId, sample.widgetId, `${type} · 场景 ${n + 1} / ${SAMPLES[type].length}：${sample.name}`, sample.manifest);
     };
 
     // 按任意配置挂载（试玩脚本用它来验证课文里相机实验室的任务：给正解要过、给反例要不过）
