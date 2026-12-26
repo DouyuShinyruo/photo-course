@@ -57,6 +57,8 @@
 //      纵坐标 = floor((height − sprite 高) / 2)。
 //      快门时间内等距采样多次平均，采样次数 K = clamp(ceil(motionPx / 1.5), 1, 32)，
 //      motionPx = speedPxPerSec × 快门时间（秒）。第 k 个采样的时刻 = time + k × 快门时间 / K。
+//      主体的亮度乘 scene.moving.gain（省略时 1）：素材图里最亮只有“白”，长曝光把 K 次采样平均以后只剩 1/K，
+//      车灯就成了灰线。真实的车灯比中灰亮几十倍，平均以后还是白的，所以要给它一个倍率（重做 R11，D-57）。
 //   6. 手持抖动：support === 'handheld' 时 shakePx = lens.shakeBlurPx(快门, scene.focalLength, 4)，
 //      大于 0 就对整帧（含主体）做同样半径的模糊；'steady' 时为 0。
 //   7. 每个像素：x = 亮度 × 2 ^ brightnessStops，叠噪点 max(0, x + gauss × noiseSigma)，
@@ -269,6 +271,16 @@ function farthestQuarterDistance(depth, n, scene) {
   return sum / k;
 }
 
+/** 运动主体的亮度图：按 scene.moving.gain 整体放大（省略或 1 时原样）。 */
+function spriteRadiance(sprite, gain) {
+  const radiance = radianceBufferFromImage(sprite.data, sprite.width, sprite.height);
+  const g = Number(gain);
+  if (Number.isFinite(g) && g > 0 && g !== 1) {
+    for (let i = 0; i < radiance.length; i++) radiance[i] *= g;
+  }
+  return radiance;
+}
+
 export function createFrameEngine(scene, assets, opts = {}) {
   const errors = validateScene(scene);
   if (errors.length) throw new Error('场景清单不合法：' + errors.join('；'));
@@ -304,7 +316,7 @@ export function createFrameEngine(scene, assets, opts = {}) {
       data: assets.sprite.data,
       width: assets.sprite.width,
       height: assets.sprite.height,
-      radiance: radianceBufferFromImage(assets.sprite.data, assets.sprite.width, assets.sprite.height),
+      radiance: spriteRadiance(assets.sprite, scene.moving.gain),
     };
   }
 

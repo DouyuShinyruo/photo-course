@@ -149,6 +149,9 @@ test('T03-13 validateScene：合法返回空数组，缺项和非法值各有报
   bad({ depthRangeM: [60, 1.5] }, 'depthRangeM');
   bad({ slices: 1 }, 'slices');
   bad({ moving: { path: 'linear-x' } }, 'moving');
+  bad({ moving: { speedPxPerSec: 100, path: 'linear-x', gain: 0 } }, 'moving');
+  bad({ moving: { speedPxPerSec: 100, path: 'linear-x', gain: -2 } }, 'moving');
+  bad({ moving: { speedPxPerSec: 100, path: 'linear-x', gain: '8' } }, 'moving');
   bad({ regions: { subject: [0.1, 0.2, 0.3] } }, 'regions');
   bad({ base: 'note.txt' }, 'base');
 });

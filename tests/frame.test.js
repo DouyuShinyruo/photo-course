@@ -175,6 +175,29 @@ test('T06-08 运动模糊：快门越慢，运动主体拖得越长', () => {
   assert.ok(p10Slow >= 30, `1/8 秒时主体应该被拖开，第 10 百分位亮度 ${p10Slow}`);
 });
 
+test('R-11-1 运动主体的亮度倍率：长曝光下车灯不会被平均成灰线（重做 R11，D-57）', () => {
+  // 合成场景的运动主体是一块黑色的长方形，这里换成纯白的，才能看出亮度的变化
+  const whiteSprite = (moving) => {
+    const { scene, assets } = makeSynth({ moving, pattern: 'gradient' });
+    const d = assets.sprite.data;
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = 255;
+      d[i + 1] = 255;
+      d[i + 2] = 255;
+    }
+    // 让画面欠三挡：底图是暗的，亮的只有运动主体，好量
+    scene.ev100 = ev100For(5.6, 1, 100) - 3;
+    return createFrameEngine(scene, assets, { width: W, height: H });
+  };
+  const maxOf = (frame) => Math.max(...lumas(frame).out);
+  const set = setting(5.6, 1, 100);
+  const plain = whiteSprite({ speedPxPerSec: 160 }).render({ resolved: set, support: 'steady', time: 0.3 });
+  const lamp = whiteSprite({ speedPxPerSec: 160, gain: 32 }).render({ resolved: set, support: 'steady', time: 0.3 });
+  assert.ok(plain.frame.motionPx > 60 && lamp.frame.motionPx === plain.frame.motionPx, '倍率不影响拖影长度');
+  assert.ok(maxOf(plain) <= 128, `不加倍率：1 秒把主体平均成灰色（最亮 ${maxOf(plain)}）`);
+  assert.ok(maxOf(lamp) >= 230, `加 32 倍：拖出来的还是亮的（最亮 ${maxOf(lamp)}）`);
+});
+
 test('T06-09 手持抖动：慢门加长焦时整帧变糊，放在稳固处不糊', () => {
   const opts = { pattern: 'stripes', focalLength: 120 };
   // 120 mm 加四挡减震的安全快门是 0.133 秒；1 秒比它慢约 2.9 挡，会抖。

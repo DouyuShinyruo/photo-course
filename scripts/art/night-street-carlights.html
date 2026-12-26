@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>车灯 · 夜景场景的运动主体</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="art" width="260" height="400"></canvas>
+<script>
+// 夜景街头的运动主体：一辆从左往右开过的车（侧面看），车头灯在右、尾灯在左，路面是湿的，有倒影。
+// 尺寸对应 scenes/night-street.json：28 mm、960×640 的画面里，约 20 米外一辆 4.5 米长的车是 168 像素长。
+// 画布 260×400，地面线在第 358 行：引擎把运动主体纵向居中（上边 = (640 − 400) / 2 = 120），所以地面落在画面的第 478 行，
+// 正好是照片里停着的那辆面包车车轮着地的高度。
+const canvas = document.getElementById('art');
+const g = canvas.getContext('2d');
+const GROUND = 358;
+const CAR_X0 = 46;
+const CAR_X1 = 214;
+const LIGHT_Y = GROUND - 26;
+
+function glow(x, y, r, color, alpha) {
+  // 两层：贴着灯芯亮、往外很快变暗的光晕（夜里拍到的灯就是这样的，不是一团均匀的灰）
+  for (const [radius, a] of [[r * 0.4, alpha], [r, alpha * 0.45]]) {
+    const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+    grad.addColorStop(0, color.replace('A', String(a)));
+    grad.addColorStop(0.5, color.replace('A', String(a * 0.4)));
+    grad.addColorStop(1, color.replace('A', '0'));
+    g.fillStyle = grad;
+    g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+// 车身：夜里几乎是黑的，只有车顶有一条街灯的反光
+function body() {
+  g.fillStyle = '#0b0c10';
+  g.beginPath();
+  g.moveTo(CAR_X0 + 6, GROUND - 12);
+  g.lineTo(CAR_X0 + 2, GROUND - 34);
+  g.quadraticCurveTo(CAR_X0 + 4, GROUND - 42, CAR_X0 + 24, GROUND - 44);
+  g.lineTo(CAR_X0 + 58, GROUND - 58);
+  g.quadraticCurveTo(CAR_X0 + 76, GROUND - 64, CAR_X0 + 96, GROUND - 64);
+  g.lineTo(CAR_X1 - 62, GROUND - 62);
+  g.quadraticCurveTo(CAR_X1 - 30, GROUND - 58, CAR_X1 - 12, GROUND - 44);
+  g.lineTo(CAR_X1 - 2, GROUND - 38);
+  g.quadraticCurveTo(CAR_X1 + 1, GROUND - 30, CAR_X1 - 2, GROUND - 12);
+  g.closePath();
+  g.fill();
+  // 车窗：比车身稍微透一点街灯的颜色
+  g.fillStyle = 'rgba(40, 52, 74, 0.55)';
+  g.beginPath();
+  g.moveTo(CAR_X0 + 62, GROUND - 55);
+  g.lineTo(CAR_X0 + 78, GROUND - 61);
+  g.lineTo(CAR_X1 - 64, GROUND - 59);
+  g.lineTo(CAR_X1 - 46, GROUND - 48);
+  g.lineTo(CAR_X0 + 70, GROUND - 47);
+  g.closePath();
+  g.fill();
+  g.fillStyle = 'rgba(34, 44, 62, 0.5)';
+  g.fillRect(CAR_X0 + 28, GROUND - 46, 34, 15);
+  // 车顶的反光
+  g.strokeStyle = 'rgba(150, 168, 205, 0.5)';
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.moveTo(CAR_X0 + 98, GROUND - 64);
+  g.lineTo(CAR_X1 - 64, GROUND - 62);
+  g.stroke();
+  // 轮子
+  g.fillStyle = '#050507';
+  for (const x of [CAR_X0 + 30, CAR_X1 - 32]) {
+    g.beginPath();
+    g.arc(x, GROUND - 12, 12, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.fillStyle = 'rgba(120, 130, 150, 0.35)';
+  for (const x of [CAR_X0 + 30, CAR_X1 - 32]) {
+    g.beginPath();
+    g.arc(x, GROUND - 12, 4, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+// 倒影：湿路面把灯拉成竖着的一条（窄而亮的那条正对灯，旁边一条宽而淡的）
+function reflection(x, color) {
+  for (const [w, h, a] of [[9, 30, 0.6], [26, 36, 0.22]]) {
+    const grad = g.createLinearGradient(0, GROUND - 4, 0, GROUND + h);
+    grad.addColorStop(0, color.replace('A', String(a)));
+    grad.addColorStop(1, color.replace('A', '0'));
+    g.fillStyle = grad;
+    g.beginPath();
+    g.ellipse(x, GROUND + h / 2 - 4, w / 2, h / 2, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+const RED = 'rgba(255, 40, 24, A)';
+const WHITE = 'rgba(255, 250, 235, A)';
+body();
+// 尾灯（左）和车头灯（右）各两颗：侧面看到的两颗灯一上一下、一前一后地叠着
+reflection(CAR_X0 + 2, RED);
+reflection(CAR_X1 - 2, WHITE);
+for (const [dx, dy] of [[-3, -4], [3, 3]]) glow(CAR_X0 + 2 + dx, LIGHT_Y + dy, 24, RED, 0.9);
+for (const [dx, dy] of [[3, -4], [-3, 3]]) glow(CAR_X1 - 2 + dx, LIGHT_Y + dy, 34, WHITE, 1);
+g.fillStyle = '#ff3a26';
+for (const [dx, dy] of [[-3, -4], [3, 3]]) {
+  g.beginPath();
+  g.arc(CAR_X0 + 2 + dx, LIGHT_Y + dy, 3.2, 0, Math.PI * 2);
+  g.fill();
+}
+g.fillStyle = '#ffffff';
+for (const [dx, dy] of [[3, -4], [-3, 3]]) {
+  g.beginPath();
+  g.arc(CAR_X1 - 2 + dx, LIGHT_Y + dy, 3.8, 0, Math.PI * 2);
+  g.fill();
+}
+window.__ready = true;
+</script>
+</body>
+</html>

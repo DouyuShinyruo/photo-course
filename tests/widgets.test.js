@@ -119,8 +119,10 @@ test('R-20-03 用光实验室：朗伯光照的方向约定', async () => {
   near(shade(0, 1, 0, light(0, 90)), 1, 1e-9, '顶光打在朝上的面上：全亮');
   near(shade(0, 0, 1, light(0, 0, 1.6)), 1.6, 1e-9, '强度直接乘上去');
   near(shade(0, 0, 1, light(0, 0, 0.5)), 0.5, 1e-9);
-  const diagonal = shade(0, 0, 1, light(90, 45));
-  near(diagonal, Math.SQRT1_2, 1e-9, '45 度高处、正侧面的光，朝向观者的面得到 cos45');
+  const diagonal = shade(1, 0, 0, light(90, 45));
+  near(diagonal, Math.SQRT1_2, 1e-9, '45 度高处、正侧面的光，朝右的面得到 cos45');
+  near(shade(0, 0, 1, light(90, 45)), 0, 1e-9, '正侧面的光不管多高，都照不到朝向观者的面');
+  near(shade(0, 1, 0, light(90, 45)), Math.SQRT1_2, 1e-9, '朝上的面同样得到 cos45');
   assert.ok(shade(-1, 0, 0, light(90, 0)) === 0, '背光面是 0，不出负数');
 });
 
@@ -131,8 +133,8 @@ test('R-21-01 局部实验室：径向蒙版的权重', async () => {
   assert.equal(radialWeight(0.5, 0.5, 0.5, 0.5, 0.2, 0.2, 0.5), 1, '圆心是 1');
   assert.equal(radialWeight(0.5, 0.5, 0.5, 0.5, 0.2, 0.2, 0), 1);
   assert.equal(radialWeight(0.9, 0.5, 0.5, 0.5, 0.2, 0.2, 0.5), 0, '离中心两倍半径处是 0');
-  assert.equal(radialWeight(0.7, 0.5, 0.5, 0.5, 0.2, 0.2, 0), 0, '没有羽化：出了椭圆就是 0');
-  const mid = radialWeight(0.55, 0.5, 0.5, 0.5, 0.2, 0.2, 0.5);
+  assert.equal(radialWeight(0.71, 0.5, 0.5, 0.5, 0.2, 0.2, 0), 0, '没有羽化：出了椭圆就是 0（d = 1.05）');
+  const mid = radialWeight(0.75, 0.5, 0.5, 0.5, 0.2, 0.2, 0.5);
   assert.ok(mid > 0 && mid < 1, `羽化带里（1.25 倍半径）是中间值（实际 ${mid}）`);
   assert.equal(radialWeight(0.7, 0.5, 0.5, 0.5, 0.2, 0.2, 0.5), 1, '羽化带从椭圆边缘往外算：边缘上还是 1');
   assert.equal(radialWeight(0.5, 0.3, 0.5, 0.5, 0.2, 0.2, 0), 1, '椭圆：纵向半径也是 0.2，这点在边上');
@@ -147,7 +149,7 @@ test('R-21-02 局部实验室：幅度按权重作用在亮度上', async () => 
   near(applyAmount(0.8, -1, 1), 0.4, 1e-9, '压暗一挡：乘 1/2');
   assert.equal(applyAmount(0.8, 2, 1), 1, '封在 1');
   near(applyAmount(0.2, -3, 1), 0.025, 1e-12, '小幅压暗不封 0');
-  assert.equal(applyAmount(0.1, -9, 1), 0, '封在 0');
+  near(applyAmount(0.1, -9, 1), 0.1 * 2 ** -9, 1e-12, '大幅压暗只做乘法，不强行归零（画面里很暗的像素不能被压没）');
   assert.equal(linearWeight(0.2, 0.5, 0.2, 'below'), 0, '线性蒙版：分界线以上、羽化带以外是 0');
   assert.equal(linearWeight(0.8, 0.5, 0.2, 'below'), 1, 'below：分界线以下受作用');
   assert.equal(linearWeight(0.8, 0.5, 0.2, 'above'), 0, 'above：分界线以下不受作用');

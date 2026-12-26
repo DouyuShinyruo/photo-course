@@ -14,7 +14,8 @@
 //     base: string,          // 底图文件名，.jpg / .png / .webp
 //     license: { author, source, license, accessed },  // 四项都不能为空
 //     regions: { 名称: [x, y, w, h] },  // 可省略。归一化矩形，0 到 1
-//     moving: { speedPxPerSec, path: 'linear-x' }  // 可省略。运动主体
+//     moving: { speedPxPerSec, path: 'linear-x', gain? }  // 可省略。运动主体。gain 是主体亮度的倍率（正数，省略时 1），
+//     //   给车灯这种比中灰亮很多的运动主体用：长曝光把 K 次采样平均，亮度不到 K 倍的灯会被平均成灰线（重做 R11，D-57）
 //   }
 //
 // ── 约定 ────────────────────────────────────────────────────────────────────
@@ -122,6 +123,9 @@ export function validateScene(scene) {
       }
       if (moving.path !== 'linear-x') {
         errors.push('moving.path 目前只支持 linear-x');
+      }
+      if (moving.gain !== undefined && (typeof moving.gain !== 'number' || !Number.isFinite(moving.gain) || moving.gain <= 0)) {
+        errors.push('moving.gain 必须是正数');
       }
     }
   }

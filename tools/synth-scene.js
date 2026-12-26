@@ -87,7 +87,10 @@ export function makeSynth(opts = {}) {
     license: { author: '本项目生成', source: 'tools/synth-scene.js', license: 'CC0', accessed: '2026-12-25' },
   };
   if (regions) scene.regions = regions;
-  if (moving) scene.moving = { speedPxPerSec: moving.speedPxPerSec, path: 'linear-x' };
+  if (moving) {
+    scene.moving = { speedPxPerSec: moving.speedPxPerSec, path: 'linear-x' };
+    if (moving.gain) scene.moving.gain = moving.gain;
+  }
 
   return {
     scene,
