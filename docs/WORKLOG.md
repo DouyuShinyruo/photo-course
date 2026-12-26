@@ -253,3 +253,16 @@
 - 2.5 衍射对比图用的是 Bautsch 的 CC0 `Stein.Blende` 系列（作者描述为不同光圈下的衍射受限画面），拼合时加了 f/4、f/8、f/32 标签（标签第一次带中文默认字体显示成方块，已改 ASCII 重做）。
 - 2.3 的“情景选择题”直接做成该课小测的 5 道情景题（未新增组件）；2.4 按主计划没有互动组件。
 - 2.6 的减震数据基于修好的 lens.js（4 挡 = 快门再慢 4 挡，×16）；2.6 示例：120mm 1/4 秒 开减震 1.09px 轻微抖，关减震 5.89px 会糊，放稳 0。安全快门/最大放大等数字都对照 `data/profiles/` 和主计划附录 B。
+
+## 2026-12-26 · 发布到 GitHub 与 GitHub Pages · 执行者：主会话
+
+改动：项目根目录加 `.nojekyll`（GitHub Pages 直接按静态文件发布，不走 Jekyll）；用 `gh repo create photo-course --public --source=. --remote=origin --push` 新建公开仓库并推送 `main`；用 GitHub Pages API 设置从 `main` 分支根目录发布；README 顶部加在线地址；本日志记录发布信息。
+
+结果：
+- 仓库：https://github.com/DouyuShinyruo/photo-course （public）
+- 在线课程：https://douyushinyruo.github.io/photo-course/
+- 提交：`dec2499`（M1 阶段 0–1）、`93b69bb`（阶段 2）、`.nojekyll` 提交（Pages 首次构建）、以及本次 README/WORKLOG 提交。
+
+验证：Pages 首次构建 status=built；curl 首页、`assets/manifest.json`、`data/lessons/index.js`、`src/app.js`、`assets/figures/focal-24.jpg` 都返回 200，首页标题为“摄影系统课”；用无头 Edge 打开在线地址：课程地图 20 行、2.1 焦段模拟器图片加载成功、1.2 相机实验室 canvas 480×320、控制台 0 报错。按负责人决定：仓库公开、`assets/manual/` 两张尼康说明书截图保留用于个人非盈利学习。
+
+备注：本地 `tools/screenshots/`、`.cache/`、`.venv/`、`node_modules/`、`assets/private/` 仍被忽略、未上传。
