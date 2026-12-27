@@ -45,6 +45,10 @@ import contactSheet from './6-2-contact-sheet.js';
 import editSequence from './6-3-edit-sequence.js';
 import statementExport from './6-4-statement-export.js';
 import finalReview from './6-5-review.js';
+import stage2Review from './2-7-review.js';
+import stage3Review from './3-10-review.js';
+import stage4Review from './4-6-review.js';
+import stage5Review from './5-7-review.js';
 
 export const LESSONS = Object.freeze({
   [eye.id]: eye,
@@ -92,4 +96,8 @@ export const LESSONS = Object.freeze({
   [editSequence.id]: editSequence,
   [statementExport.id]: statementExport,
   [finalReview.id]: finalReview,
+  [stage2Review.id]: stage2Review,
+  [stage3Review.id]: stage3Review,
+  [stage4Review.id]: stage4Review,
+  [stage5Review.id]: stage5Review,
 });
