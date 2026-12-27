@@ -7,6 +7,7 @@
 
 const PASSED = '[data-role="goal-list"] > li[data-passed="true"]';
 const GOALS = '[data-role="goal-list"] > li';
+const HELD = (id) => `root.querySelector('[data-goal="${id}"]').dataset.held`;
 const SLIDER = '[data-role="focal-slider"]';
 const PLACEHOLDER = '[data-role="focal-placeholder"]';
 const PRESET = (f) => `[data-role="focal-preset"][data-focal="${f}"]`;
@@ -44,6 +45,7 @@ export const samples = [
       prompt: '同一位置，换不同焦段拍同样大小的画面',
       initial: 24,
       series: SERIES,
+      holdGoals: true,   // 单选的组件：亮过的灯保持亮
       goals: [
         {
           id: 'widest',
@@ -79,16 +81,21 @@ export const samples = [
       { expect: 'index', equals: 2 },
       { eval: CURRENT_TEXT, equals: '35 mm' },
       { eval: `root.querySelector('${PRESET(35)}').dataset.current`, equals: 'true' },
-      { expectCount: PASSED, equals: 0 },
+      // 亮过的灯保持亮：widest 那一行留着达成时的读数，并标 data-held
+      { expectCount: PASSED, equals: 1 },
+      { expectText: '[data-goal="widest"]', contains: '焦段（毫米）：24 · 通过' },
+      { eval: HELD('widest'), equals: 'true' },
       { eval: RESULTS, equals: { passed: ['widest'] } },
       // 72 mm：后两盏灯要的都是它，同一次刷新里一起亮；调试台只留最后一次记的结果
       { click: PRESET(72) },
       { expect: 'focal', equals: 72 },
       { expect: 'label', equals: '72 mm' },
       { expect: 'index', equals: 4 },
-      { expectCount: PASSED, equals: 2 },
+      { expectCount: PASSED, equals: 3 },
       { expectText: '[data-goal="nearest"]', contains: '焦段（毫米）：72 · 通过' },
-      { expectText: '[data-goal="widest"]', contains: '焦段（毫米）：72 · 未通过' },
+      { eval: HELD('nearest'), equals: 'false' },
+      { expectText: '[data-goal="widest"]', contains: '焦段（毫米）：24 · 通过' },
+      { eval: HELD('widest'), equals: 'true' },
       { eval: RESULTS, equals: { passed: ['largest'] } },
       { eval: WAIT_LOADED, equals: true },
       { screenshot: 'goals-72' },
@@ -97,7 +104,9 @@ export const samples = [
       { expect: 'focal', equals: 24 },
       { expect: 'label', equals: '24 mm' },
       { eval: CURRENT_TEXT, equals: '24 mm' },
-      { expectCount: PASSED, equals: 1 },
+      { eval: HELD('widest'), equals: 'false' },
+      { eval: HELD('largest'), equals: 'true' },
+      { expectCount: PASSED, equals: 3 },
       { eval: RESULTS, equals: { passed: ['largest'] } },
     ],
   },

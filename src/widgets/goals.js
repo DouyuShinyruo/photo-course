@@ -17,6 +17,9 @@
 // attachGoals(root, config, ctx, getState) → { el, refresh } | null     要 DOM
 //   在 root 里画任务面板；组件每次状态变了调一次 refresh()。
 //   某个任务第一次全部通过时，调用一次 ctx.markResult(ctx.widgetId, { passed: [那个任务的 id] })。
+//   可选 config.holdGoals: true，或单个任务写 hold: true：这一盏亮过就保持亮——之后学员换了设置、条件不再成立，
+//   这一行留着达成时的读数，li 上多一个 data-held="true"。给焦段、时刻这种“单选”的组件用（几盏灯互相排斥，
+//   不这样的话换一档前一盏就灭）。默认不保持：排序器“导出”这类任务，状态变了灯灭了才对。
 //   config 里没有 goals：返回 null，什么都不画。
 //   钩子：[data-role="goal-panel"] > [data-role="goal-list"] > li[data-goal="id"][data-passed="true|false"]
 //         条件：li[data-check="key"][data-passed="true|false"]
@@ -116,15 +119,20 @@ export function attachGoals(root, config, ctx, getState) {
   panel.append(list);
   root.append(panel);
 
-  const reported = new Set();
+  const reported = new Set();      // 报过成绩的任务
+  const litOnce = new Set();      // 亮过的任务
   function refresh() {
     const result = evaluateGoals(goals, getState());
     let passedCount = 0;
     const newly = [];
     result.forEach((r, i) => {
       const row = rows[i];
-      row.li.dataset.passed = String(r.passed);
-      if (r.passed) passedCount += 1;
+      if (r.passed) litOnce.add(r.id);
+      const held = !r.passed && litOnce.has(r.id) && (has(row.goal, 'hold') ? !!row.goal.hold : !!(config && config.holdGoals));
+      row.li.dataset.passed = String(r.passed || held);
+      row.li.dataset.held = String(held);
+      if (r.passed || held) passedCount += 1;
+      if (held) return;   // 亮过的灯保持亮，行里留着达成时的读数
       r.checks.forEach((c, ci) => {
         const node = row.checkEls[ci];
         const label = row.goal.checks[ci].label || c.key;
