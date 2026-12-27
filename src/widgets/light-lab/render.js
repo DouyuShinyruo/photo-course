@@ -32,33 +32,33 @@ const DEG = Math.PI / 180;
 const EPS = 1e-4;
 
 // ── 场景。单位是球的半径，桌面是 y = 0，x 向右，y 向上，z 朝向观者 ──────────
-const SPH_X = -1.25;
+const SPH_X = -1.2;
 const SPH_Y = 1;
-const SPH_Z = 0.15;
-const CYL_X = 1.3;
-const CYL_Z = -0.1;
-const CYL_R = 0.72;
+const SPH_Z = -0.3;
+const CYL_X = 1.25;
+const CYL_Z = -0.55;
+const CYL_R = 0.64;
 const CYL_R2 = CYL_R * CYL_R;
-const CYL_H = 2.3;
-const WALL_Z = -4.8; // 墙在物体后面；桌面从墙根一直伸到桌沿
+const CYL_H = 2.5;
+const WALL_Z = -5.25; // 墙在物体后面；桌面从墙根一直伸到桌沿
 const NEAR_Z = 2.3; // 桌沿
 const THICK = 0.45; // 桌面板的厚度
 
 // 相机：正对物体、从斜上方看。取景时给四个方向的影子都留了地方，桌沿露在画面最下面一条。
-const PITCH = 38;
+const PITCH = 30;
 const DIST = 9.2;
-const FOV = 34;
+const FOV = 36;
 const TARGET_Y = 0.9;
-const TARGET_Z = -0.2;
+const TARGET_Z = -0.45;
 
 // ── 光照常数（线性空间）──────────────────────────────────────────────────
-const AMBIENT = 0.035; // 环境光。逆光时主体只剩这一点，够压成暗轮廓
+const AMBIENT = 0.02; // 环境光。逆光时主体只剩这一点，够压成暗轮廓
 const WALL_AMBIENT = 0.26; // 墙另有一点房间光：逆光时背景仍是亮的，主体才是暗轮廓
 const FLOOR_AMBIENT = 0.02;
 const FILL_ELEVATION = 18; // 反光板立在桌面上，光从很低的角度回来
 const FILL_GAIN = 0.95;
 const SPECULAR = 0.06;
-const LIGHT_RADIUS_MAX = 0.34; // 光源的角半径（弧度），softness 到 1 时这么大
+const LIGHT_RADIUS_MAX = 0.28; // 光源的角半径（弧度），softness 到 1 时这么大
 
 // 固有色，写成屏幕上的颜色再转成线性
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
@@ -145,9 +145,9 @@ function flagsAt(x, y) {
   return f;
 }
 
-// 每个像素取 5 个样本的位置（旋转网格）：中心一个，抗锯齿时再补 4 个。按行列事先算好光线方向的前两步
-const OFF_X = [0, -0.375, 0.125, 0.375, -0.125];
-const OFF_Y = [0, -0.125, -0.375, 0.125, 0.375];
+// 每个像素取 4 个样本的位置：中心一个，抗锯齿时再补 3 个。按行列事先算好光线方向（没有归一化）的三个分量
+const OFF_X = [0, -0.333, 0.333, 0];
+const OFF_Y = [0, -0.333, -0.333, 0.333];
 const SAMPLES = OFF_X.map((ox, k) => {
   const sx = new Float32Array(VIEW_W);
   const vy = new Float32Array(VIEW_H);
@@ -161,12 +161,12 @@ const SAMPLES = OFF_X.map((ox, k) => {
   return { sx, vy, vz };
 });
 
-// 每个像素的分类：1 桌面，2 球，3 桌沿，4 圆柱，5 桌下的地面，6 墙。
+// 每个像素的分类（1 桌面，2 球，3 桌沿，4 圆柱，5 桌下的地面，6 墙）、遮蔽度（0 到 255）和
+// 编码亮度（0 到 255）打包成一个整数：找边缘、量亮度都只读它一次。
 // 重用同一块内存，免得每帧都申请；多出来的最后一格（第 N 格）不在画面里，补采样时借来放临时的结果。
-const IDS = new Uint8Array(N + 1);
-const OCC = new Uint8Array(N + 1); // 中心样本的遮蔽度，存成 0 到 255
+const KEY = new Uint32Array(N + 1);
 const MARK = new Uint8Array(N); // 轮廓或影子边缘，要多采几个样本
-const COL = new Float32Array((N + 1) * 3); // 中心样本在屏幕空间的颜色
+const OUT = new Float32Array(3); // trace() 算出的颜色（屏幕空间，0 到 1）
 
 // 相机到球心、圆柱轴线的向量的长度平方（求交公式里不变的部分）
 const OC_SPH = SPH_X * SPH_X + (CAM_OY - SPH_Y) * (CAM_OY - SPH_Y) + (CAM_OZ - SPH_Z) * (CAM_OZ - SPH_Z);
@@ -210,9 +210,10 @@ export function renderScene(data, params) {
   const fwR = fillWall * fcR;
   const fwG = fillWall * fcG;
   const fwB = fillWall * fcB;
-  const tableShadow = litTable > 0;
-  const wallShadow = litWall > 0;
   const specK = SPECULAR * power;
+  // 灯够高的时候物体的影子落不到墙上（离墙根还差一大截），墙就不用算影子。
+  // 软光的半影会往外糊一大片，所以留 2.5 个单位的余量
+  const wallCanShadow = litWall > 0 && lz > 0 && CYL_H + 2.5 - ((CYL_Z - WALL_Z) * ly) / lz > 0;
 
   // 球的影子：从 p 朝灯发的线离球面多远（球心到线的垂距减半径），对照灯在那个距离上有多大。返回遮蔽度 0 到 1
   const sphShadow = (px, py, pz) => {
@@ -249,15 +250,10 @@ export function renderScene(data, params) {
     return m <= -w ? 1 : m >= w ? 0 : 0.5 - m / (2 * w);
   };
 
-  // 桌面上贴着物体根部的地方，环境光和反光都进不来多少。q 是到物体落地圆心的距离平方，r 是落地圆的半径
-  const contactAO = (q, r) => {
-    const d = sqrt(q) - r;
-    return d >= r ? 1 : 1 - 0.5 / (1 + (9 * d * d) / (r * r));
-  };
-
   /**
-   * 一条光线（从相机出发，方向已归一化）：找最近的交点，算颜色。
-   * 结果写进 COL / IDS / OCC 的第 slot 格，同时写进画布 data。flags 见 FLAG_*。
+   * 一条光线（从相机 (0, CAM_OY, CAM_OZ) 出发，方向 (dx, dy, dz) 不必归一化）：找最近的交点，算颜色。
+   * 颜色写进 OUT；分类、遮蔽度和亮度打包写进 KEY 的第 slot 格；slot 在画面里时同时写进画布 data。
+   * flags 见 FLAG_*。
    */
   const trace = (dx, dy, dz, slot, flags) => {
     let t = 1e9;
@@ -267,21 +263,22 @@ export function renderScene(data, params) {
     if (flags & FLAG_OBJECTS) {
       // 球
       const bs = -SPH_X * dx + (CAM_OY - SPH_Y) * dy + (CAM_OZ - SPH_Z) * dz;
-      const disc = bs * bs - OC_SPH + 1;
+      const a = dx * dx + dy * dy + dz * dz;
+      const disc = bs * bs - a * (OC_SPH - 1);
       if (disc > 0) {
-        const ts = -bs - sqrt(disc);
+        const ts = (-bs - sqrt(disc)) / a;
         if (ts > EPS) {
           t = ts;
           id = 2;
         }
       }
       // 圆柱的侧面
-      const a = dx * dx + dz * dz;
-      if (a > 1e-9) {
+      const a2 = dx * dx + dz * dz;
+      if (a2 > 1e-9) {
         const bc = -CYL_X * dx + (CAM_OZ - CYL_Z) * dz;
-        const discC = bc * bc - a * (OC_CYL - CYL_R2);
+        const discC = bc * bc - a2 * (OC_CYL - CYL_R2);
         if (discC > 0) {
-          const ts = (-bc - sqrt(discC)) / a;
+          const ts = (-bc - sqrt(discC)) / a2;
           if (ts > EPS && ts < t) {
             const h = CAM_OY + ts * dy;
             if (h >= 0 && h <= CYL_H) {
@@ -306,43 +303,38 @@ export function renderScene(data, params) {
       }
     }
 
-    // 墙
-    if (dz < 0) {
-      const ts = (WALL_Z - CAM_OZ) / dz;
-      if (ts > EPS && ts < t && CAM_OY + ts * dy >= 0) {
-        t = ts;
-        id = 6;
-      }
-    }
-    if (flags & FLAG_TABLE) {
-      // 桌面
-      if (dy < 0) {
-        const ts = -CAM_OY / dy;
-        if (ts > EPS && ts < t) {
-          const z = CAM_OZ + ts * dz;
-          if (z >= WALL_Z && z <= NEAR_Z) {
-            t = ts;
+    // 平面。桌面在墙的前面，所以先看光线落到桌面高度的那一点在哪：
+    // 墙根之前是墙，桌沿之后是桌沿的立面或桌子下面的地面，中间才是桌面
+    if (dy < 0) {
+      const tt = -CAM_OY / dy;
+      const z = CAM_OZ + tt * dz;
+      if (flags & FLAG_TABLE && z >= WALL_Z) {
+        if (z <= NEAR_Z) {
+          if (tt < t) {
+            t = tt;
             id = 1;
           }
-        }
-      }
-      // 桌沿
-      if (dz < 0) {
-        const ts = (NEAR_Z - CAM_OZ) / dz;
-        if (ts > EPS && ts < t) {
-          const y = CAM_OY + ts * dy;
-          if (y >= -THICK && y <= 0) {
-            t = ts;
-            id = 3;
+        } else {
+          const tn = (NEAR_Z - CAM_OZ) / dz;
+          const yn = CAM_OY + tn * dy;
+          if (yn >= -THICK && yn <= 0) {
+            if (tn < t) {
+              t = tn;
+              id = 3;
+            }
+          } else {
+            const tf = (-THICK - CAM_OY) / dy;
+            if (tf < t) {
+              t = tf;
+              id = 5;
+            }
           }
         }
-      }
-      // 桌沿前露出的一条地面：按被桌子挡住算，不给主光
-      if (dy < 0 && id === 0) {
-        const ts = (-THICK - CAM_OY) / dy;
-        if (ts > EPS) {
-          t = ts;
-          id = 5;
+      } else if (dz < 0) {
+        const tw = (WALL_Z - CAM_OZ) / dz;
+        if (tw < t) {
+          t = tw;
+          id = 6;
         }
       }
     }
@@ -357,12 +349,13 @@ export function renderScene(data, params) {
     let b;
 
     if (id === 1) {
-      // 桌面，法线朝上。影子只落在灯的背面那一侧，离物体远的像素不用算
+      // 桌面，法线朝上
       const h1 = px - SPH_X;
       const h2 = pz - SPH_Z;
       const h3 = px - CYL_X;
       const h4 = pz - CYL_Z;
-      if (tableShadow) {
+      if (litTable > 0) {
+        // 影子只落在灯的背面那一侧，离物体远的像素不用算
         const behindS = h1 * lx + h2 * lz < 1.5;
         const behindC = h3 * lx + h4 * lz < CYL_R + 1.5;
         if (behindS || behindC) {
@@ -371,19 +364,25 @@ export function renderScene(data, params) {
           occ = s1 + s2 * (1 - s1);
         }
       }
-      // 贴着物体根部的地方，环境光和反光都进不来多少
-      const q1 = h1 * h1 + h2 * h2;
-      const q2 = h3 * h3 + h4 * h4;
+      // 贴着物体根部的地方，环境光和反光都进不来多少。离落地圆一个半径以外就不算了
       let ao = 1;
-      if (q1 < 4) ao *= contactAO(q1, 1);
-      if (q2 < 4 * CYL_R2) ao *= contactAO(q2, CYL_R);
+      const q1 = h1 * h1 + h2 * h2;
+      if (q1 < 4) {
+        const d1 = sqrt(q1) - 1;
+        ao *= 1 - 0.5 / (1 + 9 * d1 * d1);
+      }
+      const q2 = h3 * h3 + h4 * h4;
+      if (q2 < 4 * CYL_R2) {
+        const d2 = (sqrt(q2) - CYL_R) / CYL_R;
+        ao *= 1 - 0.5 / (1 + 9 * d2 * d2);
+      }
       r = TABLE_AR * (AMBIENT * ao + tableR * (1 - occ) + ftR * ao);
       g = TABLE_AG * (AMBIENT * ao + tableG * (1 - occ) + ftG * ao);
       b = TABLE_AB * (AMBIENT * ao + tableB * (1 - occ) + ftB * ao);
     } else if (id === 6) {
       // 墙，法线朝向观者。靠近桌面的一点被桌面弹回来的光照亮，往上渐暗
       const amb = WALL_AMBIENT * (py < 3 ? 1.12 - 0.08 * py : 0.88);
-      if (wallShadow) {
+      if (wallCanShadow) {
         const s1 = sphShadow(px, py, pz);
         occ = s1 + cylShadow(px, py, pz) * (1 - s1);
       }
@@ -424,11 +423,13 @@ export function renderScene(data, params) {
       let litR = lam * vis * lcR;
       let litG = lam * vis * lcG;
       let litB = lam * vis * lcB;
-      // 一点高光，让球和圆柱不像粉笔。灯在观者这一侧才有；连乘六次平方是 64 次方，所以只是一小点
+      // 一点高光，让球和圆柱不像粉笔。灯在观者这一侧才有；连乘六次平方是 64 次方，所以只是一小点。
+      // 只有这里要用归一化的视线方向
       if (lam > 0 && lx * dx + ly * dy + lz * dz < 0) {
-        const hx = lx - dx;
-        const hy = ly - dy;
-        const hz = lz - dz;
+        const inv = 1 / sqrt(dx * dx + dy * dy + dz * dz);
+        const hx = lx - dx * inv;
+        const hy = ly - dy * inv;
+        const hz = lz - dz * inv;
         const e0 = (nx * hx + ny * hy + nz * hz) / sqrt(hx * hx + hy * hy + hz * hz);
         if (e0 > 0) {
           let e = e0 * e0;
@@ -458,24 +459,48 @@ export function renderScene(data, params) {
       b = FLOOR_AB * (FLOOR_AMBIENT + ftB);
     }
 
-    // 过色调曲线（线性值不会小于 0），写进这一格和画布
+    // 过色调曲线（线性值不会小于 0），打包，写进画布
     let q = (r * TONE_SCALE) | 0;
     const tr = q >= TONE_N ? 1 : TONE[q];
     q = (g * TONE_SCALE) | 0;
     const tg = q >= TONE_N ? 1 : TONE[q];
     q = (b * TONE_SCALE) | 0;
     const tb = q >= TONE_N ? 1 : TONE[q];
-    const c = slot * 3;
-    COL[c] = tr;
-    COL[c + 1] = tg;
-    COL[c + 2] = tb;
-    IDS[slot] = id;
-    OCC[slot] = (occ * 255 + 0.5) | 0;
-    const o = slot * 4;
-    data[o] = (tr * 255 + 0.5) | 0;
-    data[o + 1] = (tg * 255 + 0.5) | 0;
-    data[o + 2] = (tb * 255 + 0.5) | 0;
+    OUT[0] = tr;
+    OUT[1] = tg;
+    OUT[2] = tb;
+    const br = (tr * 255 + 0.5) | 0;
+    const bg = (tg * 255 + 0.5) | 0;
+    const bb = (tb * 255 + 0.5) | 0;
+    KEY[slot] = id | (((occ * 255 + 0.5) | 0) << 8) | (((0.2126 * br + 0.7152 * bg + 0.0722 * bb + 0.5) | 0) << 16);
+    const o = slot * 4; // slot 是第 N 格时超出画布，写不进去，正是要的
+    data[o] = br;
+    data[o + 1] = bg;
+    data[o + 2] = bb;
     data[o + 3] = 255;
+  };
+
+  // ── 亮度的累加器。先按中心样本把每个像素都记上，后来被判成边缘的再扣掉 ──
+  let sSum = 0;
+  let sN = 0;
+  let shSum = 0;
+  let shN = 0;
+  let bgSum = 0;
+  let bgN = 0;
+  // KEY 里的数怎么归类：2、4 是主体；1 是桌面，遮蔽度过半算影子，否则不计；其余都是背景
+  const tally = (k, sign) => {
+    const id = k & 255;
+    const lum = k >>> 16;
+    if (id === 2 || id === 4) {
+      sSum += sign * lum;
+      sN += sign;
+    } else if (id !== 1) {
+      bgSum += sign * lum;
+      bgN += sign;
+    } else if (((k >>> 8) & 255) >= 128) {
+      shSum += sign * lum;
+      shN += sign;
+    }
   };
 
   // ── 第一遍：每个像素一条光线，顺手写进画布 ──
@@ -483,108 +508,117 @@ export function renderScene(data, params) {
   for (let y = 0; y < VIEW_H; y++) {
     const vy = center.vy[y];
     const vz = center.vz[y];
-    const rowFlags = y >= JUNCTION_Y ? FLAG_TABLE : 0;
+    const objRow = y >= OBJ.y0 && y <= OBJ.y1;
     let i = y * VIEW_W;
-    for (let x = 0; x < VIEW_W; x++) {
-      const vx = center.sx[x];
-      const inv = 1 / sqrt(vx * vx + vy * vy + vz * vz);
-      trace(vx * inv, vy * inv, vz * inv, i, x >= OBJ.x0 && x <= OBJ.x1 && y >= OBJ.y0 && y <= OBJ.y1 ? rowFlags | FLAG_OBJECTS : rowFlags);
-      i++;
+    if (y < OBJ.y0 && !wallCanShadow) {
+      // 这一行在物体上方，墙上又不可能有影子：整行同色。算一次，照抄整行
+      trace(center.sx[0], vy, vz, N, 0);
+      const k = KEY[N];
+      const br = (OUT[0] * 255 + 0.5) | 0;
+      const bg = (OUT[1] * 255 + 0.5) | 0;
+      const bb = (OUT[2] * 255 + 0.5) | 0;
+      let o = i * 4;
+      for (let x = 0; x < VIEW_W; x++, i++, o += 4) {
+        KEY[i] = k;
+        data[o] = br;
+        data[o + 1] = bg;
+        data[o + 2] = bb;
+        data[o + 3] = 255;
+      }
+      bgSum += (k >>> 16) * VIEW_W;
+      bgN += VIEW_W;
+      continue;
+    }
+    const rowFlags = y >= JUNCTION_Y ? FLAG_TABLE : 0;
+    for (let x = 0; x < VIEW_W; x++, i++) {
+      trace(center.sx[x], vy, vz, i, objRow && x >= OBJ.x0 && x <= OBJ.x1 ? rowFlags | FLAG_OBJECTS : rowFlags);
+      tally(KEY[i], 1);
     }
   }
 
-  // ── 找边缘：分类、遮蔽度或颜色和隔壁像素差得多的，都是轮廓、影子的边或顶面与侧面的折线 ──
+  // ── 找边缘：分类、遮蔽度或亮度和隔壁像素差得多的，都是轮廓、影子的边或顶面与侧面的折线 ──
   MARK.fill(0);
   const lastX = VIEW_W - 1;
   const lastY = VIEW_H - 1;
   for (let y = 0; y < VIEW_H; y++) {
     for (let x = 0; x < VIEW_W; x++) {
       const i = y * VIEW_W + x;
-      const a3 = i * 3;
-      const idA = IDS[i];
-      const occA = OCC[i];
+      const a = KEY[i];
+      const occA = (a >>> 8) & 255;
+      const lumA = (a >>> 16) & 255;
       if (x < lastX) {
         const j = i + 1;
-        const j3 = a3 + 3;
-        if (IDS[j] !== idA || Math.abs(OCC[j] - occA) > 13 || Math.abs(COL[j3] - COL[a3]) > 0.08 || Math.abs(COL[j3 + 1] - COL[a3 + 1]) > 0.08 || Math.abs(COL[j3 + 2] - COL[a3 + 2]) > 0.08) {
-          MARK[i] = 1;
-          MARK[j] = 1;
+        const c = KEY[j];
+        const dOcc = ((c >>> 8) & 255) - occA;
+        const dLum = ((c >>> 16) & 255) - lumA;
+        if ((a ^ c) & 255 || dOcc > 13 || dOcc < -13 || dLum > 20 || dLum < -20) {
+          // 抗锯齿后的像素混了两种颜色，量亮度时不算：从累加器里扣掉
+          if (!MARK[i]) {
+            MARK[i] = 1;
+            tally(a, -1);
+          }
+          if (!MARK[j]) {
+            MARK[j] = 1;
+            tally(c, -1);
+          }
         }
       }
       if (y < lastY) {
         const j = i + VIEW_W;
-        const j3 = a3 + VIEW_W * 3;
-        if (IDS[j] !== idA || Math.abs(OCC[j] - occA) > 13 || Math.abs(COL[j3] - COL[a3]) > 0.08 || Math.abs(COL[j3 + 1] - COL[a3 + 1]) > 0.08 || Math.abs(COL[j3 + 2] - COL[a3 + 2]) > 0.08) {
-          MARK[i] = 1;
-          MARK[j] = 1;
+        const c = KEY[j];
+        const dOcc = ((c >>> 8) & 255) - occA;
+        const dLum = ((c >>> 16) & 255) - lumA;
+        if ((a ^ c) & 255 || dOcc > 13 || dOcc < -13 || dLum > 20 || dLum < -20) {
+          if (!MARK[i]) {
+            MARK[i] = 1;
+            tally(a, -1);
+          }
+          if (!MARK[j]) {
+            MARK[j] = 1;
+            tally(c, -1);
+          }
         }
       }
     }
   }
 
-  // ── 第二遍：边缘像素再补 4 个样本，和中心样本平均 ──
+  // ── 第二遍：边缘像素再补 3 个样本，和中心样本平均 ──
   for (let y = 0; y < VIEW_H; y++) {
     let i = y * VIEW_W;
     for (let x = 0; x < VIEW_W; x++, i++) {
       if (!MARK[i]) continue;
-      let r = COL[i * 3];
-      let g = COL[i * 3 + 1];
-      let b = COL[i * 3 + 2];
+      const o = i * 4;
+      let r = data[o];
+      let g = data[o + 1];
+      let b = data[o + 2];
       const flags = flagsAt(x, y);
-      for (let k = 1; k < 5; k++) {
+      for (let k = 1; k < 4; k++) {
         const s = SAMPLES[k];
         const vx = s.sx[x];
         const vy = s.vy[y];
         const vz = s.vz[y];
-        const inv = 1 / sqrt(vx * vx + vy * vy + vz * vz);
-        trace(vx * inv, vy * inv, vz * inv, N, flags); // 第 N 格不在画面里，借来放这一采样的结果
-        r += COL[N * 3];
-        g += COL[N * 3 + 1];
-        b += COL[N * 3 + 2];
+        trace(vx, vy, vz, N, flags); // 第 N 格不在画面里，借来放这一采样的结果
+        r += OUT[0] * 255;
+        g += OUT[1] * 255;
+        b += OUT[2] * 255;
       }
-      const o = i * 4;
-      data[o] = ((r / 5) * 255 + 0.5) | 0;
-      data[o + 1] = ((g / 5) * 255 + 0.5) | 0;
-      data[o + 2] = ((b / 5) * 255 + 0.5) | 0;
+      data[o] = (r * 0.25 + 0.5) | 0;
+      data[o + 1] = (g * 0.25 + 0.5) | 0;
+      data[o + 2] = (b * 0.25 + 0.5) | 0;
       data[o + 3] = 255;
-    }
-  }
-
-  // ── 从画布像素上量三个亮度 ──
-  let sSum = 0;
-  let sN = 0;
-  let shSum = 0;
-  let shN = 0;
-  let bgSum = 0;
-  let bgN = 0;
-  for (let i = 0; i < N; i++) {
-    if (MARK[i]) continue;
-    const o = i * 4;
-    const id = IDS[i];
-    if (id === 2 || id === 4) {
-      sSum += lumaOf(data[o], data[o + 1], data[o + 2]);
-      sN++;
-    } else if (id === 1) {
-      if (OCC[i] >= 128) {
-        shSum += lumaOf(data[o], data[o + 1], data[o + 2]);
-        shN++;
-      }
-    } else {
-      bgSum += lumaOf(data[o], data[o + 1], data[o + 2]);
-      bgN++;
     }
   }
 
   // 看不到影子像素时（顶光），按“桌面完全照不到主光”算：只留环境光和反光
   let refLuma = 0;
-  if (shN === 0) {
+  if (shN <= 0) {
     const byte = (v) => (tone(v) * 255 + 0.5) | 0;
     refLuma = lumaOf(byte(TABLE_AR * (AMBIENT + ftR)), byte(TABLE_AG * (AMBIENT + ftG)), byte(TABLE_AB * (AMBIENT + ftB)));
   }
 
   return {
-    subjectLuma: round3(sN ? sSum / sN : 0),
-    shadowLuma: round3(shN ? shSum / shN : refLuma),
-    backgroundLuma: round3(bgN ? bgSum / bgN : 0),
+    subjectLuma: round3(sN > 0 ? sSum / sN / 255 : 0),
+    shadowLuma: round3(shN > 0 ? shSum / shN / 255 : refLuma),
+    backgroundLuma: round3(bgN > 0 ? bgSum / bgN / 255 : 0),
   };
 }

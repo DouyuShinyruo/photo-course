@@ -16,7 +16,10 @@ const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'screenshots
 const failures = [];
 let checks = 0;
 // 只跑某几个组件的调试场景：node tools/playtest.mjs --only=crop-frame,timeline（开发某个组件时用）
-const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+// 只核对相机实验室的任务正解和合帧按键（第 7、8 步）：node tools/playtest.mjs --missions（改任务数值时用）
+const missionsOnly = process.argv.includes('--missions');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (cond, message) => {
   checks++;
   if (!cond) failures.push(message);
@@ -98,121 +101,123 @@ async function main() {
     };
 
     // 1. 课程地图和速查表
-    await page.setViewport({ width: 1280, height: 800 });
-    if (only.length) {
-      // 只跑指定组件的调试场景（第 5 步），其余全跳过
-      for (const type of only) await runSamples(type);
-      finish();
-      return;
-    }
-    await page.goto(base + '#/');
-    await page.waitForSelector('.map');
-    check((await page.$$('.lesson-row[data-lesson]')).length === Object.keys(LESSONS).length, '课程地图上的课数不对');
-    await page.screenshot({ path: path.join(OUT, 'map.png') });
-    noErrors('课程地图');
+    if (!missionsOnly) {
+      await page.setViewport({ width: 1280, height: 800 });
+      if (only.length) {
+        // 只跑指定组件的调试场景（第 5 步），其余全跳过
+        for (const type of only) await runSamples(type);
+        finish();
+        return;
+      }
+      await page.goto(base + '#/');
+      await page.waitForSelector('.map');
+      check((await page.$$('.lesson-row[data-lesson]')).length === Object.keys(LESSONS).length, '课程地图上的课数不对');
+      await page.screenshot({ path: path.join(OUT, 'map.png') });
+      noErrors('课程地图');
 
-    await page.goto(base + '#/guide');
-    await page.waitForSelector('.guide');
-    check((await page.$$('table.data')).length >= 2, '速查表里应该至少有两张表');
-    await page.screenshot({ path: path.join(OUT, 'guide.png') });
-    noErrors('速查表');
+      await page.goto(base + '#/guide');
+      await page.waitForSelector('.guide');
+      check((await page.$$('table.data')).length >= 2, '速查表里应该至少有两张表');
+      await page.screenshot({ path: path.join(OUT, 'guide.png') });
+      noErrors('速查表');
 
-    // 2. 每一课都打开、点一遍
-    const registered = widgetTypes();
-    for (const [i, lesson] of Object.values(LESSONS).entries()) {
-      const label = `第 ${lesson.id} 课`;
-      await page.goto(base + '#/lesson/' + lesson.id);
-      await page.waitForSelector(`.lesson[data-lesson="${lesson.id}"]`);
-      check((await page.$$('.section')).length === lesson.sections.length, `${label}：页面上的段落数和课文数据不一致`);
-      if (i === 0) await page.screenshot({ path: path.join(OUT, 'lesson-desktop.png'), fullPage: true });
+      // 2. 每一课都打开、点一遍
+      const registered = widgetTypes();
+      for (const [i, lesson] of Object.values(LESSONS).entries()) {
+        const label = `第 ${lesson.id} 课`;
+        await page.goto(base + '#/lesson/' + lesson.id);
+        await page.waitForSelector(`.lesson[data-lesson="${lesson.id}"]`);
+        check((await page.$$('.section')).length === lesson.sections.length, `${label}：页面上的段落数和课文数据不一致`);
+        if (i === 0) await page.screenshot({ path: path.join(OUT, 'lesson-desktop.png'), fullPage: true });
 
-      // 还没做的组件应该显示占位框，而不是报错
-      const pending = lesson.sections.filter((s) => s.type === 'widget' && !registered.includes(s.widget)).length;
-      check((await page.$$('[data-widget-missing]')).length === pending, `${label}：没做的组件应该显示 ${pending} 个占位框`);
+        // 还没做的组件应该显示占位框，而不是报错
+        const pending = lesson.sections.filter((s) => s.type === 'widget' && !registered.includes(s.widget)).length;
+        check((await page.$$('[data-widget-missing]')).length === pending, `${label}：没做的组件应该显示 ${pending} 个占位框`);
 
-      // 开头的直觉题
-      if (await page.$('[data-role="opener"]')) {
-        await click('[data-role="opener"] .options button');
-        check(await page.$eval('[data-role="opener"] .reveal', (n) => !n.hidden), `${label}：直觉题选完没有显示解释`);
+        // 开头的直觉题
+        if (await page.$('[data-role="opener"]')) {
+          await click('[data-role="opener"] .options button');
+          check(await page.$eval('[data-role="opener"] .reveal', (n) => !n.hidden), `${label}：直觉题选完没有显示解释`);
+        }
+
+        // 术语弹窗
+        if (await page.$('.term')) {
+          await page.click('.term');
+          check(await page.$eval('#glossary-modal', (n) => !n.hidden), `${label}：点术语没有弹出解释`);
+          await page.keyboard.press('Escape');
+          check(await page.$eval('#glossary-modal', (n) => n.hidden), `${label}：按 Esc 没有关掉术语弹窗`);
+        }
+
+        // 小测：每题都选第一个选项，一直走到成绩页
+        for (let guard = 0; guard < 30 && (await page.$('[data-role="quiz-question"]')); guard++) {
+          await click('[data-role="quiz-question"] .options button');
+          await sleep(30);
+          await click('[data-role="quiz-next"]');
+          await sleep(30);
+        }
+        check(!!(await page.$('[data-role="quiz-summary"]')), `${label}：小测走到底没有出现成绩`);
+        if (await page.$('[data-role="quiz-summary"]')) {
+          await click('[data-role="quiz-retry"]').catch(() => {});
+        }
+        // R-02-1：直觉题和小测的解析都渲染过了，页面上不该再有没替换的 {{术语}}
+        check(
+          !(await page.evaluate(() => document.body.innerText.includes('{{'))),
+          `${label}：页面上出现了没渲染的 {{`,
+        );
+        // R-03-2：每个作业卡都带评图的页脚（声明了 review: false 的交付卡除外）
+        const reviewExpected = lesson.sections.some((s) => s.type === 'assignment' && s.card.review !== false);
+        const reviewOff = lesson.sections.some((s) => s.type === 'assignment' && s.card.review === false);
+        check(
+          !!(await page.$('[data-role="assignment-review"]')) === reviewExpected,
+          `${label}：作业卡${reviewExpected ? '缺' : '不该有'}评图页脚`,
+        );
+        if (reviewOff && reviewExpected === false) check(true);
+
+        // 作业清单和“标记学完”
+        if (await page.$('[data-role="assignment-checklist"] input')) {
+          await click('[data-role="assignment-checklist"] input');
+          check(await page.evaluate((id) => window.__course.store.isChecked(id, 'assign-1'), lesson.id), `${label}：作业清单的勾选没有存下来`);
+        }
+        await click('[data-role="complete-lesson"]');
+        check(await page.evaluate((id) => window.__course.store.isCompleted(id), lesson.id), `${label}：点“标记完成”没有存下来`);
+        check(await page.$eval('[data-role="complete-lesson"]', (n) => n.disabled), `${label}：标记完成后按钮应该变灰`);
+        await sleep(50);
+        if (i === 0) await page.screenshot({ path: path.join(OUT, 'lesson-desktop-done.png'), fullPage: true });
+        noErrors(label);
       }
 
-      // 术语弹窗
-      if (await page.$('.term')) {
-        await page.click('.term');
-        check(await page.$eval('#glossary-modal', (n) => !n.hidden), `${label}：点术语没有弹出解释`);
-        await page.keyboard.press('Escape');
-        check(await page.$eval('#glossary-modal', (n) => n.hidden), `${label}：按 Esc 没有关掉术语弹窗`);
+      // 3. 学完以后回到地图，状态要变
+      await page.goto(base + '#/');
+      await page.waitForSelector('.map');
+      for (const lesson of Object.values(LESSONS)) {
+        const state = await page.$eval(`.lesson-row[data-lesson="${lesson.id}"] .state`, (n) => n.textContent);
+        check(state.includes('已学完'), `课程地图：第 ${lesson.id} 课学完后应该显示“已学完”，实际是「${state}」`);
       }
+      noErrors('课程地图（学完之后）');
 
-      // 小测：每题都选第一个选项，一直走到成绩页
-      for (let guard = 0; guard < 30 && (await page.$('[data-role="quiz-question"]')); guard++) {
-        await click('[data-role="quiz-question"] .options button');
-        await sleep(30);
-        await click('[data-role="quiz-next"]');
-        await sleep(30);
+      // 4. 手机宽度
+      await page.setViewport({ width: 390, height: 844, isMobile: true });
+      await page.goto(base + '#/');
+      await page.waitForSelector('.map');
+      await page.screenshot({ path: path.join(OUT, 'map-mobile.png') });
+      await page.goto(base + '#/lesson/' + Object.keys(LESSONS)[0]);
+      await page.waitForSelector('.lesson');
+      await page.screenshot({ path: path.join(OUT, 'lesson-mobile.png') });
+      noErrors('手机宽度');
+
+      // 5. 组件调试台：每个登记过的组件、每条调试场景都跑一遍
+      await page.setViewport({ width: 1100, height: 900 });
+      for (const type of registered) {
+        check((SAMPLES[type] || []).length >= 2, `组件 ${type} 的调试场景（debug/widget-samples.js 和 debug/samples/）至少要有两条`);
       }
-      check(!!(await page.$('[data-role="quiz-summary"]')), `${label}：小测走到底没有出现成绩`);
-      if (await page.$('[data-role="quiz-summary"]')) {
-        await click('[data-role="quiz-retry"]').catch(() => {});
-      }
-      // R-02-1：直觉题和小测的解析都渲染过了，页面上不该再有没替换的 {{术语}}
-      check(
-        !(await page.evaluate(() => document.body.innerText.includes('{{'))),
-        `${label}：页面上出现了没渲染的 {{`,
-      );
-      // R-03-2：每个作业卡都带评图的页脚（声明了 review: false 的交付卡除外）
-      const reviewExpected = lesson.sections.some((s) => s.type === 'assignment' && s.card.review !== false);
-      const reviewOff = lesson.sections.some((s) => s.type === 'assignment' && s.card.review === false);
-      check(
-        !!(await page.$('[data-role="assignment-review"]')) === reviewExpected,
-        `${label}：作业卡${reviewExpected ? '缺' : '不该有'}评图页脚`,
-      );
-      if (reviewOff && reviewExpected === false) check(true);
+      for (const type of Object.keys(SAMPLES).sort()) await runSamples(type);
 
-      // 作业清单和“标记学完”
-      if (await page.$('[data-role="assignment-checklist"] input')) {
-        await click('[data-role="assignment-checklist"] input');
-        check(await page.evaluate((id) => window.__course.store.isChecked(id, 'assign-1'), lesson.id), `${label}：作业清单的勾选没有存下来`);
-      }
-      await click('[data-role="complete-lesson"]');
-      check(await page.evaluate((id) => window.__course.store.isCompleted(id), lesson.id), `${label}：点“标记完成”没有存下来`);
-      check(await page.$eval('[data-role="complete-lesson"]', (n) => n.disabled), `${label}：标记完成后按钮应该变灰`);
-      await sleep(50);
-      if (i === 0) await page.screenshot({ path: path.join(OUT, 'lesson-desktop-done.png'), fullPage: true });
-      noErrors(label);
-    }
-
-    // 3. 学完以后回到地图，状态要变
-    await page.goto(base + '#/');
-    await page.waitForSelector('.map');
-    for (const lesson of Object.values(LESSONS)) {
-      const state = await page.$eval(`.lesson-row[data-lesson="${lesson.id}"] .state`, (n) => n.textContent);
-      check(state.includes('已学完'), `课程地图：第 ${lesson.id} 课学完后应该显示“已学完”，实际是「${state}」`);
-    }
-    noErrors('课程地图（学完之后）');
-
-    // 4. 手机宽度
-    await page.setViewport({ width: 390, height: 844, isMobile: true });
-    await page.goto(base + '#/');
-    await page.waitForSelector('.map');
-    await page.screenshot({ path: path.join(OUT, 'map-mobile.png') });
-    await page.goto(base + '#/lesson/' + Object.keys(LESSONS)[0]);
-    await page.waitForSelector('.lesson');
-    await page.screenshot({ path: path.join(OUT, 'lesson-mobile.png') });
-    noErrors('手机宽度');
-
-    // 5. 组件调试台：每个登记过的组件、每条调试场景都跑一遍
-    await page.setViewport({ width: 1100, height: 900 });
-    for (const type of registered) {
-      check((SAMPLES[type] || []).length >= 2, `组件 ${type} 的调试场景（debug/widget-samples.js 和 debug/samples/）至少要有两条`);
-    }
-    for (const type of Object.keys(SAMPLES).sort()) await runSamples(type);
-
-    // 6. 画面引擎调试页（引擎没实现时会显示提示，但页面本身不能崩）
-    await page.goto(base + 'debug/frame.html');
-    await page.waitForSelector('#view');
-    await sleep(300);
+      // 6. 画面引擎调试页（引擎没实现时会显示提示，但页面本身不能崩）
+      await page.goto(base + 'debug/frame.html');
+      await page.waitForSelector('#view');
+      await sleep(300);
     noErrors('画面引擎调试页');
+    }
 
     // 7. 相机实验室的任务：按正解设置要通过，按反解设置要不通过（R-07-03）
     await page.goto(base + 'debug/widgets.html');

@@ -19,7 +19,8 @@
 //   related：显示另一份草稿（键 related.key）每一栏“栏名：内容”的前 40 个字。栏名从 related.labels（{ 栏目 id: 栏名 }）取，
 //     没给就取本表单里同 id 那一栏的名字，再没有就只显示内容。那份草稿还没有、或每一栏都是空的：显示“（还没写）”。只能看，不能改。
 // getState() → { values, filled, total, chars, ok, saved, copied }
-//   saved   当前内容都已经写进草稿了是 true；还有改动在等 300 毫秒、或者刚才没写进去（浏览器不让存）是 false
+//   saved   当前内容都已经写进草稿了是 true（刚挂载、还没动过时也是 true：没有要存的改动）；
+//           还有改动在等 300 毫秒、或者刚才没写进去（浏览器不让存）是 false
 //   copied  点过“复制文字”并且复制成功了是 true；之后再改动文字回到 false。不存草稿，所以换一课回来是 false
 // 钩子（data-role）：
 //   form-field（data-field）、form-example、form-clear、form-copy、form-count、form-status、

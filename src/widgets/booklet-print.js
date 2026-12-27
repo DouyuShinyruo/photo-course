@@ -90,8 +90,9 @@ const CSS = `
     /* 经典写法：页面上其余的东西都看不见，只留小册子和它的后代 */
     body * { visibility: hidden; }
     .booklet-print, .booklet-print * { visibility: visible; }
-    /* 小册子要落到第一页的左上角。absolute 是相对最近的设了定位的祖先（课文里是段落那一层），先把它们改成不定位 */
-    body :has(.booklet-print) { position: static; }
+    /* 小册子要落到第一页的左上角。absolute 是相对最近的设了定位的祖先（课文页里是 .section[data-role-section]，
+       优先级 0,2,0），所以这里得用 !important 才压得过课文样式；这条只在打印时、只对小册子的祖先起作用 */
+    body :has(.booklet-print) { position: static !important; }
     /* 看不见的东西还占着高度，会在小册子后面多出几页空白：不是小册子祖先的元素干脆不排 */
     body *:not(.booklet-print):not(.booklet-print *):not(:has(.booklet-print)) { display: none; }
     .booklet-print { position: absolute; left: 0; top: 0; width: 297mm; margin: 0; padding: 0; }
@@ -156,7 +157,8 @@ function mount(container, config, ctx) {
     statementText,
   );
   book.append(cover, statementPage);
-  const root = el('div', { class: 'booklet-print', dataset: { role: 'booklet-print' } });
+  // 根节点不带 data-role：booklet-print 这个名字是“打印”按钮的钩子，根节点也用它会先被选择器找到
+  const root = el('div', { class: 'booklet-print' });
   root.append(el('div', { class: 'bp-bar' }, importBtn, clearBtn, printBtn), status, book);
   container.replaceChildren(root);
 
@@ -257,7 +259,9 @@ function mount(container, config, ctx) {
   on(clearBtn, 'click', () => {
     photos = [];
     note = '';
+    readDrafts();
     renderPhotos();
+    renderTexts();
     renderStatus();
   });
 

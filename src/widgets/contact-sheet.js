@@ -246,10 +246,11 @@ function mount(container, config, ctx) {
     });
   }
 
-  /** 把保留的照片排成一张联系表。 */
+  /** 把保留的照片排成一张联系表。最后一行不满时不留空列。 */
   function drawSheet(list) {
-    const rows = Math.ceil(list.length / columns);
-    const W = PAD * 2 + columns * CELL_W + (columns - 1) * GAP;
+    const cols = Math.max(1, Math.min(columns, list.length));
+    const rows = Math.ceil(list.length / cols);
+    const W = PAD * 2 + cols * CELL_W + (cols - 1) * GAP;
     const H = PAD * 2 + rows * (CELL_H + LABEL_H) + (rows - 1) * GAP;
     const canvas = el('canvas', { class: 'cs-canvas', width: W, height: H, dataset: { role: 'cs-canvas' } });
     const g = canvas.getContext('2d');
@@ -258,8 +259,8 @@ function mount(container, config, ctx) {
     g.fillRect(0, 0, W, H);
     g.textBaseline = 'middle';
     list.forEach((item, i) => {
-      const x = PAD + (i % columns) * (CELL_W + GAP);
-      const y = PAD + Math.floor(i / columns) * (CELL_H + LABEL_H + GAP);
+      const x = PAD + (i % cols) * (CELL_W + GAP);
+      const y = PAD + Math.floor(i / cols) * (CELL_H + LABEL_H + GAP);
       g.fillStyle = '#f1eee7';
       g.fillRect(x, y, CELL_W, CELL_H);
       const img = sourceOf(item);

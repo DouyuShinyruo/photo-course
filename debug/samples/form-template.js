@@ -62,6 +62,8 @@ const EXAMPLE_4 = {
   how: '低对比的灰蓝色调，横画幅为主，人物在画面里小一点，把桥、雾和水面留出足够的空间，全部用三十五毫米和八十五毫米两个焦段拍摄，不裁切。',
   plan: '两周之内出门四次，每次早上五点半到七点半，两个小时，当天回来导出并写三行笔记，第一个周末回看一次，决定最后一周补拍哪几个场景。',
 };
+// 任务灯场景里用来替换“时间安排”一栏的文字（46 个字：换上去以后总字数 253，第一个任务还亮着）
+const PLAN_EDIT = '两周之内出门四次，每次早上两个小时，当天回来导出并写三行笔记，第一个周末回看一次再决定补拍。';
 
 export const samples = [
   {
@@ -337,16 +339,20 @@ export const samples = [
       { eval: 'window.__results', equals: { 'proposal-form': { passed: ['copy-it'] } } },
       { expectText: '[data-role="goal-progress"]', contains: '2 / 2' },
       { screenshot: 'goals-all' },
-      // 改了字：复制的任务灭回去，但 markResult 不会再为它调一次
-      { type: { target: FIELD('plan'), text: '改了时间安排', clear: true } },
+      // 改了字（换成一栏 46 个字，总字数 253 还在 240 以上）：只有复制的任务灭回去，markResult 不会再为它调一次
+      { type: { target: FIELD('plan'), text: PLAN_EDIT, clear: true } },
       { expect: 'copied', equals: false },
-      { expect: 'chars', equals: 213 },
+      { expect: 'filled', equals: 4 },
+      { expect: 'chars', equals: 253 },
       { expectCount: PASSED, equals: 1 },
+      { eval: "root.querySelector('[data-role=\"goal-list\"] > li[data-goal=\"write-all\"]').dataset.passed", equals: 'true' },
+      { eval: "root.querySelector('[data-role=\"goal-list\"] > li[data-goal=\"copy-it\"]').dataset.passed", equals: 'false' },
       { eval: 'window.__results', equals: { 'proposal-form': { passed: ['copy-it'] } } },
       // 卸载再装上：草稿按自定义的键回填，第一个任务直接亮；copied 回到 false
       { remount: true },
-      { expect: 'values.plan', equals: '改了时间安排' },
+      { expect: 'values.plan', equals: PLAN_EDIT },
       { expect: 'values.why', equals: EXAMPLE_4.why },
+      { expect: 'copied', equals: false },
       { expectCount: PASSED, equals: 1 },
       { eval: 'window.__results', equals: { 'proposal-form': { passed: ['write-all'] } } },
     ],
