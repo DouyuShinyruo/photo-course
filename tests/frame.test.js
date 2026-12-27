@@ -198,6 +198,32 @@ test('R-11-1 运动主体的亮度倍率：长曝光下车灯不会被平均成�
   assert.ok(maxOf(lamp) >= 230, `加 32 倍：拖出来的还是亮的（最亮 ${maxOf(lamp)}）`);
 });
 
+test('R-11-2 运动主体带自己的颜色：红色的尾灯渲染出来是红的，不取底图那个像素的颜色', () => {
+  const { scene, assets } = makeSynth({ moving: { speedPxPerSec: 160 }, pattern: 'gradient' });
+  // 底图染成偏蓝的灰：全图灰阶会走单通道快路径，看不出颜色
+  const img = assets.image.data;
+  for (let i = 0; i < img.length; i += 4) {
+    img[i] = 100;
+    img[i + 1] = 100;
+    img[i + 2] = 130;
+    img[i + 3] = 255;
+  }
+  // 运动主体染成纯红（透明通道保持合成场景给的形状）
+  const spr = assets.sprite.data;
+  for (let i = 0; i < spr.length; i += 4) {
+    spr[i] = 255;
+    spr[i + 1] = 0;
+    spr[i + 2] = 0;
+  }
+  const set = setting(5.6, 1 / 500, 100);
+  scene.ev100 = ev100For(5.6, 1 / 500, 100);
+  const shot = createFrameEngine(scene, assets, { width: W, height: H }).render({ resolved: set, support: 'steady', time: 0.5 });
+  const d = shot.data.data;
+  let reddest = -255;
+  for (let i = 0; i < d.length; i += 4) reddest = Math.max(reddest, d[i] - Math.max(d[i + 1], d[i + 2]));
+  assert.ok(reddest >= 60, `画面里应该有明显的红色像素（最红的 R 比 G、B 高 ${reddest}）`);
+});
+
 test('T06-09 手持抖动：慢门加长焦时整帧变糊，放在稳固处不糊', () => {
   const opts = { pattern: 'stripes', focalLength: 120 };
   // 120 mm 加四挡减震的安全快门是 0.133 秒；1 秒比它慢约 2.9 挡，会抖。

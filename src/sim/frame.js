@@ -281,6 +281,33 @@ function spriteRadiance(sprite, gain) {
   return radiance;
 }
 
+/**
+ * 运动主体的色度比例（线性 R/G/B ÷ 亮度），和底图的 chroma 同一个口径：渲染时亮度来自 radiance、颜色来自 chroma。
+ * 透明或全黑的像素记 (1, 1, 1)。没有它，尾灯会渲染成底图那个位置的颜色。
+ */
+function spriteChroma(sprite) {
+  const lut = srgbLinearTable();
+  const n = sprite.width * sprite.height;
+  const cr = new Float32Array(n);
+  const cg = new Float32Array(n);
+  const cb = new Float32Array(n);
+  cr.fill(1);
+  cg.fill(1);
+  cb.fill(1);
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    const r = lut[sprite.data[p]];
+    const g = lut[sprite.data[p + 1]];
+    const b = lut[sprite.data[p + 2]];
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (l > 0) {
+      cr[i] = r / l;
+      cg[i] = g / l;
+      cb[i] = b / l;
+    }
+  }
+  return { r: cr, g: cg, b: cb };
+}
+
 export function createFrameEngine(scene, assets, opts = {}) {
   const errors = validateScene(scene);
   if (errors.length) throw new Error('场景清单不合法：' + errors.join('；'));
@@ -317,6 +344,7 @@ export function createFrameEngine(scene, assets, opts = {}) {
       width: assets.sprite.width,
       height: assets.sprite.height,
       radiance: spriteRadiance(assets.sprite, scene.moving.gain),
+      chroma: spriteChroma(assets.sprite),
     };
   }
 
@@ -334,8 +362,11 @@ export function createFrameEngine(scene, assets, opts = {}) {
     return cached;
   }
 
-  /** 把运动主体在快门时间内采样多次叠加，返回新数组（不修改 base）。 */
-  function addMovingSubject(base, time, shutter, motionPx) {
+  /**
+   * 把运动主体在快门时间内采样多次叠加，返回 { radiance, chroma }（不修改 base）。
+   * 亮度和色度用同一组透明度权重合成：主体的颜色是它自己的，不取底图那个像素的。
+   */
+  function addMovingSubject(base, baseChroma, time, shutter, motionPx) {
     const speed = scene.moving.speedPxPerSec;
     const sw = sprite.width;
     const sh = sprite.height;
@@ -344,7 +375,19 @@ export function createFrameEngine(scene, assets, opts = {}) {
     const y0 = Math.floor((height - sh) / 2);
     const sr = sprite.radiance;
     const sd = sprite.data;
+    const sc = sprite.chroma;
+    const doChroma = !!baseChroma && !!sc;
     const out = new Float32Array(base.length);
+    let oc = null;
+    let orr = null;
+    let org = null;
+    let orb = null;
+    if (doChroma) {
+      orr = new Float32Array(baseChroma.r);
+      org = new Float32Array(baseChroma.g);
+      orb = new Float32Array(baseChroma.b);
+      oc = { r: orr, g: org, b: orb };
+    }
     if (samples === 1) {
       out.set(base);
       const x0 = Math.floor(((time * speed) % period) - sw);
@@ -357,10 +400,16 @@ export function createFrameEngine(scene, assets, opts = {}) {
           const x = x0 + sx;
           if (x < 0 || x >= width) continue;
           const i = y * width + x;
-          out[i] = base[i] * (1 - a) + sr[sy * sw + sx] * a;
+          const s = sy * sw + sx;
+          out[i] = base[i] * (1 - a) + sr[s] * a;
+          if (doChroma) {
+            orr[i] = baseChroma.r[i] * (1 - a) + sc.r[s] * a;
+            org[i] = baseChroma.g[i] * (1 - a) + sc.g[s] * a;
+            orb[i] = baseChroma.b[i] * (1 - a) + sc.b[s] * a;
+          }
         }
       }
-      return out;
+      return { radiance: out, chroma: oc };
     }
     // 平均 K 个采样：Σ(base*(1-a_k) + sprite*a_k) / K = base + Σ a_k*(sprite-base)/K。
     for (let i = 0; i < base.length; i++) out[i] = base[i];
@@ -376,11 +425,17 @@ export function createFrameEngine(scene, assets, opts = {}) {
           const x = x0 + sx;
           if (x < 0 || x >= width) continue;
           const i = y * width + x;
-          out[i] += (a * (sr[sy * sw + sx] - base[i])) / samples;
+          const s = sy * sw + sx;
+          out[i] += (a * (sr[s] - base[i])) / samples;
+          if (doChroma) {
+            orr[i] += (a * (sc.r[s] - baseChroma.r[i])) / samples;
+            org[i] += (a * (sc.g[s] - baseChroma.g[i])) / samples;
+            orb[i] += (a * (sc.b[s] - baseChroma.b[i])) / samples;
+          }
         }
       }
     }
-    return out;
+    return { radiance: out, chroma: oc };
   }
 
   function render({ resolved, time = 0, seed = 1, support = 'handheld' } = {}) {
@@ -416,7 +471,12 @@ export function createFrameEngine(scene, assets, opts = {}) {
     }
 
     // 2. 运动主体（不随景深模糊），快门时间内多次采样平均。
-    if (scene.moving && sprite) comp = addMovingSubject(comp, time, shutter, motionPx);
+    let compChroma = chroma;
+    if (scene.moving && sprite) {
+      const moved = addMovingSubject(comp, chroma, time, shutter, motionPx);
+      comp = moved.radiance;
+      if (moved.chroma) compChroma = moved.chroma;
+    }
 
     // 3. 手持抖动：整帧（含主体）一起糊。
     if (shakePx > 0) {
@@ -448,7 +508,7 @@ export function createFrameEngine(scene, assets, opts = {}) {
         out[p + 3] = 255;
       }
     } else {
-      const { r: cr, g: cg, b: cb } = chroma;
+      const { r: cr, g: cg, b: cb } = compChroma;
       for (let i = 0, p = 0; i < n; i++, p += 4) {
         const r = comp[i];
         const x = r * gain;
