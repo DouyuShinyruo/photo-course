@@ -44,6 +44,30 @@ const names = `([...root.querySelectorAll('${ITEM} .cs-name')].map((n) => n.text
 /** 保留着的卡片的文件名，按显示顺序。 */
 const keptNames = `([...root.querySelectorAll('${ITEM}[data-kept="true"] .cs-name')].map((n) => n.textContent))`;
 
+/** 等 getState() 里的 path 变成 value（最多 3 秒，每 50 毫秒看一次），返回最后的值。导入、解码是异步的，机器忙的时候固定等 400 毫秒不一定够。 */
+const settled = (path, value) => `new Promise((resolve) => {
+  const read = () => ${path.split('.').reduce((o, k) => `${o}[${JSON.stringify(k)}]`, 'window.__widget.getState()')};
+  const want = ${JSON.stringify(JSON.stringify(value))};
+  const t0 = Date.now();
+  const tick = () => {
+    const v = read();
+    if (JSON.stringify(v) === want || Date.now() - t0 > 3000) return resolve(v);
+    setTimeout(tick, 50);
+  };
+  tick();
+})`;
+
+/** 等选择器里的文字包含 text（最多 3 秒），返回最后的文字。 */
+const settledText = (selector, text) => `new Promise((resolve) => {
+  const t0 = Date.now();
+  const tick = () => {
+    const v = (root.querySelector('${selector}') || {}).textContent || '';
+    if (v.includes(${JSON.stringify(text)}) || Date.now() - t0 > 3000) return resolve(v);
+    setTimeout(tick, 50);
+  };
+  tick();
+})`;
+
 const THREE = ['IMG_0001.jpg', 'IMG_0002.jpg', 'IMG_0003.jpg'];
 
 export const samples = [
@@ -72,7 +96,7 @@ export const samples = [
       { eval: `root.querySelector('${IMPORT}').disabled`, equals: false },
       { files: { names: THREE, then: IMPORT } },
       { wait: 400 },
-      { expect: 'imported', equals: 3 },
+      { eval: settled('imported', 3), equals: 3 },
       { expect: 'total', equals: 3 },
       { expect: 'keptCount', equals: 3 },
       { eval: "window.__widget.getState().kept.map((id) => id.startsWith('local-')).every(Boolean)", equals: true },
@@ -86,7 +110,7 @@ export const samples = [
       { eval: `root.querySelector('[data-role="cs-download"]').disabled`, equals: true },
       { click: '[data-role="cs-generate"]' },
       { wait: 400 },
-      { expect: 'generated', equals: true },
+      { eval: settled('generated', true), equals: true },
       { expectCount: CANVAS, equals: 1 },
       // 三格、一行：宽 16×2 + 160×3 + 10×2，高 16×2 + (107 + 24)
       { eval: CELLS, equals: 3 },
@@ -104,14 +128,13 @@ export const samples = [
       { eval: `root.querySelector('${STATUS}').textContent`, notContains: '联系表已生成' },
       { click: '[data-role="cs-generate"]' },
       { wait: 400 },
-      { expect: 'generated', equals: true },
+      { eval: settled('generated', true), equals: true },
       { eval: CELLS, equals: 2 },
       { eval: `root.querySelector('${CANVAS}').width`, equals: 362 },
       { eval: keptNames, equals: ['IMG_0001.jpg', 'IMG_0003.jpg'] },
       { eval: `!root.querySelector('[data-role="cs-download"]').disabled`, equals: true },
       { click: '[data-role="cs-download"]' },
-      { wait: 200 },
-      { expectText: STATUS, contains: '已导出 PNG' },
+      { eval: settledText(STATUS, '已导出 PNG'), contains: '已导出 PNG' },
       { expect: 'generated', equals: true },
     ],
   },
@@ -122,7 +145,7 @@ export const samples = [
     steps: [
       { files: { names: THREE, then: IMPORT } },
       { wait: 400 },
-      { expect: 'keptCount', equals: 3 },
+      { eval: settled('keptCount', 3), equals: 3 },
       { eval: DRAFT, equals: { kept: THREE, dropped: [] } },
       { click: `${ITEM}:nth-child(2) ${TOGGLE}` },
       { expect: 'keptCount', equals: 2 },
@@ -136,7 +159,7 @@ export const samples = [
       { eval: DRAFT, equals: { kept: ['IMG_0001.jpg', 'IMG_0003.jpg'], dropped: ['IMG_0002.jpg'] } },
       { files: { names: THREE, then: IMPORT } },
       { wait: 400 },
-      { expect: 'imported', equals: 3 },
+      { eval: settled('imported', 3), equals: 3 },
       { expect: 'keptCount', equals: 2 },
       { expectCount: `${ITEM}[data-kept="false"]`, equals: 1 },
       { expectCount: `${ITEM}[data-kept="true"]`, equals: 2 },
@@ -158,7 +181,8 @@ export const samples = [
       title: '精选',
       columns: 4,
       images: [
-        { id: 'noon', src: 'scenes/street-noon.jpg', alt: '正午街头' },
+        // street-noon 现在是一张晴天的人行横道（清单里叫“晴天的街头”）
+        { id: 'sunny', src: 'scenes/street-noon.jpg', alt: '晴天的街头' },
         { id: 'white', src: 'scenes/white-facade.jpg', alt: '白色建筑立面' },
         { id: 'night', src: 'scenes/night-street.jpg', alt: '夜景街头' },
         { id: 'window', src: 'scenes/window-still.jpg', alt: '窗光静物' },
@@ -182,10 +206,10 @@ export const samples = [
       { eval: "window.__results.debug", equals: { passed: ['keep'] } },
       { files: { names: ['DSC_0101.jpg', 'DSC_0102.jpg', 'DSC_0103.jpg'], then: IMPORT } },
       { wait: 400 },
-      { expect: 'imported', equals: 3 },
+      { eval: settled('imported', 3), equals: 3 },
       { expect: 'keptCount', equals: 7 },
       { expect: 'total', equals: 7 },
-      { eval: names, equals: ['正午街头', '白色建筑立面', '夜景街头', '窗光静物', 'DSC_0101.jpg', 'DSC_0102.jpg', 'DSC_0103.jpg'] },
+      { eval: names, equals: ['晴天的街头', '白色建筑立面', '夜景街头', '窗光静物', 'DSC_0101.jpg', 'DSC_0102.jpg', 'DSC_0103.jpg'] },
       // 导入够了，但 7 张太多：还是只有一条亮着
       { expectCount: PASSED, equals: 1 },
       { expectText: '[data-goal="import"]', contains: '导入的张数：3 · 通过' },
@@ -196,20 +220,20 @@ export const samples = [
       { click: `${TOGGLE}[data-id="window"]` },
       { eval: toggleNamed('DSC_0103.jpg'), equals: true },
       { expect: 'keptCount', equals: 4 },
-      { eval: "window.__widget.getState().kept.slice(0, 2)", equals: ['noon', 'white'] },
+      { eval: "window.__widget.getState().kept.slice(0, 2)", equals: ['sunny', 'white'] },
       { eval: "window.__widget.getState().kept.slice(2).map((id) => id.startsWith('local-')).every(Boolean)", equals: true },
       { expectCount: PASSED, equals: 2 },
       { eval: "window.__results.debug", equals: { passed: ['import'] } },
       { click: '[data-role="cs-generate"]' },
       { wait: 400 },
-      { expect: 'generated', equals: true },
+      { eval: settled('generated', true), equals: true },
       { expectCount: CANVAS, equals: 1 },
       { expectCount: PASSED, equals: 3 },
       { expectText: '[data-goal="generate"]', contains: '已生成：true · 通过' },
       { eval: "window.__results.debug", equals: { passed: ['generate'] } },
       { screenshot: 'goals-done' },
       // 再舍弃一张：精选这一条灭了，但结果已经记过，不再重复记
-      { click: `${TOGGLE}[data-id="noon"]` },
+      { click: `${TOGGLE}[data-id="sunny"]` },
       { expect: 'keptCount', equals: 3 },
       { expect: 'generated', equals: false },
       { expectCount: PASSED, equals: 2 },
@@ -223,7 +247,7 @@ export const samples = [
     steps: [
       { files: { names: ['IMG_0010.jpg', 'IMG_0011.jpg', 'IMG_0012.jpg'], then: IMPORT } },
       { wait: 400 },
-      { expect: 'imported', equals: 3 },
+      { eval: settled('imported', 3), equals: 3 },
       { eval: `(() => { for (const b of root.querySelectorAll('${TOGGLE}')) b.click(); return true; })()`, equals: true },
       { expect: 'kept', equals: [] },
       { expect: 'keptCount', equals: 0 },
@@ -248,7 +272,7 @@ export const samples = [
       { eval: DRAFT, equals: { kept: [], dropped: ['IMG_0010.jpg', 'IMG_0011.jpg', 'IMG_0012.jpg'] } },
       { files: { names: ['IMG_0010.jpg', 'IMG_0011.jpg', 'IMG_0012.jpg', 'IMG_0013.jpg'], then: IMPORT } },
       { wait: 400 },
-      { expect: 'imported', equals: 4 },
+      { eval: settled('imported', 4), equals: 4 },
       { expectCount: `${ITEM}[data-kept="false"]`, equals: 3 },
       { expectCount: `${ITEM}[data-kept="true"]`, equals: 1 },
       { eval: keptNames, equals: ['IMG_0013.jpg'] },
@@ -262,7 +286,7 @@ export const samples = [
       title: '缺图',
       columns: 3,
       images: [
-        { id: 'ok', src: 'scenes/street-noon.jpg', alt: '正午街头' },
+        { id: 'ok', src: 'scenes/street-noon.jpg', alt: '晴天的街头' },
         { id: 'broken', src: 'manifest.json', alt: '加载不出来的图' },
         { id: 'none', alt: '没有地址的图' },
       ],
@@ -280,7 +304,7 @@ export const samples = [
       { screenshot: 'image-missing' },
       { click: '[data-role="cs-generate"]' },
       { wait: 400 },
-      { expect: 'generated', equals: true },
+      { eval: settled('generated', true), equals: true },
       { expectCount: CANVAS, equals: 1 },
       { eval: CELLS, equals: 3 },
       { eval: `root.querySelector('${CANVAS}').width`, equals: 532 },

@@ -1,7 +1,7 @@
 // 组件 sequence-sorter 的额外调试场景（重做 R17，由开发这个组件的人写）。步骤的写法见 debug/harness.js。
 // 这里只放数据，Node 里也能导入。不要改 debug/widget-samples.js。
 //
-// 覆盖：有标准答案时拖动排对、任务灯、导入两张并导出、只用按钮排对（moves 等于操作次数）、缺图 + slotLabels 覆盖。
+// 覆盖：有标准答案时拖动排对、任务灯、导入两张并导出、只用按钮排对（moves 等于操作次数）、缺图 + slotLabels 覆盖、换行拖动。
 // drag 的 from / to 是相对被拖那张卡片的比例位置；卡片宽 188、间距 10，所以横向挪 1.1 个卡片宽就是挪一格。
 // 导入的照片 id 是 local-1、local-2……按整个页面导入的先后递增，场景里不写死，只看数量。
 // 预期值都是实跑出来的。
@@ -13,8 +13,22 @@ const PASSED = '[data-role="goal-list"] > li[data-passed="true"]';
 
 const card = (id) => `${ITEM}[data-id="${id}"]`;
 
+/** 等 getState() 里的 path 变成 value（最多 3 秒，每 50 毫秒看一次），返回最后的值。导入、解码是异步的，机器忙的时候固定等 400 毫秒不一定够。 */
+const settled = (path, value) => `new Promise((resolve) => {
+  const read = () => ${path.split('.').reduce((o, k) => `${o}[${JSON.stringify(k)}]`, 'window.__widget.getState()')};
+  const want = ${JSON.stringify(JSON.stringify(value))};
+  const t0 = Date.now();
+  const tick = () => {
+    const v = read();
+    if (JSON.stringify(v) === want || Date.now() - t0 > 3000) return resolve(v);
+    setTimeout(tick, 50);
+  };
+  tick();
+})`;
+
 const IMAGES = {
-  noon: { src: 'scenes/street-noon.jpg', alt: '正午街头' },
+  // street-noon 现在是一张晴天的人行横道（清单里叫“晴天的街头”）
+  sunny: { src: 'scenes/street-noon.jpg', alt: '晴天的街头' },
   window: { src: 'scenes/window-still.jpg', alt: '窗光静物' },
   backlit: { src: 'scenes/backlit-subject.jpg', alt: '逆光主体' },
   night: { src: 'scenes/night-street.jpg', alt: '夜景街头' },
@@ -27,7 +41,7 @@ export const samples = [
     config: {
       prompt: '把四张排成一个图片故事',
       items: [
-        { id: 'a', ...IMAGES.noon, caption: '正午的街口', slot: 'body' },
+        { id: 'a', ...IMAGES.sunny, caption: '阳光下过马路的人', slot: 'body' },
         { id: 'b', ...IMAGES.window, caption: '窗台上的一杯茶', slot: 'open' },
         { id: 'c', ...IMAGES.backlit, caption: '傍晚的背影', slot: 'close' },
         { id: 'd', ...IMAGES.night, caption: '霓虹下的路口', slot: 'detail' },
@@ -86,7 +100,7 @@ export const samples = [
     config: {
       prompt: '排一排这三张',
       items: [
-        { id: 'a', ...IMAGES.noon, caption: '正午的街口' },
+        { id: 'a', ...IMAGES.sunny, caption: '阳光下过马路的人' },
         { id: 'b', ...IMAGES.window, caption: '窗台上的茶' },
         { id: 'c', ...IMAGES.backlit, caption: '傍晚的背影' },
       ],
@@ -194,7 +208,7 @@ export const samples = [
       { eval: `root.querySelector('[data-role="seq-import"]').disabled`, equals: false },
       { files: { names: ['DSC_4411.JPG', 'DSC_4412.JPG'], then: '[data-role="seq-import"]' } },
       { wait: 400 },
-      { expect: 'count', equals: 4 },
+      { eval: settled('count', 4), equals: 4 },
       { eval: "window.__widget.getState().order.slice(0, 2)", equals: ['open', 'close'] },
       { eval: "window.__widget.getState().order.slice(2).map((id) => id.startsWith('local-')).every(Boolean)", equals: true },
       { expectCount: ITEM, equals: 4 },
@@ -223,7 +237,7 @@ export const samples = [
     config: {
       prompt: '只用按钮排一排',
       items: [
-        { id: 'a', ...IMAGES.noon },
+        { id: 'a', ...IMAGES.sunny },
         { id: 'b', ...IMAGES.window },
         { id: 'c', ...IMAGES.backlit },
         { id: 'd', ...IMAGES.night },
@@ -326,11 +340,11 @@ export const samples = [
     config: {
       prompt: '五张，换行也能拖',
       items: [
-        { id: 'a', ...IMAGES.noon },
+        { id: 'a', ...IMAGES.sunny },
         { id: 'b', ...IMAGES.window },
         { id: 'c', ...IMAGES.backlit },
         { id: 'd', ...IMAGES.night },
-        { id: 'e', ...IMAGES.noon, alt: '另一张正午街头' },
+        { id: 'e', ...IMAGES.sunny, alt: '另一张晴天街头' },
       ],
     },
     steps: [

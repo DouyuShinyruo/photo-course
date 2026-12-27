@@ -26,7 +26,8 @@ const GOAL_TEXT = '[data-role="goal-list"]';
 const RESULTS = 'JSON.stringify(window.__results)';
 const READOUT = (key) => `[data-role="curve-readout"] [data-key="${key}"]`;
 
-// 在编辑器上按一下键（shift 为真时按住 Shift）。是一个表达式，连着按时中间加分号
+// 在编辑器上按一下键（shift 为真时按住 Shift）。是一个表达式（调试台把 eval 套在 return ( … ) 里求值），
+// 连着按要用逗号隔开
 const key = (name, shift) =>
   `${ED}.dispatchEvent(new KeyboardEvent('keydown', { key: '${name}', code: '${name}', ${shift ? 'shiftKey: true, ' : ''}bubbles: true, cancelable: true }))`;
 // 统计相等：R-22-02，线性下处理后的溢出等于底图的溢出
@@ -193,7 +194,6 @@ export const samples = [
       { expect: 'points.2.1', gte: 0.6, lte: 0.63 },
       { expect: 'meanLuma', gte: 0.36, lte: 0.375 },
       { expect: 'contrast', gte: 0.22 },
-      { eval: 'window.__m1 = window.__widget.getState().meanLuma, 0', equals: 0 },
       { screenshot: 'curve-dragged' },
       // 按不到点的地方按下拖动：什么都不动
       { drag: { from: [0.5, 0.95], to: [0.8, 0.95], target: EDITOR } },
@@ -218,7 +218,8 @@ export const samples = [
       { expect: 'points.2.1', equals: 0.58 },
       { expect: 'points.0.1', equals: 0 },
       // 一路选到最左边的黑场，往上抬 0.1：暗部不溢出了
-      { eval: `${key('ArrowLeft')};${key('ArrowLeft')};${key('ArrowUp', true)}` },
+      // dispatchEvent 返回 false：方向键的默认行为（滚动页面）被组件拦下了
+      { eval: `${key('ArrowLeft')}, ${key('ArrowLeft')}, ${key('ArrowUp', true)}`, equals: false },
       { expect: 'points.0.1', equals: 0.1 },
       { expect: 'points.1.1', equals: 0.27 },
       { expect: 'clippedLow', equals: 0 },
