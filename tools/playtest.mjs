@@ -11,7 +11,7 @@ import { LESSONS } from '../data/lessons/index.js';
 import { SAMPLES } from '../debug/widget-samples.js';
 import { MISSION_SOLUTIONS } from '../debug/mission-solutions.js';
 // 各阶段的任务正解放在 debug/mission-solutions-s<阶段号>.js（课文任务并行写，各写各的文件），这里合并进来
-for (const name of readdirSync(new URL('../debug/', import.meta.url)).filter((f) => /^mission-solutions-s\d+\.js$/.test(f))) {
+for (const name of readdirSync(new URL('../debug/', import.meta.url)).filter((f) => /^mission-solutions-s\d+[a-z]?\.js$/.test(f))) {
   Object.assign(MISSION_SOLUTIONS, (await import(`../debug/${name}`)).SOLUTIONS);
 }
 import { widgetTypes } from '../src/widgets/index.js';
