@@ -54,3 +54,14 @@
 | figures/lrc/lrc-mask-button.png | 课程自绘 | scripts/art/lrc/lrc-mask-button.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：蒙版按钮的位置 |
 | figures/lrc/lrc-mask.png | 课程自绘 | scripts/art/lrc/lrc-mask.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：颜色范围蒙版 |
 | figures/lrc/lrc-detail.png | 课程自绘 | scripts/art/lrc/lrc-detail.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：细节面板和 100% 放大 |
+
+## 从 CC0 照片生成的黑白版本（4.4 课“滤色”）
+
+由 `scripts/make-bw.py` 从 `scenes/street-noon.jpg` 生成，模拟 Lightroom 黑白混合面板的滑块。
+
+| 图片 | 作者 | 来源 | 许可 | 用在哪里 |
+|---|---|---|---|---|
+| figures/bw-blue-m100.jpg | 课程生成（底图 Fons Heijnsbroek） | https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg | CC0 | 黑白混合示意：蓝色滑块 −100（天空变深灰） |
+| figures/bw-blue-p100.jpg | 课程生成（底图 Fons Heijnsbroek） | https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg | CC0 | 黑白混合示意：蓝色滑块 +100（天空变白） |
+| figures/bw-red-m100.jpg | 课程生成（底图 Fons Heijnsbroek） | https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg | CC0 | 黑白混合示意：红色滑块 −100（红遮阳篷变黑） |
+| figures/bw-red-p100.jpg | 课程生成（底图 Fons Heijnsbroek） | https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg | CC0 | 黑白混合示意：红色滑块 +100（红遮阳篷变浅灰） |
