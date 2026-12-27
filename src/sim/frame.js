@@ -51,7 +51,7 @@
 //      盒宽 = 2 × round(半径) + 1，边缘用最近的像素补。半径量化到 0.5 像素，量化后 ≤ 0.25 就不模糊。
 //      模糊结果按量化后的半径缓存在引擎里（底图不变，所以每种半径只算一次）。
 //   4. 由远到近合成：先取最远切片的模糊结果，再把更近的切片蒙版里的像素依次盖上去。
-//   5. 运动主体（scene.moving 且有 sprite）：主体按透明通道叠加到底图上，距离算 scene.focusDistanceM（不模糊）。
+//   5. 运动主体（scene.moving 且有 sprite）：主体按透明通道叠加到底图上，亮度和颜色都取主体自己的（不取底图那个像素的颜色），距离算 scene.focusDistanceM（不模糊）。
 //      'linear-x'：横向匀速，从左边缘外进入、右边缘外出，再从左边绕回；纵向居中。
 //      左边缘横坐标（像素）= ((time × speedPxPerSec) mod (width + sprite 宽)) − sprite 宽，取整用 Math.floor；
 //      纵坐标 = floor((height − sprite 高) / 2)。
