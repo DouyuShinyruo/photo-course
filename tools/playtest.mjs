@@ -203,15 +203,28 @@ async function main() {
       }
       noErrors('课程地图（学完之后）');
 
-      // 4. 手机宽度
+      // 4. 手机宽度：地图不溢出；每一课在 390 宽下都不能横向溢出（图、表格、组件的画布都可能撑破版面）
       await page.setViewport({ width: 390, height: 844, isMobile: true });
       await page.goto(base + '#/');
       await page.waitForSelector('.map');
       await page.screenshot({ path: path.join(OUT, 'map-mobile.png') });
+      for (const lesson of Object.values(LESSONS).filter(inStage)) {
+        await page.goto(base + '#/lesson/' + lesson.id);
+        await page.waitForSelector(`.lesson[data-lesson="${lesson.id}"]`);
+        await sleep(300);
+        const over = await page.evaluate(() => {
+          const vw = document.documentElement.clientWidth;
+          const wide = [...document.querySelectorAll('.lesson *')]
+            .filter((n) => n.getBoundingClientRect().right > vw + 1 && getComputedStyle(n).position !== 'fixed')
+            .map((n) => `${n.tagName.toLowerCase()}${n.getAttribute('data-role') ? `[${n.getAttribute('data-role')}]` : n.className && typeof n.className === 'string' ? `.${n.className.split(' ')[0]}` : ''}`);
+          return { scroll: document.documentElement.scrollWidth, vw, wide: [...new Set(wide)].slice(0, 4) };
+        });
+        check(over.scroll <= over.vw + 1, `第 ${lesson.id} 课在手机宽度下横向溢出（页面宽 ${over.scroll}，视口 ${over.vw}）：${over.wide.join('、')}`);
+        noErrors(`手机宽度：第 ${lesson.id} 课`);
+      }
       await page.goto(base + '#/lesson/' + Object.keys(LESSONS)[0]);
       await page.waitForSelector('.lesson');
       await page.screenshot({ path: path.join(OUT, 'lesson-mobile.png') });
-      noErrors('手机宽度');
 
       // 5. 组件调试台：每个登记过的组件、每条调试场景都跑一遍
       await page.setViewport({ width: 1100, height: 900 });
