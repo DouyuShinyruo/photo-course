@@ -18,16 +18,16 @@
     "accessed": "2026-12-26"
   },
   {
-    "file": "scenes/street-noon.jpg",
+    "file": "scenes/street-overcast.jpg",
     "kind": "scene-base",
-    "title": "正午街头（台北午餐时间的街道）",
+    "title": "阴天街头（台北锦州街，午间；2026-12-27 从“正午街头”改名）",
     "author": "玄史生",
     "source": "https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg",
     "license": "CC0",
     "accessed": "2026-12-26"
   },
   {
-    "file": "scenes/street-noon.depth.png",
+    "file": "scenes/street-overcast.depth.png",
     "kind": "depth",
     "title": "正午街头 · 深度图",
     "author": "玄史生（原图）；深度估计：Depth Anything V2 Small",
@@ -106,6 +106,43 @@
     "source": "https://commons.wikimedia.org/wiki/File:Rainy_window_and_table_book_(Unsplash).jpg",
     "license": "CC0",
     "accessed": "2026-12-26"
+  },
+  {
+    "file": "scenes/street-noon.jpg",
+    "kind": "scene-base",
+    "title": "晴天的街头（阿姆斯特丹 Stadhouderskade 的人行横道，早春午后）",
+    "author": "Fons Heijnsbroek",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "scenes/street-noon.depth.png",
+    "kind": "depth",
+    "title": "晴天街头的深度图（课程用 Depth Anything V2 Small 生成）",
+    "author": "课程生成（底图 Fons Heijnsbroek，CC0）",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "scenes/street-noon-walker.png",
+    "kind": "sprite",
+    "title": "走路的行人（相机实验室的运动主体，抠自另一张街拍）",
+    "author": "Fons Heijnsbroek（原图）；课程抠图",
+    "source": "https://commons.wikimedia.org/wiki/File:Man_is_walking_and_searching_at_the_station_square,_Amsterdam_in_the_sunlight_of_April;_free_city_photo,_Fons_Heijnsbroek,_April_2022.tif",
+    "license": "CC0",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "scenes/night-street-carlights.png",
+    "kind": "sprite",
+    "title": "车灯（相机实验室的运动主体，课程自绘）",
+    "author": "课程自绘",
+    "source": "scripts/art/night-street-carlights.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
   },
   {
     "file": "figures/eye-01-a.jpg",

@@ -2,6 +2,9 @@
 # 做两件事：把下载的原图裁成 3:2、长边 960、JPEG 质量 85；用 Depth Anything V2 Small 生成深度图
 # （8 位灰度 PNG，0 = 最远，255 = 最近）。2026-12-26 按负责人反馈去掉了手绘运动主体 sprite，
 # 场景直接用原图教学（画面引擎仍保留 sprite 能力，合成测试场景在用）。
+# 2026-12-27（重做 R11）：原来的阴天街景改名 street-overcast（ev100 改 12，它是好的阴天范例）；
+# street-noon 换成一张晴天、有硬影子的街景。行人运动主体的抠图另见 scripts/make-walker.py。
+# 只处理某几个场景：.venv/Scripts/python scripts/make-depth.py street-noon
 #
 # 运行环境：项目里的 .venv（CPU 版 torch + transformers + pillow）
 #   .venv/Scripts/python scripts/make-depth.py
@@ -23,7 +26,8 @@ PREVIEW_DIR = ROOT / '.cache' / 'scene-previews'
 
 # src 是 .cache/scout/src1600 里的原图；crop 是原图像素坐标 (x0, y0, x1, y1)，比例 3:2。
 SCENES = [
-    {'id': 'street-noon', 'src': 'street-noon.jpg', 'crop': (80, 0, 1880, 1200)},
+    {'id': 'street-overcast', 'src': 'street-noon.jpg', 'crop': (80, 0, 1880, 1200)},
+    {'id': 'street-noon', 'src': 'street-sunny.jpg', 'crop': (0, 263, 3840, 2823)},
     {'id': 'white-facade', 'src': 'white-facade.jpg', 'crop': (0, 0, 1920, 1280)},
     {'id': 'backlit-subject', 'src': 'backlit-subject.jpg', 'crop': (0, 0, 1920, 1280)},
     {'id': 'night-street', 'src': 'night-street.jpg', 'crop': (0, 0, 1920, 1280)},
@@ -82,7 +86,10 @@ def main():
     pipe = pipeline(task='depth-estimation', model=MODEL_ID)
     print('模型加载完成 %.1fs' % (time.time() - t0), flush=True)
 
+    only = set(sys.argv[1:])
     for scene in SCENES:
+        if only and scene['id'] not in only:
+            continue
         base_img, base_path = prep_base(scene)
         depth_img, depth_path, preview_path, secs = run_depth(pipe, scene, base_img)
         kb = base_path.stat().st_size / 1024

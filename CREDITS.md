@@ -7,8 +7,12 @@
 |---|---|---|---|---|
 | manual/z5ii-top.png | Nikon Corporation | https://onlinemanual.nikonimglib.com/z5II/zh-cn/camera_body_14.html | © Nikon Corporation，个人学习使用 | 第 0.2 课找按键教具 · Z5II 机顶示意图 |
 | manual/z5ii-back.png | Nikon Corporation | https://onlinemanual.nikonimglib.com/z5II/zh-cn/camera_body_14.html | © Nikon Corporation，个人学习使用 | 第 0.2 课找按键教具 · Z5II 机背示意图 |
-| scenes/street-noon.jpg | 玄史生 | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-noon` 底图 |
-| scenes/street-noon.depth.png | 玄史生（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-noon` 深度图 |
+| scenes/street-overcast.jpg | 玄史生（原图） | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-overcast` 的底图（阴天街头） |
+| scenes/street-noon.jpg | Fons Heijnsbroek | https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg | CC0 | 晴天的街头（阿姆斯特丹 Stadhouderskade 的人行横道，早春午后） |
+| scenes/street-noon.depth.png | 课程生成（底图 Fons Heijnsbroek，CC0） | https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg | CC0 | 晴天街头的深度图（课程用 Depth Anything V2 Small 生成） |
+| scenes/street-noon-walker.png | Fons Heijnsbroek（原图）；课程抠图 | https://commons.wikimedia.org/wiki/File:Man_is_walking_and_searching_at_the_station_square,_Amsterdam_in_the_sunlight_of_April;_free_city_photo,_Fons_Heijnsbroek,_April_2022.tif | CC0 | 走路的行人（相机实验室的运动主体，抠自另一张街拍） |
+| scenes/night-street-carlights.png | 课程自绘 | scripts/art/night-street-carlights.html | CC BY-NC-SA 4.0 | 车灯（相机实验室的运动主体，课程自绘） |
+| scenes/street-overcast.depth.png | 玄史生（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg | CC0 | 相机实验室场景 `street-overcast` 的深度图 |
 | scenes/white-facade.jpg | Matthew Hamilton (thatsmrbio) | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 相机实验室场景 `white-facade` 底图 |
 | scenes/white-facade.depth.png | Matthew Hamilton (thatsmrbio)（原图）；Depth Anything V2 Small（深度估计） | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 相机实验室场景 `white-facade` 深度图 |
 | scenes/backlit-subject.jpg | Sidney Ken | https://commons.wikimedia.org/wiki/File:Sidney_Ken_Backlit_Sunset.jpg | CC0 | 相机实验室场景 `backlit-subject` 底图 |

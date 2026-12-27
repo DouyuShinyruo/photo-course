@@ -35,8 +35,8 @@ export default {
       widget: 'curve-lab',
       config: {
         prompt: '拖动曲线上的点，或者点预设看影调怎么变',
-        src: 'scenes/street-noon.jpg',
-        alt: '正午街头，明暗层次丰富',
+        src: 'scenes/street-overcast.jpg',
+        alt: '阴天街头，明暗层次丰富',
         initialPreset: 'linear',
         presets: [
           { id: 'linear', label: '线性', points: [[0, 0], [0.25, 0.25], [0.5, 0.5], [0.75, 0.75], [1, 1]] },

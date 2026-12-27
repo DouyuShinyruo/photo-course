@@ -1,0 +1,33 @@
+{
+  "id": "street-overcast",
+  "title": "阴天街头",
+  "ev100": 12,
+  "focalLength": 35,
+  "focusDistanceM": 4,
+  "depthRangeM": [
+    2,
+    60
+  ],
+  "slices": 6,
+  "base": "street-overcast.jpg",
+  "license": {
+    "author": "玄史生",
+    "source": "https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-26"
+  },
+  "regions": {
+    "subject": [
+      0.36,
+      0.34,
+      0.3,
+      0.62
+    ],
+    "street": [
+      0.0,
+      0.42,
+      0.36,
+      0.5
+    ]
+  }
+}

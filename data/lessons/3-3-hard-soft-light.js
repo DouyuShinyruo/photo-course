@@ -42,7 +42,7 @@ export default {
           },
           {
             a: { src: 'scenes/backlit-subject.jpg', alt: '日落时的逆光人影，明暗对比强烈' },
-            b: { src: 'scenes/street-noon.jpg', alt: '阴天正午的街道，光线均匀，脚下没有明显的影子' },
+            b: { src: 'scenes/street-overcast.jpg', alt: '阴天的街道，光线均匀，脚下没有明显的影子' },
             better: 'a',
             why: 'A 的太阳直对镜头，人物变成暗轮廓、天边很亮，反差极强，是硬光；B 是阴天的散射光，光均匀偏软。',
           },

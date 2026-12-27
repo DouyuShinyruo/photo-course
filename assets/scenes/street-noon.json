@@ -1,20 +1,38 @@
 {
   "id": "street-noon",
-  "title": "正午街头",
+  "title": "晴天的街头",
   "ev100": 15,
   "focalLength": 35,
   "focusDistanceM": 4,
-  "depthRangeM": [2, 60],
+  "depthRangeM": [
+    2,
+    80
+  ],
   "slices": 6,
   "base": "street-noon.jpg",
   "license": {
-    "author": "玄史生",
-    "source": "https://commons.wikimedia.org/wiki/File:Officers_Walking_on_Jinzhou_Street,_Taipei_in_Lunch_Time_20150901.jpg",
+    "author": "Fons Heijnsbroek",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg",
     "license": "CC0",
-    "accessed": "2026-12-26"
+    "accessed": "2026-12-27"
   },
   "regions": {
-    "subject": [0.36, 0.34, 0.30, 0.62],
-    "street": [0.0, 0.42, 0.36, 0.5]
+    "subject": [
+      0.43,
+      0.36,
+      0.3,
+      0.56
+    ],
+    "street": [
+      0.0,
+      0.52,
+      0.42,
+      0.3
+    ]
+  },
+  "moving": {
+    "speedPxPerSec": 180,
+    "path": "linear-x",
+    "sprite": "street-noon-walker.png"
   }
 }
