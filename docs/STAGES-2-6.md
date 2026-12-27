@@ -554,6 +554,8 @@ durationMin = 12（讲解和互动演示）+ 任务分钟 + 5（副线两段）+
 | 6.3 | 约翰·戈萨奇《池塘》：一本书的顺序走一遍 | 只放链接 |
 | 6.4 | 罗伯特·弗兰克《美国人》：克鲁亚克写的前言 | 只放链接 |
 
+已核实并登记的读片图（2026-12-27，都保留了原画幅，来源页逐张核过）：`figures/reading-abbott-blossom.jpg`（阿博特《花餐厅》）、`reading-stieglitz-steerage.jpg`（《统舱》，大都会 CC0）、`reading-blossfeldt-fern.jpg`（布洛斯菲尔德蕨叶）、`reading-strand-wall-street.jpg`（《华尔街》）、`reading-hine-mechanic.jpg`（《发电厂技工》）、`reading-cameron-pomona.jpg`（卡梅隆《波莫娜》）、`reading-lange-migrant-mother.jpg`（《移民母亲》）、`reading-evans-new-orleans.jpg`（《新奥尔良街角》）。伦格尔-帕奇和柯蒂斯没找到许可清楚的扫描件，仍然只放链接。
+
 “可能可嵌”的意思是：作品年代早或者出自美国政府项目，多半是公有领域，**由主会话逐张打开来源页核实之后再登记**（任务 R12）。核实不了的改成只放链接。写课文的人不要自己判断许可。
 
 ### 6.3 六个收束：摄影史六讲，放在阶段收尾课里
