@@ -19,6 +19,9 @@ let checks = 0;
 const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 // 只核对相机实验室的任务正解和合帧按键（第 7、8 步）：node tools/playtest.mjs --missions（改任务数值时用）
 const missionsOnly = process.argv.includes('--missions');
+// 只把某几个阶段的课文打开点一遍（第 2、3 步）：node tools/playtest.mjs --stage=2（写课文的人自检用）
+const stageOnly = (process.argv.find((a) => a.startsWith('--stage=')) || '').slice(8).split(',').filter(Boolean).map(Number);
+const inStage = (lesson) => !stageOnly.length || stageOnly.includes(lesson.stage);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (cond, message) => {
   checks++;
@@ -124,11 +127,12 @@ async function main() {
       // 2. 每一课都打开、点一遍
       const registered = widgetTypes();
       for (const [i, lesson] of Object.values(LESSONS).entries()) {
+        if (!inStage(lesson)) continue;
         const label = `第 ${lesson.id} 课`;
         await page.goto(base + '#/lesson/' + lesson.id);
         await page.waitForSelector(`.lesson[data-lesson="${lesson.id}"]`);
         check((await page.$$('.section')).length === lesson.sections.length, `${label}：页面上的段落数和课文数据不一致`);
-        if (i === 0) await page.screenshot({ path: path.join(OUT, 'lesson-desktop.png'), fullPage: true });
+        if (i === 0 && !stageOnly.length) await page.screenshot({ path: path.join(OUT, 'lesson-desktop.png'), fullPage: true });
 
         // 还没做的组件应该显示占位框，而不是报错
         const pending = lesson.sections.filter((s) => s.type === 'widget' && !registered.includes(s.widget)).length;
@@ -182,14 +186,14 @@ async function main() {
         check(await page.evaluate((id) => window.__course.store.isCompleted(id), lesson.id), `${label}：点“标记完成”没有存下来`);
         check(await page.$eval('[data-role="complete-lesson"]', (n) => n.disabled), `${label}：标记完成后按钮应该变灰`);
         await sleep(50);
-        if (i === 0) await page.screenshot({ path: path.join(OUT, 'lesson-desktop-done.png'), fullPage: true });
+        if (i === 0 && !stageOnly.length) await page.screenshot({ path: path.join(OUT, 'lesson-desktop-done.png'), fullPage: true });
         noErrors(label);
       }
 
       // 3. 学完以后回到地图，状态要变
       await page.goto(base + '#/');
       await page.waitForSelector('.map');
-      for (const lesson of Object.values(LESSONS)) {
+      for (const lesson of Object.values(LESSONS).filter(inStage)) {
         const state = await page.$eval(`.lesson-row[data-lesson="${lesson.id}"] .state`, (n) => n.textContent);
         check(state.includes('已学完'), `课程地图：第 ${lesson.id} 课学完后应该显示“已学完”，实际是「${state}」`);
       }
