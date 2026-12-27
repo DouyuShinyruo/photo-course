@@ -271,6 +271,22 @@ async function main() {
     }
     check(pendingMissions.length === 0, `还有 ${pendingMissions.length} 个任务没写进课文：${pendingMissions.join('、')}`);
 
+    // 7b. 任务灯的条件读得到（R-05-11）：每个条件的 key 必须是组件 getState() 里的一级字段，否则这盏灯永远亮不了
+    for (const lesson of Object.values(LESSONS).filter(inStage)) {
+      for (const section of lesson.sections.filter((s) => s.type === 'widget' && s.config && Array.isArray(s.config.goals))) {
+        await page.evaluate((type, config, id, widgetId) => window.__mountConfig(type, config, id, widgetId), section.widget, section.config, lesson.id, section.id);
+        await sleep(200);
+        const missing = await page.evaluate((goals) => {
+          const state = (window.__widget && window.__widget.getState()) || {};
+          const out = [];
+          for (const g of goals) for (const c of g.checks || []) if (!(c.key in state)) out.push(`${g.id} 的 ${c.key}`);
+          return out;
+        }, section.config.goals);
+        check(missing.length === 0, `任务灯 ${lesson.id}/${section.id}：这些条件的 key 组件的 getState() 里没有：${missing.join('、')}`);
+        noErrors(`任务灯 ${lesson.id}/${section.id}`);
+      }
+    }
+
     // 8. 相机实验室的渲染合帧和按键（R-07-04 到 R-07-06）
     const anyLesson = Object.values(LESSONS).find((l) => l.sections.some((s) => s.widget === 'camera-lab'));
     await mountLab(anyLesson.id, { widget: 'camera-lab', config: { sceneId: 'white-facade', initial: { mode: 'S' } } });
