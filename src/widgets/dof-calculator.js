@@ -51,12 +51,16 @@ const CSS = `
 function round2(v) {
   return Math.round(v * 100) / 100;
 }
+// 先按位数四舍五入再转字符串：直接 toFixed 会把 31.95 这种数显示成 31.9
+function fix(v, digits) {
+  return (Math.round(v * 10 ** digits) / 10 ** digits).toFixed(digits);
+}
 function clamp(v, lo, hi) {
   return Math.min(hi, Math.max(lo, v));
 }
 function fmtM(v) {
   if (v === null) return '∞';
-  return `${v >= 10 ? v.toFixed(1) : v.toFixed(2)} m`;
+  return `${v >= 10 ? fix(v, 1) : fix(v, 2)} m`;
 }
 
 function mount(container, config, ctx) {
@@ -177,13 +181,13 @@ function mount(container, config, ctx) {
     }
     apertureValue.textContent = s.apertureLabel;
     apertureSlider.value = String(apertureIdx);
-    focusValue.textContent = `${s.focusDistanceM.toFixed(2)} m`;
+    focusValue.textContent = `${fix(s.focusDistanceM, 2)} m`;
     focusSlider.value = String(focusDistanceM);
     outNear.textContent = fmtM(s.nearM);
     outFar.textContent = fmtM(s.farM);
     outHyper.textContent = fmtM(s.hyperfocalM);
     outDof.textContent = s.dofM === null ? '∞' : fmtM(s.dofM);
-    outBlur.textContent = `${s.backgroundBlurPx.toFixed(1)} px`;
+    outBlur.textContent = `${fix(s.backgroundBlurPx, 1)} px`;
     if (goalApi) goalApi.refresh();
   }
 

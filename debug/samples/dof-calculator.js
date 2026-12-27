@@ -126,7 +126,7 @@ export const samples = [
       { expect: 'farM', equals: 2.14 },
       { expect: 'dofM', equals: 0.07 },
       { expect: 'farInf', equals: false },
-      { expectText: '[data-role="blur-value"]', contains: '31.9 px' },
+      { expectText: '[data-role="blur-value"]', contains: '32.0 px' },   // 31.95 按一位小数四舍五入
       { screenshot: 'blur-120-f4' },
     ],
   },
