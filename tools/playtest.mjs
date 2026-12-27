@@ -2,7 +2,7 @@
 // 保证三件事：页面不报错、进度能存下来、组件的行为和调试场景一致。
 // 用法：node tools/playtest.mjs        截图存到 tools/screenshots/（这个目录不进 git）
 // 前提：npm install（装 puppeteer-core），电脑上有 Edge 或 Chrome。
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer, listen } from './serve.mjs';
@@ -10,6 +10,10 @@ import { launchBrowser } from './browser.mjs';
 import { LESSONS } from '../data/lessons/index.js';
 import { SAMPLES } from '../debug/widget-samples.js';
 import { MISSION_SOLUTIONS } from '../debug/mission-solutions.js';
+// 各阶段的任务正解放在 debug/mission-solutions-s<阶段号>.js（课文任务并行写，各写各的文件），这里合并进来
+for (const name of readdirSync(new URL('../debug/', import.meta.url)).filter((f) => /^mission-solutions-s\d+\.js$/.test(f))) {
+  Object.assign(MISSION_SOLUTIONS, (await import(`../debug/${name}`)).SOLUTIONS);
+}
 import { widgetTypes } from '../src/widgets/index.js';
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'screenshots');
