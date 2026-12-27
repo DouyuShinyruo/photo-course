@@ -155,14 +155,15 @@ function mount(container, config, ctx) {
 
   function setNote(id, text) {
     if (!rows.has(id)) return;
-    let entry = entries[id];
-    if (!entry) {
-      entry = { score: null, note: '' };
-      entries[id] = entry;
+    const entry = entries[id];
+    // 值没变（光标进了输入框又离开也会触发 change）：不重存
+    if ((entry ? entry.note : '') === text) return;
+    if (text === '' && (!entry || entry.score === null)) {
+      // 分数和评语都空了，这一条就不留着占地方
+      delete entries[id];
+    } else {
+      (entries[id] ||= { score: null, note: '' }).note = text;
     }
-    entry.note = text;
-    // 分数和评语都空了，这一条就不留着占地方
-    if (entry.score === null && text === '') delete entries[id];
     noteDirty = true;
     clearTimeout(noteTimer);
     noteTimer = setTimeout(flushNote, NOTE_DELAY);
@@ -208,7 +209,8 @@ function mount(container, config, ctx) {
     const input = e.target.closest('[data-role="rb-note"]');
     if (input) setNote(input.dataset.lesson, input.value);
   });
-  // 中文输入法组字的中间状态不算一次输入：组完再记
+  // 中文输入法组字时 input 会一路派发（中间状态由防抖兜着，不急着存）；组完再按最终的文字记一次，
+  // 因为有的浏览器在 compositionend 之后不再派发 input
   on(root, 'compositionend', (e) => {
     const input = e.target.closest('[data-role="rb-note"]');
     if (input) setNote(input.dataset.lesson, input.value);

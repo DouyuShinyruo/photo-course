@@ -57,7 +57,7 @@ const CSS = `
 
   .local-lab .loc-stage { position: relative; width: 100%; aspect-ratio: 3 / 2; touch-action: none; user-select: none; -webkit-user-select: none; --tint: 0.1; }
   .local-lab .loc-stage[data-dragging="true"] { --tint: 0.34; }
-  .local-lab .loc-canvas { display: block; width: 100%; height: 100%; border-radius: 8px; background: #ece7dc; }
+  .local-lab .loc-canvas { display: block; width: 100%; height: 100%; border-radius: 8px; background: #ece7dc; touch-action: none; }
   .local-lab .loc-placeholder { position: absolute; inset: 0; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 8px; padding: 42px 20px; color: var(--muted); text-align: center;
     background: repeating-linear-gradient(45deg, #fbfaf7, #fbfaf7 12px, #f5f3ee 12px, #f5f3ee 24px); }
 

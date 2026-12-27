@@ -1,22 +1,37 @@
-// 抖动演示。【阶段 2 · 2.6】
+// 抖动演示。【重做 R22，docs/STAGES-2-6.md 11.3、D-44】
 //
 // config: {
-//   initial: { focalLength: 50, shutterLabel: '1/60', vrOn: true, steady: false }   // 都可省略
+//   initial: { focalLength: 50, shutterLabel: '1/60', vrOn: true, steady: false, hand: 'normal' }   // 都可省略
+//   hands: [{ id: 'steady', label: '手稳', vrStops: 4 }, { id: 'normal', label: '一般', vrStops: 3 }, { id: 'shaky', label: '手僵', vrStops: 2 }],
+//            // 手稳程度，可省略。省略时的三档挡数相对机身的 vrStops 算：手稳等于它，一般少一挡，手僵少两挡。
+//            // hand 省略或不在 hands 里时选 'normal'（没有这一档就选第一档）
+//   goals: [...]                     // 任务灯（goals.js），可省略
 // }
-//
-// 行为：选焦段（24/50/120 或滑块）、选快门、开关“机身减震（4 挡）”和“放在稳固处”，
-//   用 lens.js 的 safeShutterSeconds / shakeBlurPx 算安全快门和抖动像素数，并在测试图上实时模糊。
-// getState() → { focalLength, shutterLabel, shutter, vrOn, steady,
-//                safeShutterS, safeShutterLabel, shakePx }
+// 行为：选焦段（24/50/120 或滑杆）、选快门、选手稳程度、开关“机身减震”和“放在稳固处”，
+//   用 lens.js 的 safeShutterSeconds / shakeMarginStops / verdictOf / shakeBlurPx 算安全快门、余量、结论和抖动像素，
+//   并在测试图上实时模糊。
+//   有效的减震挡数：减震开着时是这只手的 vrStops，关着时是 0。
+//   结论三档（D-44）：余量 = 安全快门比实际快门慢多少挡。够一挡是 ok（稳），不到一挡是 edge（边缘），没有余量是 bad（会糊）。
+//   放在稳固处：按内核的约定传 Infinity 挡，抖动 0、结论一定是 ok；余量无限大，Infinity 进不了 JSON，marginStops 记成 null。
+//   滑杆的输入用 requestAnimationFrame 合帧，一个动画帧最多重画一次；按钮和开关点一下画一次。
+// getState() → {
+//   focalLength, shutterLabel, shutter（秒）, vrOn, steady, safeShutterS, safeShutterLabel, shakePx,
+//   hand: 当前手的 id,
+//   marginStops: 余量（挡，保留两位小数；放在稳固处时 null）,
+//   verdict: 'ok' | 'edge' | 'bad',
+// }
 
 import { el } from '../core/dom.js';
 import { nearestIndex } from '../sim/exposure.js';
-import { safeShutterSeconds, shakeBlurPx } from '../sim/lens.js';
+import { safeShutterSeconds, shakeBlurPx, shakeMarginStops, verdictOf } from '../sim/lens.js';
 import { indexOfLabel, values } from '../sim/profiles.js';
+import { attachGoals } from './goals.js';
 import { register } from './registry.js';
 import { widgetStyle } from './style.js';
 
 const FOCAL_PRESETS = [24, 50, 120];
+const DEFAULT_HAND = 'normal';
+const VERDICT_WORD = { ok: '稳', edge: '边缘', bad: '会糊' };
 const W = 480;
 const H = 240;
 
@@ -31,12 +46,17 @@ const CSS = `
   .shake-demo .sd-presets { display: flex; gap: 5px; }
   .shake-demo .sd-preset { border: 1px solid var(--line); border-radius: 999px; background: var(--paper); padding: 3px 10px; font-family: var(--mono); font-size: 13px; }
   .shake-demo .sd-preset[data-current="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .shake-demo .sd-hand { border: 1px solid var(--line); border-radius: 999px; background: var(--paper); padding: 3px 12px; font-size: 13px; }
+  .shake-demo .sd-hand[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
   .shake-demo .sd-switch { display: flex; align-items: center; gap: 6px; font-size: 14px; }
   .shake-demo .sd-readout { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
   .shake-demo .sd-verdict { font-weight: 700; }
   .shake-demo .sd-verdict[data-level="ok"] { color: var(--c-ec); }
-  .shake-demo .sd-verdict[data-level="warn"] { color: var(--c-aperture); }
+  .shake-demo .sd-verdict[data-level="edge"] { color: var(--c-aperture); }
   .shake-demo .sd-verdict[data-level="bad"] { color: var(--c-meter); }
+  @media print {
+    .shake-demo .sd-slider, .shake-demo .sd-btn, .shake-demo .sd-presets { display: none; }
+  }
 `;
 
 function round2(v) {
@@ -46,6 +66,26 @@ function clamp(v, lo, hi) {
   return Math.min(hi, Math.max(lo, v));
 }
 
+/** 默认的三档手稳程度：挡数相对机身的减震挡数算。 */
+function defaultHands(baseStops) {
+  const base = Number.isFinite(baseStops) ? baseStops : 4;
+  return [
+    { id: 'steady', label: '手稳', vrStops: base },
+    { id: 'normal', label: '一般', vrStops: base - 1 },
+    { id: 'shaky', label: '手僵', vrStops: base - 2 },
+  ];
+}
+
+/** config.hands 里像样的那些；一个都没有就用默认三档。 */
+function readHands(config, baseStops) {
+  const own = (Array.isArray(config.hands) ? config.hands : [])
+    .filter((h) => h && typeof h.id === 'string' && h.id && Number.isFinite(Number(h.vrStops)))
+    .map((h) => ({ id: h.id, label: typeof h.label === 'string' && h.label ? h.label : h.id, vrStops: Number(h.vrStops) }));
+  return own.length ? own : defaultHands(baseStops);
+}
+
+const findHand = (hands, id) => hands.find((h) => h.id === id) || hands.find((h) => h.id === DEFAULT_HAND) || hands[0];
+
 function mount(container, config, ctx) {
   widgetStyle('shake-demo', CSS);
   const ac = new AbortController();
@@ -54,12 +94,17 @@ function mount(container, config, ctx) {
   const shutters = body.shutters;
   const shutterValues = values(shutters);
   const vrStops = body.vrStops;
+  const hands = readHands(config, vrStops);
   const init = config.initial || {};
 
   let focalLength = clamp(Math.round(Number(init.focalLength) || 50), 24, 120);
   let shutterIdx = indexOfLabel(shutters, init.shutterLabel || '1/60');
   let vrOn = init.vrOn !== false;
   let steady = !!init.steady;
+  let hand = findHand(hands, init.hand);
+  let raf = 0;
+  let dead = false;
+  let goalApi = null;
 
   const root = el('div', { class: 'shake-demo', dataset: { role: 'shake-demo' } });
   const canvas = el('canvas', { class: 'sd-canvas', width: W, height: H, dataset: { role: 'shake-view' } });
@@ -80,7 +125,7 @@ function mount(container, config, ctx) {
   const focalRow = el('div', { class: 'sd-row' }, el('span', { class: 'sd-name' }, '焦段'), focalValue, focalSlider, focalPresets);
   on(focalSlider, 'input', () => {
     focalLength = clamp(Math.round(Number(focalSlider.value)), 24, 120);
-    render();
+    schedule();
   });
 
   // 快门（快门刻度从快到慢，index 越大越慢）
@@ -91,7 +136,26 @@ function mount(container, config, ctx) {
   const shutterRow = el('div', { class: 'sd-row' }, el('span', { class: 'sd-name' }, '快门'), faster, shutterValue, slower, shutterSlider);
   on(faster, 'click', () => { shutterIdx = clamp(shutterIdx - 1, 0, shutters.length - 1); render(); });
   on(slower, 'click', () => { shutterIdx = clamp(shutterIdx + 1, 0, shutters.length - 1); render(); });
-  on(shutterSlider, 'input', () => { shutterIdx = clamp(Math.round(Number(shutterSlider.value)), 0, shutters.length - 1); render(); });
+  on(shutterSlider, 'input', () => {
+    shutterIdx = clamp(Math.round(Number(shutterSlider.value)), 0, shutters.length - 1);
+    schedule();
+  });
+
+  // 手稳程度
+  const handBtns = hands.map((h) => {
+    const b = el('button', { type: 'button', class: 'sd-hand', 'aria-pressed': 'false', dataset: { role: 'hand', hand: h.id } }, h.label);
+    on(b, 'click', () => {
+      hand = h;
+      render();
+    });
+    return b;
+  });
+  const handRow = el(
+    'div',
+    { class: 'sd-row', role: 'group', 'aria-label': '手稳程度' },
+    el('span', { class: 'sd-name' }, '手稳程度'),
+    el('span', { class: 'sd-presets' }, ...handBtns),
+  );
 
   // 减震 / 支撑
   const vrToggle = el('input', { type: 'checkbox', dataset: { role: 'vr-toggle' } });
@@ -107,9 +171,10 @@ function mount(container, config, ctx) {
 
   const safeText = el('span', { dataset: { role: 'safe-shutter-value' } });
   const shakeText = el('span', { dataset: { role: 'shake-value' } });
+  const marginText = el('span', { dataset: { role: 'margin-value' } });
   const verdict = el('span', { class: 'sd-verdict', dataset: { role: 'verdict' } });
-  const readout = el('div', { class: 'sd-readout' }, safeText, shakeText, verdict);
-  root.append(canvas, focalRow, shutterRow, switchRow, readout);
+  const readout = el('div', { class: 'sd-readout' }, safeText, shakeText, marginText, verdict);
+  root.append(canvas, focalRow, shutterRow, handRow, switchRow, readout);
   container.replaceChildren(root);
 
   // 测试图：网格、斜线、圆和文字。固定画在离屏画布上，再按抖动量模糊。
@@ -155,10 +220,12 @@ function mount(container, config, ctx) {
 
   function compute() {
     const shutter = shutters[shutterIdx].v;
-    const vr = vrOn ? vrStops : 0;
+    const vr = vrOn ? hand.vrStops : 0;
     const safe = safeShutterSeconds(focalLength, vr);
-    const px = steady ? 0 : shakeBlurPx(shutter, focalLength, vr);
     const safeIdx = nearestIndex(shutterValues, safe);
+    // 放在稳固处 = 减震无限多挡（lens.js 的约定），余量和抖动都交给内核算
+    const hold = steady ? Infinity : vr;
+    const margin = shakeMarginStops(shutter, focalLength, hold);
     return {
       focalLength,
       shutterLabel: shutters[shutterIdx].label,
@@ -167,7 +234,10 @@ function mount(container, config, ctx) {
       steady,
       safeShutterS: Math.round(safe * 10000) / 10000,
       safeShutterLabel: shutters[safeIdx].label,
-      shakePx: round2(px),
+      shakePx: round2(shakeBlurPx(shutter, focalLength, hold)),
+      hand: hand.id,
+      marginStops: steady ? null : round2(margin),
+      verdict: verdictOf(margin),
     };
   }
 
@@ -193,29 +263,49 @@ function mount(container, config, ctx) {
     vrToggle.dataset.on = String(vrOn);
     steadyToggle.checked = steady;
     steadyToggle.dataset.on = String(steady);
+    for (const b of handBtns) b.setAttribute('aria-pressed', String(b.dataset.hand === s.hand));
     safeText.textContent = `安全快门约 ${s.safeShutterLabel}`;
     shakeText.textContent = `抖动 ${s.shakePx.toFixed(2)} px`;
-    let level = 'ok';
-    let word = '稳得住';
-    if (s.shakePx > 1.5) {
-      level = 'bad';
-      word = '会糊';
-    } else if (s.shakePx > 0.25) {
-      level = 'warn';
-      word = '轻微抖动';
-    }
-    verdict.dataset.level = level;
-    verdict.textContent = word;
+    marginText.textContent = s.marginStops === null ? '余量 —' : `余量约 ${s.marginStops.toFixed(2)} 挡`;
+    verdict.dataset.level = s.verdict;
+    verdict.textContent = VERDICT_WORD[s.verdict] || s.verdict;
     drawCanvas(s.shakePx);
+    if (goalApi) goalApi.refresh();
   }
 
+  /** 合帧：这一帧里滑杆动了多少次都只在下一个动画帧画一次。 */
+  function schedule() {
+    if (raf || dead) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      render();
+    });
+  }
+  /** 有画面等着画时现在就画，读状态的人拿到的界面一定是最新的。 */
+  function flush() {
+    if (!raf) return;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    render();
+  }
+
+  function getState() {
+    flush();
+    return compute();
+  }
+
+  goalApi = attachGoals(root, config, ctx, getState);
   render();
+
   return {
     destroy() {
+      dead = true;
       ac.abort();
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
       container.replaceChildren();
     },
-    getState: compute,
+    getState,
   };
 }
 

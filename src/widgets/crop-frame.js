@@ -172,15 +172,22 @@ function mount(container, config, ctx) {
     else span.style.top = pct(at);
     gridEl.append(span);
   }
-  const frameBox = el('div', {
-    class: 'crop-box',
-    role: 'group',
-    tabindex: '0',
-    'aria-label': config.frameLabel || '裁切框',
-    dataset: { role: 'crop-frame' },
-  });
-  frameBox.append(gridEl, HANDLES.map((h) => el('span', { class: 'crop-handle', 'aria-hidden': 'true', dataset: { handle: h } })));
-  stage.append(image, placeholder, shade.top, shade.bottom, shade.left, shade.right, subjectMark, frameBox);
+  // 子节点一律经 el() 挂：它会摊平数组、跳过 null。原生 append() 会把数组当成文字塞进去
+  const frameBox = el(
+    'div',
+    {
+      class: 'crop-box',
+      role: 'group',
+      tabindex: '0',
+      'aria-label': config.frameLabel || '裁切框',
+      dataset: { role: 'crop-frame' },
+    },
+    gridEl,
+    HANDLES.map((h) => el('span', { class: 'crop-handle', 'aria-hidden': 'true', dataset: { handle: h } })),
+  );
+  stage.append(image, placeholder, shade.top, shade.bottom, shade.left, shade.right);
+  if (subjectMark) stage.append(subjectMark);
+  stage.append(frameBox);
 
   const toggleGrid = el('button', { type: 'button', class: 'crop-btn', dataset: { role: 'crop-toggle-grid' } });
   const presetButtons = presets.map((p) => el('button', { type: 'button', class: 'crop-btn', dataset: { role: 'crop-preset', preset: p.id } }, p.label));
