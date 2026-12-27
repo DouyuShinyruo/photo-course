@@ -4,8 +4,9 @@
 // config: {
 //   title: '……'              标题，可省略；有就显示在最上面
 //   axisLabel: '……'          时间轴的无障碍名字，可省略（默认“时间轴”）
-//   items: [{ year, name, title, look, src?, url? }]
-//     year  数字。按它从小到大排，同年的保持原顺序
+//   items: [{ year, label?, name, title, look, src?, url? }]
+//     year   数字。按它从小到大排，同年的保持原顺序
+//     label  轴上和读片卡上显示的年份文字，可省略（省略时显示 year）。像“1850 年代”“1908–12”这种不是一个数字的时段用它
 //     name  摄影师；title 作品名；look “看什么”
 //     src   图的路径，相对 assets/，不带 assets/ 前缀。可省略
 //     url   原作的页面，可省略；只认 http(s):// 开头的
@@ -20,9 +21,9 @@
 //   看过的节点打勾，只记在组件里，不写草稿。
 //   没有可用的条目（items 不是数组、是空的、year 都不是数字）时只显示一句提示。
 //   位置或“看过”变了就调一次任务灯的 refresh()。
-// getState() → { index, visited, total, done }
+// getState() → { index, visited, visitedCount, total, done }
 //   index 现在停在哪个节点（排好之后的位置）；visited 看过的位置，从小到大；total 条目数；done 全部看过。
-//   没有可用的条目时是 { index: null, visited: [], total: 0, done: false }。
+//   visitedCount 看过的个数（给任务灯的条件用）；没有可用的条目时是 { index: null, visited: [], visitedCount: 0, total: 0, done: false }。
 // 钩子：timeline-axis、timeline-node（data-index、data-year、data-visited）、timeline-card、
 //       timeline-image（没有图时 data-missing="true"）、timeline-link、timeline-prev、timeline-next
 
@@ -101,6 +102,8 @@ const CSS = `
 const text = (v) => (v == null ? '' : String(v));
 /** 人名加作品名：节点的无障碍名字和图的 alt 用它。 */
 const workLabel = (item) => [text(item.name), text(item.title)].filter(Boolean).join(' ');
+// 轴上和卡片上显示的年份：写了 label 就用 label（“1850 年代”这种），否则显示数字
+const yearLabel = (item) => (typeof item.label === 'string' && item.label.trim()) || String(item.year);
 const isHttpUrl = (v) => typeof v === 'string' && /^https?:\/\/\S+$/i.test(v.trim());
 
 /**
@@ -131,6 +134,7 @@ function mount(container, config, ctx) {
     return {
       index,
       visited: [...visited].sort((a, b) => a - b),
+      visitedCount: visited.size,
       total,
       done: total > 0 && visited.size === total,
     };
@@ -162,11 +166,11 @@ function mount(container, config, ctx) {
           type: 'button',
           class: 'tl-node',
           tabindex: '-1',
-          title: [String(item.year), workLabel(item)].filter(Boolean).join(' '),
+          title: [yearLabel(item), workLabel(item)].filter(Boolean).join(' '),
           dataset: { role: 'timeline-node', index: String(i), year: String(item.year), visited: 'false' },
         },
         el('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
-        el('span', { class: 'tl-year', text: String(item.year) }),
+        el('span', { class: 'tl-year', text: yearLabel(item) }),
         // 年份后面跟人名和作品名：同年的两个节点，读屏软件也分得开
         el('span', { class: 'tl-sr', text: workLabel(item) }),
         el('span', { class: 'tl-sr tl-seen', text: '，已看过', hidden: true }),
@@ -230,7 +234,7 @@ function mount(container, config, ctx) {
 
     function renderCard(i) {
       const item = items[i];
-      whenEl.textContent = String(item.year);
+      whenEl.textContent = yearLabel(item);
       whoEl.textContent = text(item.name);
       workEl.textContent = text(item.title);
       lookText.textContent = text(item.look);
@@ -274,8 +278,10 @@ function mount(container, config, ctx) {
       }
       show(i, index);
       if (focus) nodes[i].focus({ preventScroll: true });
-      // 轴装得下就不用滚。装不下才把它滚到中间（轴露在屏幕外时 scrollIntoView 会连页面一起滚一点）
-      if (axis.scrollWidth > axis.clientWidth) nodes[i].scrollIntoView({ inline: 'center', block: 'nearest' });
+      // 轴装得下就不用滚。装不下才在轴里把它滚到中间：只动轴自己的 scrollLeft，页面不跟着滚
+      if (axis.scrollWidth > axis.clientWidth) {
+        axis.scrollLeft = nodes[i].offsetLeft - (axis.clientWidth - nodes[i].offsetWidth) / 2;
+      }
       if (goals) goals.refresh();
     }
 

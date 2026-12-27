@@ -3,6 +3,7 @@
 //
 // config: {
 //   stages?: [阶段编号],        只列这些阶段的作业；省略时是全部阶段
+//   exclude?: [课文 id],         不列进来的课文（选修课的作业不算进回看）
 //   labels?: [五个字符串],      打分按钮上的字，依次是 1 到 5 分；省略时是 不行 / 将就 / 可以 / 满意 / 自豪
 //   notePlaceholder?: 字符串,   评语输入框的提示语；省略时是“现在会怎么改”
 //   goals?: [...],              任务灯（goals.js）
@@ -76,7 +77,7 @@ function mount(container, config, ctx) {
   const ac = new AbortController();
   const on = (node, type, fn) => node.addEventListener(type, fn, { signal: ac.signal });
 
-  const items = buildItems(ctx.list || [ctx.lesson], config.stages);
+  const items = buildItems(ctx.list || [ctx.lesson], config.stages, config.exclude);
   // 草稿按“哪一课里的回看板”存：阶段收尾课里评的和 6.5 里评的互不覆盖
   const lessonId = ctx.lesson && ctx.lesson.id;
   const draftKey = lessonId ? `${lessonId}/review-board` : null;

@@ -39,7 +39,7 @@ import { linearWeight, radialWeight } from './local-lab/mask.js';
 import { register } from './registry.js';
 import { widgetStyle } from './style.js';
 
-const LONG = 320; // 处理用的长边像素数：每帧都要逐像素算，图不能大
+const LONG = 480; // 处理用的长边像素数：每帧都要逐像素算，图不能大（480 是显示宽度的八成左右，再大就看不出差别）
 const MIN_R = 0.05; // 椭圆半径的下限
 const MAX_R = 0.5; // 椭圆半径的上限：再大就放不进图里
 const GRIP_PX = 14; // 小手柄的命中半径（像素）

@@ -88,6 +88,9 @@ test('R-19-02 回看板：只看指定阶段', async () => {
   assert.deepEqual(buildItems(RB_LIST, [3]).map((i) => i.id), ['d']);
   assert.deepEqual(buildItems(RB_LIST, []).map((i) => i.id), [], '空的阶段列表什么都不列');
   assert.deepEqual(buildItems(RB_LIST, undefined).map((i) => i.id), ['c', 'a', 'd'], '不给阶段就是全部');
+  assert.deepEqual(buildItems(RB_LIST, undefined, ['a']).map((i) => i.id), ['c', 'd'], 'exclude 里的课文不列（选修）');
+  assert.deepEqual(buildItems(RB_LIST, [2], ['c', 'a']).map((i) => i.id), [], '全都排除掉就是空');
+  assert.deepEqual(buildItems(RB_LIST, [2], 'c').map((i) => i.id), ['c', 'a'], 'exclude 不是数组就忽略');
 });
 
 // ── R20 用光实验室 ────────────────────────────────────────────────────────────

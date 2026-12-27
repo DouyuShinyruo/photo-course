@@ -1,9 +1,10 @@
 // 回看板的纯计算。【重做 R19，docs/STAGES-2-6.md 11.3】不碰 DOM，Node 里也能测
 // （tests/widgets.test.js 的 R-19-01、R-19-02）。
 //
-// buildItems(list, stages) → [{ id, title, stage, order, goal }]
+// buildItems(list, stages, exclude) → [{ id, title, stage, order, goal }]
 //   list    排好序的全部课文（ctx.list），每一项有 id、title、stage、order、sections
 //   stages  阶段编号数组。省略或 undefined 是全部阶段；空数组什么都不列
+//   exclude 不列进来的课文 id 数组（选修课的作业不算进回看）。可省略
 //   只返回含 type: 'assignment' 段的课文，goal 是作业卡的 card.goal
 //   按 stage 从小到大、再按 order 从小到大排，同序保持 list 里的先后。不改原数组
 //
@@ -26,8 +27,9 @@ export const SCORES = Object.freeze([1, 2, 3, 4, 5]);
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** 挑出有作业的课文并排好序。见文件头。 */
-export function buildItems(list, stages) {
+export function buildItems(list, stages, exclude) {
   let wanted = null;
+  const skipped = new Set(Array.isArray(exclude) ? exclude.map(String) : []);
   if (stages !== undefined && stages !== null) {
     // 写错类型（比如漏了方括号）直接报出来：悄悄当成“全部”会把别的阶段也列上去
     if (!Array.isArray(stages)) throw new Error('review-board 的 stages 要写成阶段编号的数组');
@@ -41,6 +43,7 @@ export function buildItems(list, stages) {
       const first = sections.find((s) => isObj(s) && s.type === 'assignment');
       if (!first) return null;
       if (wanted && !wanted.has(String(lesson.stage))) return null;
+      if (skipped.has(String(lesson.id))) return null;
       const card = isObj(first.card) ? first.card : {};
       return {
         id: lesson.id,

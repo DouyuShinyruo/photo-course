@@ -1,14 +1,14 @@
 // 组件 local-lab 的额外调试场景（重做期间由开发这个组件的人写）。步骤的写法见 debug/harness.js。
 // 这里只放数据，Node 里也能导入。不要改 debug/widget-samples.js。
 //
-// 底图用的是 assets/scenes/street-noon.jpg（缩到 320 × 213 处理）：远处的楼与楼之间露出一条白亮的天，
+// 底图用的是 assets/scenes/street-overcast.jpg（缩到 320 × 213 处理）：远处的楼与楼之间露出一条白亮的天，
 // 人行道上两个人背对镜头。regions 是归一化矩形（原点在左上角）：
 //   sky     楼之间那条天
 //   subject 两个人从肩到小腿
 // 线性蒙版哪一侧受作用写在 masks 的每一项上：side: 'above'（分界线以上）或 'below'（分界线以下）。
 // 亮度一类的预期值都是在无头浏览器里实测出来的，不是估的。
 
-const SRC = 'scenes/street-noon.jpg';
+const SRC = 'scenes/street-overcast.jpg';
 const ALT = '正午街头：两个人背对镜头走在人行道上，远处的楼与楼之间露出一条白亮的天';
 const REGIONS = { subject: [0.36, 0.4, 0.22, 0.5], sky: [0.485, 0, 0.125, 0.24] };
 const CANVAS = '[data-role="local-canvas"]';
@@ -26,9 +26,9 @@ const PROBE = (fx, fy) =>
   ` const d = c.getContext('2d').getImageData(Math.floor(c.width * ${fx}), Math.floor(c.height * ${fy}), 1, 1).data;` +
   ` return Math.round((0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]) * 1000 / 255) / 1000; })()`;
 const HOLD_BTN = `root.querySelector('[data-role="local-hold"]')`;
-// 第二个人蓝衬衫上的一点：原图里亮度 0.601，在蒙版正中（提亮一挡以后三个通道都封顶，亮度是 1）
+// 第二个人蓝衬衫上的一点：原图里亮度 0.576，在蒙版正中（提亮一挡以后三个通道都封顶，亮度是 1）
 const SHIRT = PROBE(0.52, 0.52);
-const SHIRT_LUMA = 0.601;
+const SHIRT_LUMA = 0.576;
 const pointer = (type) =>
   `${HOLD_BTN}.dispatchEvent(new PointerEvent('${type}', { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0 }));`;
 const key = (type, name) => `${HOLD_BTN}.dispatchEvent(new KeyboardEvent('${type}', { key: '${name === 'Space' ? ' ' : name}', code: '${name}', bubbles: true, cancelable: true }));`;
@@ -82,7 +82,7 @@ export const samples = [
       { expect: 'subjectLuma', gte: 0.37, lte: 0.39 },
       { expect: 'skyLuma', gte: 0.98, lte: 0.99 },
       { eval: 'window.__s0 = window.__widget.getState().subjectLuma, window.__k0 = window.__widget.getState().skyLuma' },
-      { expectText: READOUT('subject'), contains: '0.381' },
+      { expectText: READOUT('subject'), contains: '0.382' },
       { expectText: READOUT('sky'), contains: '0.986' },
       { expectCount: PASSED, equals: 0 },
       { screenshot: 'local-radial-start' },
@@ -102,7 +102,7 @@ export const samples = [
       { expect: 'skyLuma', gte: 0.975, lte: 1 },
       { expect: 'insideLuma', gte: 0.66, lte: 0.71 },
       { expect: 'outsideLuma', gte: 0.48, lte: 0.51 },
-      { expectText: READOUT('subject'), contains: '0.640' },
+      { expectText: READOUT('subject'), contains: '0.636' },
       { expectText: READOUT('sky'), contains: '0.989' },
       // R-21-03：主体亮了，天空基本没动
       { eval: 'window.__widget.getState().subjectLuma - window.__s0', gte: 0.2 },
@@ -262,7 +262,7 @@ export const samples = [
       // 按住只换画布上的画面，读数量的还是调整后的亮度
       { expect: 'amount', equals: 1 },
       { expect: 'subjectLuma', gte: 0.6 },
-      { expectText: READOUT('subject'), contains: '0.640' },
+      { expectText: READOUT('subject'), contains: '0.636' },
       { screenshot: 'local-hold-done' },
     ],
   },
