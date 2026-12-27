@@ -89,7 +89,7 @@ const RING_R = 38; // 环的半径，按 SVG 画布的百分比算（画布 100 
 const RING_SVG = `
   <svg class="ll-ring-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
     <circle class="ll-ring-track" cx="50" cy="50" r="${RING_R}"></circle>
-    <line class="ll-ring-ray" x1="50" y1="${50 - RING_R}" x2="50" y2="50"></line>
+    <line class="ll-ring-ray" x1="50" y1="88" x2="50" y2="50"></line>
     <circle class="ll-ring-subject" cx="50" cy="50" r="5.5"></circle>
     <text class="ll-ring-label" x="50" y="27" text-anchor="middle">逆光</text>
     <text class="ll-ring-label" x="70" y="52.5" text-anchor="middle">右侧光</text>
@@ -260,9 +260,10 @@ function mount(container, config, ctx) {
       sliders[c.key].value = String(state[c.key]);
       values[c.key].textContent = format(c.key, state[c.key]);
     }
+    // 环是俯视图：上方是被摄体（灯在那儿是逆光 180°），下方是相机（顺光 0°），右是右侧光 90°
     const a = (state.azimuth * Math.PI) / 180;
     const x = 50 + RING_R * Math.sin(a);
-    const y = 50 - RING_R * Math.cos(a);
+    const y = 50 + RING_R * Math.cos(a);
     knob.style.left = `${x}%`;
     knob.style.top = `${y}%`;
     knob.dataset.azimuth = String(state.azimuth);
@@ -296,7 +297,7 @@ function mount(container, config, ctx) {
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
     if (dx * dx + dy * dy < (rect.width * 0.03) * (rect.width * 0.03)) return null; // 正当中没有方向，不动
-    const deg = (Math.atan2(dx, -dy) * 180) / Math.PI; // 上方是被摄体（逆光），下方是相机（顺光），右是右侧光
+    const deg = (Math.atan2(dx, dy) * 180) / Math.PI; // 上方是被摄体（逆光），下方是相机（顺光），右是右侧光
     return ((Math.round(deg) % 360) + 360) % 360;
   }
   on(ring, 'pointerdown', (e) => {

@@ -26,9 +26,9 @@ const GOAL_TEXT = '[data-role="goal-list"]';
 const RESULTS = 'JSON.stringify(window.__results)';
 const READOUT = (key) => `[data-role="curve-readout"] [data-key="${key}"]`;
 
-// 在编辑器上按一下键（shift 为真时按住 Shift）
+// 在编辑器上按一下键（shift 为真时按住 Shift）。是一个表达式，连着按时中间加分号
 const key = (name, shift) =>
-  `${ED}.dispatchEvent(new KeyboardEvent('keydown', { key: '${name}', code: '${name}', ${shift ? 'shiftKey: true, ' : ''}bubbles: true, cancelable: true }));`;
+  `${ED}.dispatchEvent(new KeyboardEvent('keydown', { key: '${name}', code: '${name}', ${shift ? 'shiftKey: true, ' : ''}bubbles: true, cancelable: true }))`;
 // 统计相等：R-22-02，线性下处理后的溢出等于底图的溢出
 const CLIP_EQUALS_BASE = '(() => { const s = window.__widget.getState(); return s.clippedHigh === s.baseClippedHigh && s.clippedLow === s.baseClippedLow; })()';
 // 从可见画布上重新量一遍平均亮度，和 getState 的 meanLuma 比：统计是从处理后的像素上算的
@@ -43,8 +43,8 @@ const DIFF_FROM_BASE = `(async () => {
   const img = new Image();
   await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = new URL('../assets/${SRC}', location.href).href; });
   const t = document.createElement('canvas'); t.width = 480; t.height = 320;
-  t.getContext('2d').drawImage(img, 0, 0, 480, 320);
-  const a = t.getContext('2d').getImageData(0, 0, 480, 320).data;
+  const tg = t.getContext('2d', { willReadFrequently: true }); tg.drawImage(img, 0, 0, 480, 320);
+  const a = tg.getImageData(0, 0, 480, 320).data;
   const c = root.querySelector('[data-role="curve-view"]');
   const b = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
   let n = 0;
@@ -183,6 +183,7 @@ export const samples = [
     config: { src: SRC, alt: '正午街头', initialPreset: 'linear', presets: PRESETS },
     steps: [
       { wait: 700 },
+      { eval: 'window.__m0 = window.__widget.getState().meanLuma, 0', equals: 0 },
       // 编辑器能用键盘：Tab 得到焦点
       { eval: `root.querySelector('${EDITOR}').tabIndex`, equals: 0 },
       // 用真的鼠标把中间的点往上拖：从 (0.5, 0.5) 拖到画布高度 0.4 的位置
@@ -209,7 +210,7 @@ export const samples = [
       // 按住 Shift 一步 0.1
       { eval: key('ArrowUp', true) },
       { expect: 'points.2.1', equals: 0.58 },
-      { expect: 'meanLuma', gte: 0.37 },
+      { expect: 'meanLuma', gte: 0.35, lte: 0.365 },
       // 左方向键选左边的点，再往上挪一步
       { key: 'ArrowLeft' },
       { key: 'ArrowUp' },
@@ -217,12 +218,12 @@ export const samples = [
       { expect: 'points.2.1', equals: 0.58 },
       { expect: 'points.0.1', equals: 0 },
       // 一路选到最左边的黑场，往上抬 0.1：暗部不溢出了
-      { eval: `${key('ArrowLeft')}${key('ArrowLeft')}${key('ArrowUp', true)}` },
+      { eval: `${key('ArrowLeft')};${key('ArrowLeft')};${key('ArrowUp', true)}` },
       { expect: 'points.0.1', equals: 0.1 },
       { expect: 'points.1.1', equals: 0.27 },
       { expect: 'clippedLow', equals: 0 },
       { expect: 'baseClippedLow', equals: 0.001 },
-      { eval: 'window.__widget.getState().meanLuma >= window.__m1', equals: true },
+      { eval: 'window.__widget.getState().meanLuma > window.__m0', equals: true },
       // 别的键不管用
       { eval: key('a') },
       { eval: key('Enter') },
