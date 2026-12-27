@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="lrc.css"><title>Lightroom Classic 示意图 · 细节面板和 100%</title></head>
+<body>
+<figure class="fig" id="fig">
+  <h1>Lightroom Classic 的细节面板：放大到 100% 再调锐化和降噪</h1><span class="tag">示意图</span>
+  <div class="lrc">
+    <div class="lrc-top"><span class="lrc-mod">图库</span><span class="lrc-mod on">修改照片</span><span class="lrc-mod">地图</span><span class="lrc-mod">画册</span><span class="lrc-mod">幻灯片放映</span><span class="lrc-mod">打印</span><span class="lrc-mod">Web</span></div>
+    <div class="lrc-body">
+      <div class="lrc-side" style="width:150px">
+        <div class="panel"><h4>导航器 <span class="n">2</span></h4>
+          <div style="height:90px;background:linear-gradient(180deg,#9ec5e8 55%,#4e5b3f 55%);position:relative;border:1px solid #555">
+            <div style="position:absolute;left:58%;top:20%;width:24%;height:30%;border:1px solid #ff8a3d"></div>
+          </div>
+          <div class="row" style="justify-content:center;color:#9fd0ff">100%</div>
+        </div>
+      </div>
+      <div class="lrc-center fill">
+        <div style="width:100%;height:100%;background:linear-gradient(180deg,#c9ddf0 0%,#b7cfe6 40%,#6f7c5c 40%,#55613f 100%);image-rendering:pixelated;position:relative">
+          <div style="position:absolute;left:46%;top:14%;width:22%;height:62%;background:#2a2f3a;border-radius:4px;box-shadow:0 0 0 6px rgba(255,138,61,0.5)"></div>
+          <span class="n mark" style="left:50%;top:96%">1</span>
+        </div>
+      </div>
+      <div class="lrc-side right" style="width:300px">
+        <div class="panel slim"><div class="row off">▸ 直方图 · 基本 · 色调曲线 · HSL / 颜色 …</div></div>
+        <div class="panel"><h4>细节 <span class="n">3</span></h4>
+          <div class="row sec">锐化</div>
+          <div class="row"><span class="lab">数量</span><span class="bar"><i style="left:40%"></i></span><span class="val">40</span></div>
+          <div class="row"><span class="lab">半径</span><span class="bar"><i style="left:15%"></i></span><span class="val">1.0</span></div>
+          <div class="row"><span class="lab">细节</span><span class="bar"><i style="left:25%"></i></span><span class="val">25</span></div>
+          <div class="row"><span class="lab"><span class="n">4</span>蒙版</span><span class="bar"><i style="left:60%"></i></span><span class="val">60</span></div>
+          <div class="row sec"><span class="n">5</span>减少杂色</div>
+          <div class="row"><span class="lab">明亮度</span><span class="bar"><i style="left:25%"></i></span><span class="val">25</span></div>
+          <div class="row"><span class="lab">明亮度细节</span><span class="bar"><i style="left:50%"></i></span><span class="val">50</span></div>
+          <div class="row"><span class="lab">颜色</span><span class="bar"><i style="left:100%"></i></span><span class="val">25</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="filmstrip" data-thumbs="10" data-flags="p,p,p,p,-,-,p,p,p,-"></div>
+  </div>
+  <ol class="legend">
+    <li><span class="n">1</span>先点一下照片放大到 100%（或者按 Ctrl / Command 加加号）：缩小着看，锐化是看不出来的。</li>
+    <li><span class="n">2</span>导航器里的方框告诉你现在看的是照片的哪一块，拖它能挪。</li>
+    <li><span class="n">3</span>锐化：数量 40 左右起步，半径 1.0，细节别太高。放大看边缘有没有白边。</li>
+    <li><span class="n">4</span>“蒙版”：按住 Alt（Mac 是 Option）拖它，白色才是被锐化的地方，只留边缘。</li>
+    <li><span class="n">5</span>减少杂色：夜里的高 ISO 照片先调“明亮度”，脸和天空会变干净，但别调到发塑料。</li>
+  </ol>
+</figure>
+<script src="fill.js"></script>
+</body></html>

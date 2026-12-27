@@ -34,7 +34,8 @@ try {
     height: Number(opt('height', 640)),
     deviceScaleFactor: Number(opt('scale', 1)),
   });
-  await page.goto(pathToFileURL(html).href);
+  // 带一个时间戳参数：浏览器会缓存本地的网页和样式，改完重画时要读到新的
+  await page.goto(pathToFileURL(html).href + '?t=' + Date.now());
   await page.waitForFunction(() => window.__ready === true, { timeout: 15000 });
   const selector = opt('selector', '');
   const target = selector ? await page.$(selector) : page;

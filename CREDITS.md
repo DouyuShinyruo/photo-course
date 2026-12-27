@@ -40,3 +40,17 @@
 | figures/time-dawn.jpg | Andy Li | https://commons.wikimedia.org/wiki/File:Dawn_at_Station_Amsterdam_Sloterdijk_2024-11-30.jpg | CC0 | 第 3.2 课时刻滑块 · 清晨 |
 | figures/time-blue.jpg | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_at_blue_hour_in_winter,_Quebec_City.jpg | CC0 | 第 3.2 课时刻滑块 · 蓝调时刻；第 3.7 课夜景示例配图 |
 | figures/bw-street-musician.jpg | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Street_musician_in_central_Sao_Paulo_in_black_and_white.jpg | CC0 | 第 4.4 课黑白读片标注 |
+
+## 课程自绘的示意图（Lightroom Classic）
+
+只求位置对、名字对，不和真界面像素一样；不同版本的图标略有差别。
+
+| 图片 | 作者 | 来源 | 许可 | 用在哪里 |
+|---|---|---|---|---|
+| figures/lrc/lrc-import.png | 课程自绘 | scripts/art/lrc/lrc-import.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：导入对话框 |
+| figures/lrc/lrc-library.png | 课程自绘 | scripts/art/lrc/lrc-library.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：图库模块的旗标和星级 |
+| figures/lrc/lrc-develop.png | 课程自绘 | scripts/art/lrc/lrc-develop.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：修改照片模块的面板位置 |
+| figures/lrc/lrc-export.png | 课程自绘 | scripts/art/lrc/lrc-export.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：导出对话框 |
+| figures/lrc/lrc-mask-button.png | 课程自绘 | scripts/art/lrc/lrc-mask-button.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：蒙版按钮的位置 |
+| figures/lrc/lrc-mask.png | 课程自绘 | scripts/art/lrc/lrc-mask.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：颜色范围蒙版 |
+| figures/lrc/lrc-detail.png | 课程自绘 | scripts/art/lrc/lrc-detail.html | CC BY-NC-SA 4.0 | Lightroom Classic 示意图：细节面板和 100% 放大 |

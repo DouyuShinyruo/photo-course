@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="lrc.css"><title>Lightroom Classic 示意图 · 蒙版与颜色范围</title></head>
+<body>
+<figure class="fig" id="fig">
+  <h1>Lightroom Classic 的蒙版按钮和颜色范围蒙版</h1><span class="tag">示意图</span>
+  <div class="lrc">
+    <div class="lrc-top"><span class="lrc-mod">图库</span><span class="lrc-mod on">修改照片</span><span class="lrc-mod">地图</span><span class="lrc-mod">画册</span><span class="lrc-mod">幻灯片放映</span><span class="lrc-mod">打印</span><span class="lrc-mod">Web</span></div>
+    <div class="lrc-body">
+      <div class="lrc-side" style="width:150px">
+        <div class="panel"><h4>工具条（放大看）</h4>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:center;padding:4px 0">
+            <i style="width:22px;height:22px;border-radius:50%;border:1px solid #777"></i>
+            <i style="width:22px;height:22px;border-radius:50%;border:1px solid #777"></i>
+            <i style="width:22px;height:22px;border-radius:50%;border:1px solid #777"></i>
+            <i style="width:34px;height:34px;border-radius:50%;background:#6fa8dc;border:2px solid #fff;position:relative"><span class="n mark" style="left:44px;top:-6px">1</span></i>
+            <i style="width:22px;height:22px;border-radius:50%;border:1px solid #777"></i>
+          </div>
+          <div class="row" style="color:#aaa;justify-content:center">蒙版按钮：圆形，带小圆点</div>
+        </div>
+      </div>
+      <div class="lrc-center">
+        <div class="photo sky"><div class="ell"></div><div style="position:absolute;left:0;top:0;width:100%;height:48%;background:rgba(255,80,80,0.28)"></div></div>
+        <div class="tools" style="position:absolute;right:0;top:0;height:100%"><i></i><i></i><i></i><i></i><i style="margin-top:30px"></i><i class="on"></i><i></i><i></i></div>
+      </div>
+      <div class="lrc-side right cols" style="width:452px">
+        <div>
+          <div class="panel"><h4>蒙版 <span class="n">2</span></h4>
+            <div class="row" style="color:#f0f0f0"><span class="check on"></span>蒙版 1 · 径向渐变</div>
+            <div class="row"><span>＋ 创建新蒙版</span></div>
+            <div class="row" style="padding-left:14px;color:#cfcfcf"><span class="n">3</span>选择主体 / 天空 / 背景 / 物体</div>
+            <div class="row" style="padding-left:14px;color:#cfcfcf">画笔 / 线性渐变 / 径向渐变</div>
+            <div class="row sec"><span>范围蒙版</span><span class="n">4</span></div>
+            <div class="row"><span>方式</span><span style="color:#9fd0ff">颜色 ▾</span></div>
+            <div class="row"><span>吸管</span><span style="color:#9fd0ff">⌖</span><span style="color:#aaa">在照片上点选要的颜色</span></div>
+            <div class="row"><span class="lab">色彩量</span><span class="bar"><i style="left:42%"></i></span><span class="val">38</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="panel"><h4>这个蒙版里做的调整 <span class="n">5</span></h4>
+            <div class="row"><span class="lab">曝光</span><span class="bar"><i style="left:30%"></i></span><span class="val">−0.60</span></div>
+            <div class="row"><span class="lab">高光</span><span class="bar"><i style="left:22%"></i></span><span class="val">−35</span></div>
+            <div class="row"><span class="lab">饱和度</span><span class="bar"><i style="left:58%"></i></span><span class="val">+12</span></div>
+          </div>
+          <div class="panel"><h4>叠加 <span class="n">6</span></h4>
+            <div class="row"><span class="check on"></span>显示叠加</div>
+            <div class="row"><span>颜色</span><span style="display:inline-block;width:14px;height:14px;background:#ff5050;border-radius:2px;vertical-align:-3px"></span></div>
+          </div>
+          <div class="panel slim"><div class="row off">▸ 基本 · 色调曲线 · HSL …</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="filmstrip" data-thumbs="10" data-flags="p,p,p,p,-,-,p,p,p,-"></div>
+  </div>
+  <ol class="legend">
+    <li><span class="n">1</span>蒙版按钮在照片右边的工具条上（圆圈里带个点），点它开始。</li>
+    <li><span class="n">2</span>面板里列出你建的每一块蒙版；点眼睛图标能临时关掉看效果。</li>
+    <li><span class="n">3</span>“创建新蒙版”：能一键选主体、天空；也可以自己画渐变或画笔。</li>
+    <li><span class="n">4</span>范围蒙版选“颜色”，用吸管点一下要选的颜色：渐变的圈里，只有这种颜色受影响。</li>
+    <li><span class="n">5</span>选中之后，下面的滑块只改蒙版里的地方。</li>
+    <li><span class="n">6</span>红色的叠加就是选中的范围；按 O 键开关。</li>
+  </ol>
+</figure>
+<script src="fill.js"></script>
+</body></html>

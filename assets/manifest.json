@@ -314,5 +314,75 @@
     "source": "https://commons.wikimedia.org/wiki/File:Street_musician_in_central_Sao_Paulo_in_black_and_white.jpg",
     "license": "CC0",
     "accessed": "2026-12-26"
+  },
+  {
+    "file": "figures/lrc/lrc-import.png",
+    "kind": "figure",
+    "title": "Lightroom Classic 示意图：导入对话框",
+    "author": "课程自绘",
+    "source": "scripts/art/lrc/lrc-import.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
+  },
+  {
+    "file": "figures/lrc/lrc-library.png",
+    "kind": "figure",
+    "title": "Lightroom Classic 示意图：图库模块的旗标和星级",
+    "author": "课程自绘",
+    "source": "scripts/art/lrc/lrc-library.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
+  },
+  {
+    "file": "figures/lrc/lrc-develop.png",
+    "kind": "figure",
+    "title": "Lightroom Classic 示意图：修改照片模块的面板位置",
+    "author": "课程自绘",
+    "source": "scripts/art/lrc/lrc-develop.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
+  },
+  {
+    "file": "figures/lrc/lrc-export.png",
+    "kind": "figure",
+    "title": "Lightroom Classic 示意图：导出对话框",
+    "author": "课程自绘",
+    "source": "scripts/art/lrc/lrc-export.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
+  },
+  {
+    "file": "figures/lrc/lrc-mask-button.png",
+    "kind": "figure",
+    "title": "Lightroom Classic 示意图：蒙版按钮的位置",
+    "author": "课程自绘",
+    "source": "scripts/art/lrc/lrc-mask-button.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
+  },
+  {
+    "file": "figures/lrc/lrc-mask.png",
+    "kind": "figure",
+    "title": "Lightroom Classic 示意图：颜色范围蒙版",
+    "author": "课程自绘",
+    "source": "scripts/art/lrc/lrc-mask.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
+  },
+  {
+    "file": "figures/lrc/lrc-detail.png",
+    "kind": "figure",
+    "title": "Lightroom Classic 示意图：细节面板和 100% 放大",
+    "author": "课程自绘",
+    "source": "scripts/art/lrc/lrc-detail.html",
+    "license": "CC BY-NC-SA 4.0",
+    "accessed": "2026-12-27",
+    "own": true
   }
 ]

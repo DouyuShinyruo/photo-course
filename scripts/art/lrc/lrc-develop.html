@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="lrc.css"><title>Lightroom Classic 示意图 · 修改照片</title></head>
+<body>
+<figure class="fig" id="fig">
+  <h1>Lightroom Classic 的修改照片模块：右侧面板从上到下</h1><span class="tag">示意图</span>
+  <div class="lrc">
+    <div class="lrc-top"><span class="lrc-mod">图库</span><span class="lrc-mod on">修改照片</span><span class="lrc-mod">地图</span><span class="lrc-mod">画册</span><span class="lrc-mod">幻灯片放映</span><span class="lrc-mod">打印</span><span class="lrc-mod">Web</span></div>
+    <div class="lrc-body">
+      <div class="lrc-side" style="width:130px">
+        <div class="panel"><h4>导航器</h4><div style="height:66px;background:#555;border-radius:2px;position:relative"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#9ec5e8 55%,#4e5b3f 55%)"></div></div><div class="row" style="justify-content:center;color:#9fd0ff">适合</div></div>
+        <div class="panel"><h4>预设</h4><div class="row" style="color:#888">Lightroom 预设</div><div class="row" style="color:#888">用户预设</div></div>
+        <div class="panel"><h4>快照</h4><div class="row" style="color:#888">（空）</div></div>
+      </div>
+      <div class="lrc-center">
+        <div class="photo"><div class="subject"></div></div>
+        <div class="tools" style="position:absolute;right:0;top:0;height:100%">
+          <i></i><i></i><i></i><i></i><i style="margin-top:30px"></i><i class="on"></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="lrc-side right cols">
+        <div>
+          <div class="panel"><h4>直方图 <span class="n">1</span></h4>
+            <div style="height:30px;background:linear-gradient(90deg,#555,#777 50%,#444);position:relative;border-radius:2px">
+              <span style="position:absolute;left:3px;top:1px;color:#888">△</span><span style="position:absolute;right:3px;top:1px;color:#e6c15a">▷</span>
+            </div>
+          </div>
+          <div class="panel"><h4>基本</h4>
+            <div class="row sec"><span class="n">2</span>白平衡</div>
+            <div class="row"><span class="lab">色温</span><span class="bar"><i style="left:58%"></i></span><span class="val">5 400</span></div>
+            <div class="row"><span class="lab">色调</span><span class="bar"><i style="left:50%"></i></span><span class="val">+5</span></div>
+            <div class="row sec"><span class="n">3</span>色调</div>
+            <div class="row"><span class="lab">曝光</span><span class="bar"><i style="left:62%"></i></span><span class="val">+0.35</span></div>
+            <div class="row"><span class="lab">对比度</span><span class="bar"><i style="left:53%"></i></span><span class="val">+10</span></div>
+            <div class="row sec"><span class="n">4</span>高光 · 阴影</div>
+            <div class="row"><span class="lab">高光</span><span class="bar"><i style="left:30%"></i></span><span class="val">−40</span></div>
+            <div class="row"><span class="lab">阴影</span><span class="bar"><i style="left:78%"></i></span><span class="val">+55</span></div>
+            <div class="row"><span class="lab">白色色阶</span><span class="bar"><i style="left:55%"></i></span><span class="val">+10</span></div>
+            <div class="row"><span class="lab">黑色色阶</span><span class="bar"><i style="left:42%"></i></span><span class="val">−15</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="panel slim"><div class="row off">▸ 色调曲线</div></div>
+          <div class="panel slim"><div class="row off">▸ HSL / 颜色</div></div>
+          <div class="panel slim"><div class="row off">▸ 分离色调</div></div>
+          <div class="panel slim"><div class="row off">▸ 细节</div></div>
+          <div class="panel"><h4>镜头校正 <span class="n">5</span></h4>
+            <div class="row"><span class="check on"></span>删除色差</div>
+            <div class="row"><span class="check on"></span>启用配置文件校正</div>
+          </div>
+          <div class="panel"><h4>效果 <span class="n">6</span></h4>
+            <div class="row"><span>裁剪后暗角</span><span class="val">−12</span></div>
+            <div class="row"><span>颗粒</span><span class="val">0</span></div>
+          </div>
+          <div class="panel slim"><div class="row off">▸ 校准</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="filmstrip" data-thumbs="10" data-flags="p,p,p,-,p,-,-,p,p,-"></div>
+  </div>
+  <ol class="legend">
+    <li><span class="n">1</span>直方图右上角的小三角是高光裁切警告：亮到没有细节的地方会闪。</li>
+    <li><span class="n">2</span>先定白平衡：色温管黄蓝，色调管绿洋红。</li>
+    <li><span class="n">3</span>曝光定整体明暗；对比度一般最后再动。</li>
+    <li><span class="n">4</span>高光往回收、阴影提起来，是找回天空和暗部细节的地方。</li>
+    <li><span class="n">5</span>镜头校正：两项都勾上，暗角和畸变自动修掉大半。</li>
+    <li><span class="n">6</span>“效果”里是暗角和颗粒，想要味道再用。</li>
+  </ol>
+</figure>
+<script src="fill.js"></script>
+</body></html>
