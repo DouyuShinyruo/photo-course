@@ -420,5 +420,41 @@
     "source": "https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg",
     "license": "CC0",
     "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/layers-embankment.jpg",
+    "kind": "figure",
+    "title": "前中后景：石岸、河面和对岸的教堂（第比利斯）",
+    "author": "Kober",
+    "source": "https://commons.wikimedia.org/wiki/File:Zhordania_Embankment_and_the_Church_of_St._Nicholas_of_Chugureti_as_seen_from_the_Public_Service_Hall_parking_area._Tbilisi,_Georgia._2023.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/hard-light-fork.jpg",
+    "kind": "figure",
+    "title": "硬光：盘子上的叉子，影子边缘锐利",
+    "author": "FriedeWie",
+    "source": "https://commons.wikimedia.org/wiki/File:Gabel_auf_einem_Essteller._Hell-Dunkel-Kontrast.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/street-shopfront.jpg",
+    "kind": "figure",
+    "title": "街头的店面：先看好了框，等行人走进来（阿姆斯特丹）",
+    "author": "Fons Heijnsbroek",
+    "source": "https://commons.wikimedia.org/wiki/File:People_are_walking_%26_talking_in_front_of_a_pub_facade_in_the_street_Utrechtsestraat;_free_photo_Amsterdam,_Fons_Heijnsbroek,_12-10-2021.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/lens-wide-building.jpg",
+    "kind": "figure",
+    "title": "镜头的脾气示意：广角仰拍的立面，加了桶形畸变、暗角、色边和眩光（示意图）",
+    "author": "课程生成（底图 Matthew Hamilton，CC0；脚本 scripts/make-lens-figure.py）",
+    "source": "https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg",
+    "license": "CC0",
+    "accessed": "2026-12-27"
   }
 ]

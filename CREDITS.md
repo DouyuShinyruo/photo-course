@@ -40,6 +40,10 @@
 | figures/time-dawn.jpg | Andy Li | https://commons.wikimedia.org/wiki/File:Dawn_at_Station_Amsterdam_Sloterdijk_2024-11-30.jpg | CC0 | 第 3.2 课时刻滑块 · 清晨 |
 | figures/time-blue.jpg | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_at_blue_hour_in_winter,_Quebec_City.jpg | CC0 | 第 3.2 课时刻滑块 · 蓝调时刻；第 3.7 课夜景示例配图 |
 | figures/bw-street-musician.jpg | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Street_musician_in_central_Sao_Paulo_in_black_and_white.jpg | CC0 | 第 4.4 课黑白读片标注 |
+| figures/layers-embankment.jpg | Kober | https://commons.wikimedia.org/wiki/File:Zhordania_Embankment_and_the_Church_of_St._Nicholas_of_Chugureti_as_seen_from_the_Public_Service_Hall_parking_area._Tbilisi,_Georgia._2023.jpg | CC0 | 第 2.2 课前中后景读片标注（石岸、河面、对岸的教堂） |
+| figures/hard-light-fork.jpg | FriedeWie | https://commons.wikimedia.org/wiki/File:Gabel_auf_einem_Essteller._Hell-Dunkel-Kontrast.jpg | CC0 | 第 3.3 课硬光软光对比（硬光：影子边缘锐利） |
+| figures/street-shopfront.jpg | Fons Heijnsbroek | https://commons.wikimedia.org/wiki/File:People_are_walking_%26_talking_in_front_of_a_pub_facade_in_the_street_Utrechtsestraat;_free_photo_Amsterdam,_Fons_Heijnsbroek,_12-10-2021.jpg | CC0 | 第 5.1 课街头读片对比（先框后等） |
+| figures/lens-wide-building.jpg | 课程生成（底图 Matthew Hamilton，CC0；脚本 scripts/make-lens-figure.py） | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 第 2.5 课“镜头的脾气”示意图：在 CC0 立面照片上用程序加了桶形畸变、暗角、色边和眩光，图注要写明是示意图 |
 
 ## 课程自绘的示意图（Lightroom Classic）
 
