@@ -12,7 +12,7 @@
 //   subjectLuma     球和圆柱的像素的平均亮度。
 //   shadowLuma      桌面上落在影子里的像素（主光被球或圆柱挡住一半以上）的平均亮度。
 //                   一个这样的像素都看不到时（顶光，影子藏在物体底下），取“桌面完全照不到主光”时的亮度。
-//   backgroundLuma  桌面以外的像素（墙、桌沿、桌子下面的地面）的平均亮度。
+//   backgroundLuma  墙的像素的平均亮度，也就是桌面以外的背景。桌沿和桌子下面的地面两边都不算。
 //
 // ── 光照 ────────────────────────────────────────────────────────────────────
 //   颜色 = 固有色 ×（环境光 + 主光 × 光色 × 透过率 + 反光板 × 反光色），加一点高光，再过一条高光肩和 sRGB 伽马。
@@ -54,7 +54,8 @@ const TARGET_Z = -0.45;
 // ── 光照常数（线性空间）──────────────────────────────────────────────────
 const AMBIENT = 0.02; // 环境光。逆光时主体只剩这一点，够压成暗轮廓
 const WALL_AMBIENT = 0.26; // 墙另有一点房间光：逆光时背景仍是亮的，主体才是暗轮廓
-const FLOOR_AMBIENT = 0.02;
+const SIDE_AMBIENT = 0.2; // 桌沿的立面朝着观者和房间，背光时也得看得出是一条深色的桌边，不能是黑的
+const FLOOR_AMBIENT = 0.05;
 const FILL_ELEVATION = 18; // 反光板立在桌面上，光从很低的角度回来
 const FILL_GAIN = 0.95;
 const SPECULAR = 0.06;
@@ -66,7 +67,7 @@ const linear = (r, g, b) => [toLinear(r), toLinear(g), toLinear(b)];
 const [SPH_AR, SPH_AG, SPH_AB] = linear(0.78, 0.78, 0.76); // 浅灰
 const [CYL_AR, CYL_AG, CYL_AB] = linear(0.72, 0.62, 0.52); // 暖灰
 const [TABLE_AR, TABLE_AG, TABLE_AB] = linear(0.66, 0.58, 0.48);
-const [SIDE_AR, SIDE_AG, SIDE_AB] = linear(0.4, 0.35, 0.29);
+const [SIDE_AR, SIDE_AG, SIDE_AB] = linear(0.45, 0.36, 0.27); // 深一点的木色，桌沿
 const [WALL_AR, WALL_AG, WALL_AB] = linear(0.86, 0.87, 0.88);
 const [FLOOR_AR, FLOOR_AG, FLOOR_AB] = linear(0.28, 0.27, 0.26);
 
@@ -449,9 +450,9 @@ export function renderScene(data, params) {
       b = ab * (AMBIENT + litB + fl * fcB);
     } else if (id === 3) {
       // 桌沿，法线朝向观者
-      r = SIDE_AR * (AMBIENT + wallR + fwR);
-      g = SIDE_AG * (AMBIENT + wallG + fwG);
-      b = SIDE_AB * (AMBIENT + wallB + fwB);
+      r = SIDE_AR * (SIDE_AMBIENT + wallR + fwR);
+      g = SIDE_AG * (SIDE_AMBIENT + wallG + fwG);
+      b = SIDE_AB * (SIDE_AMBIENT + wallB + fwB);
     } else {
       // 桌下的地面
       r = FLOOR_AR * (FLOOR_AMBIENT + ftR);
@@ -487,17 +488,18 @@ export function renderScene(data, params) {
   let shN = 0;
   let bgSum = 0;
   let bgN = 0;
-  // KEY 里的数怎么归类：2、4 是主体；1 是桌面，遮蔽度过半算影子，否则不计；其余都是背景
+  // KEY 里的数怎么归类：2、4 是主体；6 是墙，算背景；1 是桌面，遮蔽度过半算影子，否则不计；
+  // 3 桌沿、5 桌下的地面两边都不算
   const tally = (k, sign) => {
     const id = k & 255;
     const lum = k >>> 16;
     if (id === 2 || id === 4) {
       sSum += sign * lum;
       sN += sign;
-    } else if (id !== 1) {
+    } else if (id === 6) {
       bgSum += sign * lum;
       bgN += sign;
-    } else if (((k >>> 8) & 255) >= 128) {
+    } else if (id === 1 && ((k >>> 8) & 255) >= 128) {
       shSum += sign * lum;
       shN += sign;
     }

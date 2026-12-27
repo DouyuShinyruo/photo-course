@@ -63,7 +63,7 @@ export const samples = [
       { expect: 'position', equals: 'between' },
       { expect: 'subjectLuma', equals: 0.185 },
       { expect: 'shadowLuma', equals: 0.104 },
-      { expect: 'backgroundLuma', equals: 0.418 },
+      { expect: 'backgroundLuma', equals: 0.472 },
       { expectCount: '[data-role="light-slider"]', equals: 6 },
       { eval: "[...root.querySelectorAll('[data-role=\"light-slider\"]')].map((n) => n.dataset.key)", equals: ['azimuth', 'elevation', 'size', 'power', 'warmth', 'fill'] },
       { eval: "[...root.querySelectorAll('[data-role=\"light-slider\"]')].every((n) => n.type === 'range' && n.getAttribute('aria-label'))", equals: true },
@@ -150,10 +150,10 @@ export const samples = [
       { expect: 'elevation', equals: 20 },
       { expect: 'fill', equals: 0 },
       { expect: 'position', equals: 'back' },
-      // 不补光：主体 0.135，落在影子里的桌面 0.09，背景（墙）0.418
+      // 不补光：主体 0.135，落在影子里的桌面 0.09，背景（墙）0.472
       { expect: 'subjectLuma', equals: 0.135 },
       { expect: 'shadowLuma', equals: 0.09 },
-      { expect: 'backgroundLuma', equals: 0.418 },
+      { expect: 'backgroundLuma', equals: 0.472 },
       { eval: stash('before'), equals: true },
       { eval: `root.querySelector('${valueLabel('fill')}').textContent`, equals: '0%' },
       { screenshot: 'fill-off' },
@@ -168,11 +168,11 @@ export const samples = [
       { eval: `${S}.subjectLuma > window.__ll.before.subject`, equals: true },
       // 补了光，主体仍然比背景暗
       { eval: `${S}.subjectLuma < ${S}.backgroundLuma`, equals: true },
-      { expect: 'backgroundLuma', equals: 0.856 },
+      { expect: 'backgroundLuma', equals: 0.927 },
       { eval: `root.querySelector('${valueLabel('fill')}').textContent`, equals: '100%' },
       { screenshot: 'fill-full' },
 
-      // 拉到 0.6：影子 0.269（亮到看得见细节），主体 0.495 < 背景 0.725
+      // 拉到 0.6：影子 0.269（亮到看得见细节），主体 0.495 < 背景 0.788
       { set: { target: slider('fill'), value: 0.6 } },
       { expect: 'fill', equals: 0.6 },
       { expect: 'shadowLuma', equals: 0.269 },
@@ -183,7 +183,7 @@ export const samples = [
       { set: { target: slider('fill'), value: 0 } },
       { expect: 'shadowLuma', equals: 0.09 },
       { expect: 'subjectLuma', equals: 0.135 },
-      { expect: 'backgroundLuma', equals: 0.418 },
+      { expect: 'backgroundLuma', equals: 0.472 },
     ],
   },
   {
@@ -248,9 +248,10 @@ export const samples = [
       { expect: 'position', equals: 'left' },
       { expectText: READOUT, contains: '左侧光' },
       { eval: knobSide('左'), equals: true },
-      { eval: `root.querySelector('${KNOB}').dataset.azimuth`, equals: `String(${S}.azimuth)` },
-      { eval: `root.querySelector('${slider('azimuth')}').value`, equals: `String(${S}.azimuth)` },
-      { eval: `root.querySelector('${RING}').getAttribute('aria-valuenow')`, equals: `String(${S}.azimuth)` },
+      // 灯的位置、方位滑杆、给读屏的值，三处是同一个方位角（拖动的落点可能差一两度，所以不写死 270）
+      { eval: `root.querySelector('${KNOB}').dataset.azimuth === String(${S}.azimuth)`, equals: true },
+      { eval: `root.querySelector('${slider('azimuth')}').value === String(${S}.azimuth)`, equals: true },
+      { eval: `root.querySelector('${RING}').getAttribute('aria-valuenow') === String(${S}.azimuth)`, equals: true },
       { eval: stash('afterDrag'), equals: true },
       { screenshot: 'ring-left' },
 
@@ -302,7 +303,7 @@ export const samples = [
       { expectCount: '.ll-prompt', equals: 0 },
       { eval: `root.querySelector('[data-role="light-view"]').width`, equals: 360 },
       { eval: `root.querySelector('[data-role="light-view"]').height`, equals: 270 },
-      { eval: `root.querySelector('${RING}').style.touchAction`, equals: 'none' },
+      { eval: `getComputedStyle(root.querySelector('${RING}')).touchAction`, equals: 'none' },
 
       // 越界的值都收回到滑杆的范围里
       { set: { target: slider('power'), value: 5 } },
@@ -332,7 +333,7 @@ export const samples = [
       { eval: `root.querySelectorAll('${RING}').length`, equals: 1 },
       { eval: `root.querySelectorAll('${KNOB}').length`, equals: 1 },
       { set: { target: slider('azimuth'), value: 0 } },
-      { expect: 'backgroundLuma', equals: 0.845 },
+      { expect: 'backgroundLuma', equals: 0.915 },
       { expect: 'subjectLuma', equals: 0.608 },
     ],
   },

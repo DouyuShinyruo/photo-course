@@ -91,10 +91,10 @@ const RING_SVG = `
     <circle class="ll-ring-track" cx="50" cy="50" r="${RING_R}"></circle>
     <line class="ll-ring-ray" x1="50" y1="88" x2="50" y2="50"></line>
     <circle class="ll-ring-subject" cx="50" cy="50" r="5.5"></circle>
-    <text class="ll-ring-label" x="50" y="27" text-anchor="middle">逆光</text>
-    <text class="ll-ring-label" x="70" y="52.5" text-anchor="middle">右侧光</text>
-    <text class="ll-ring-label" x="50" y="81" text-anchor="middle">顺光</text>
-    <text class="ll-ring-label" x="30" y="52.5" text-anchor="middle">左侧光</text>
+    <text class="ll-ring-label" x="50" y="28.5" text-anchor="middle">逆光</text>
+    <text class="ll-ring-label" x="66.5" y="52.5" text-anchor="middle">右侧光</text>
+    <text class="ll-ring-label" x="50" y="78.5" text-anchor="middle">顺光</text>
+    <text class="ll-ring-label" x="33.5" y="52.5" text-anchor="middle">左侧光</text>
   </svg>`;
 
 const CSS = `
@@ -114,7 +114,7 @@ const CSS = `
   .light-lab .ll-ring-track { fill: #fbfaf7; stroke: var(--line); stroke-width: 1.5; }
   .light-lab .ll-ring-subject { fill: var(--ink); }
   .light-lab .ll-ring-ray { stroke: #d99a1e; stroke-width: 1.5; stroke-dasharray: 2.5 2.5; stroke-linecap: round; }
-  .light-lab .ll-ring-label { font-size: 7px; fill: var(--muted); font-family: var(--font); }
+  .light-lab .ll-ring-label { font-size: 6.5px; fill: var(--muted); font-family: var(--font); }
   .light-lab .ll-knob { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3c4, #f2b632 55%, #c98a10); border: 2px solid #7a5a08; box-shadow: 0 0 0 4px rgba(242, 182, 50, 0.25); pointer-events: none; }
   .light-lab .ll-sliders { display: flex; flex-direction: column; gap: 6px; }
   .light-lab .ll-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px; align-items: center; gap: 8px; font-size: 14px; }
@@ -165,7 +165,6 @@ function mount(container, config, ctx) {
     'aria-label': '光位方位角',
     'aria-valuemin': '0',
     'aria-valuemax': '360',
-    'aria-orientation': 'horizontal',
     dataset: { role: 'light-ring' },
     html: RING_SVG,
   });
