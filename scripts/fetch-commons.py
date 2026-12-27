@@ -38,6 +38,31 @@ FIGURES = [
      'File:People are walking & talking in front of a pub facade in the street Utrechtsestraat; free photo Amsterdam, Fons Heijnsbroek, 12-10-2021.jpg',
      '街头的店面：先看好了框，等行人走进来（阿姆斯特丹）', (0.5, 0.5),
      '第 5.1 课街头读片对比（先框后等）'),
+    # 读片用的经典照片：保留原画幅、不裁切（锚点写 None），长边 960
+    ('figures/reading-lange-migrant-mother.jpg',
+     'File:Migrant Mother (LOC fsa.8b29516).jpg',
+     '多萝西娅·兰格《移民母亲》（1936，美国国会图书馆藏）', None, '第 4.6 讲、5.5 课读片'),
+    ('figures/reading-stieglitz-steerage.jpg',
+     'File:The Steerage MET DP217541.jpg',
+     '阿尔弗雷德·斯蒂格里茨《统舱》（1907，大都会艺术博物馆藏）', None, '第 2.2 课、第 3.10 讲读片'),
+    ('figures/reading-strand-wall-street.jpg',
+     'File:Paul Strand, Wall Street, New York City, 1915.jpg',
+     '保罗·斯特兰德《华尔街》（1915）', None, '第 3.1 课、第 3.10 讲读片'),
+    ('figures/reading-hine-mechanic.jpg',
+     'File:Lewis Wickes Hine - Power House Mechanic - Google Art Project (black and white).jpg',
+     '刘易斯·海因《发电厂技工》（1920）', None, '第 3.3 课、第 2.7 讲读片'),
+    ('figures/reading-cameron-pomona.jpg',
+     'File:Alice Liddell as Pomona by Julia Margaret Cameron - Original.jpg',
+     '茱莉亚·玛格丽特·卡梅隆《波莫娜》（1872）', None, '第 3.3 课、5.6 课读片'),
+    ('figures/reading-blossfeldt-fern.jpg',
+     'File:Blossfeldt-karl-junge-blaetter-des-haarfarns-etwa-6fach-in-1935-das-deutsche-lichtbild-jahresschau-s038.jpg',
+     '卡尔·布洛斯菲尔德《哈氏蕨的幼叶，放大约 6 倍》（1935 年《德国摄影年展》图版）', None, '第 2.4 课、5.4 课读片'),
+    ('figures/reading-evans-new-orleans.jpg',
+     'File:Walker Evans New Orleans street corner.jpg',
+     '沃克·埃文斯《新奥尔良街角》（1935，FSA / 美国国会图书馆藏）', None, '第 4.6 讲、5.5 课读片'),
+    ('figures/reading-abbott-blossom.jpg',
+     'File:Blossom Restaurant; 103 Bowery by Berenice Abbott in 1935.jpg',
+     '贝伦妮丝·阿博特《花餐厅，包厘街 103 号》（1935，《变换中的纽约》）', None, '第 2.1 课、5.2 课读片'),
 ]
 LONG, RATIO, QUALITY = 960, 1.5, 85
 
@@ -112,8 +137,12 @@ def main():
         if not local.exists():
             local.write_bytes(get(info['url']))
         im = Image.open(local).convert('RGB')
-        im = crop_to_ratio(im, anchor)
-        im = im.resize((LONG, round(LONG / RATIO)), Image.LANCZOS)
+        if anchor:
+            im = crop_to_ratio(im, anchor)
+            im = im.resize((LONG, round(LONG / RATIO)), Image.LANCZOS)
+        else:   # 保留原画幅：长边缩到 960
+            scale = LONG / max(im.size)
+            im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
         path = ROOT / 'assets' / out
         path.parent.mkdir(parents=True, exist_ok=True)
         im.save(path, 'JPEG', quality=QUALITY, optimize=True)
@@ -124,7 +153,7 @@ def main():
                  'source': info['page'], 'license': info['license'], 'accessed': str(date.today())}
         manifest = [e for e in manifest if e['file'] != out] + [entry]
         rows.append(f'| {out} | {info["author"]} | {info["page"]} | {info["license"]} | {title_zh.split("：")[0]}；{usage} |')
-        print(f'{out}  {info["width"]}x{info["height"]} → 960x640，{kb:.0f} KB，许可 {info["license"]}（{info["license_url"]}）')
+        print(f'{out}  {info["width"]}x{info["height"]} → {im.width}x{im.height}，{kb:.0f} KB，许可 {info["license"]}（{info["license_url"]}）')
         print(f'    作者：{info["author"]}')
         time.sleep(0.5)
     if rows:

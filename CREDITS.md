@@ -44,6 +44,14 @@
 | figures/hard-light-fork.jpg | FriedeWie | https://commons.wikimedia.org/wiki/File:Gabel_auf_einem_Essteller._Hell-Dunkel-Kontrast.jpg | CC0 | 第 3.3 课硬光软光对比（硬光：影子边缘锐利） |
 | figures/street-shopfront.jpg | Fons Heijnsbroek | https://commons.wikimedia.org/wiki/File:People_are_walking_%26_talking_in_front_of_a_pub_facade_in_the_street_Utrechtsestraat;_free_photo_Amsterdam,_Fons_Heijnsbroek,_12-10-2021.jpg | CC0 | 第 5.1 课街头读片对比（先框后等） |
 | figures/lens-wide-building.jpg | 课程生成（底图 Matthew Hamilton，CC0；脚本 scripts/make-lens-figure.py） | https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg | CC0 | 第 2.5 课“镜头的脾气”示意图：在 CC0 立面照片上用程序加了桶形畸变、暗角、色边和眩光，图注要写明是示意图 |
+| figures/reading-lange-migrant-mother.jpg | Dorothea Lange | https://commons.wikimedia.org/wiki/File:Migrant_Mother_(LOC_fsa.8b29516).jpg | Public domain（美国国会图书馆，FSA） | 多萝西娅·兰格《移民母亲》（1936）；第 4.6 讲、5.5 课读片 |
+| figures/reading-stieglitz-steerage.jpg | Alfred Stieglitz | https://commons.wikimedia.org/wiki/File:The_Steerage_MET_DP217541.jpg | CC0（大都会艺术博物馆） | 斯蒂格里茨《统舱》（1907）；第 2.2 课、第 3.10 讲读片 |
+| figures/reading-strand-wall-street.jpg | Paul Strand | https://commons.wikimedia.org/wiki/File:Paul_Strand,_Wall_Street,_New_York_City,_1915.jpg | Public domain（美国国会图书馆） | 斯特兰德《华尔街》（1915）；第 3.1 课、第 3.10 讲读片 |
+| figures/reading-hine-mechanic.jpg | Lewis Wickes Hine | https://commons.wikimedia.org/wiki/File:Lewis_Wickes_Hine_-_Power_House_Mechanic_-_Google_Art_Project_(black_and_white).jpg | Public domain | 海因《发电厂技工》（1920）；第 3.3 课、第 2.7 讲读片 |
+| figures/reading-cameron-pomona.jpg | Julia Margaret Cameron | https://commons.wikimedia.org/wiki/File:Alice_Liddell_as_Pomona_by_Julia_Margaret_Cameron_-_Original.jpg | Public domain（大都会艺术博物馆藏） | 卡梅隆《波莫娜》（1872）；第 3.3 课、5.6 课读片 |
+| figures/reading-blossfeldt-fern.jpg | Karl Blossfeldt | https://commons.wikimedia.org/wiki/File:Blossfeldt-karl-junge-blaetter-des-haarfarns-etwa-6fach-in-1935-das-deutsche-lichtbild-jahresschau-s038.jpg | Public domain（1935 年《德国摄影年展》图版） | 布洛斯菲尔德《哈氏蕨的幼叶，放大约 6 倍》；第 2.4 课、5.4 课读片 |
+| figures/reading-evans-new-orleans.jpg | Walker Evans | https://commons.wikimedia.org/wiki/File:Walker_Evans_New_Orleans_street_corner.jpg | Public domain（美国国会图书馆，FSA） | 埃文斯《新奥尔良街角》（1935）；第 4.6 讲、5.5 课读片 |
+| figures/reading-abbott-blossom.jpg | Berenice Abbott | https://commons.wikimedia.org/wiki/File:Blossom_Restaurant;_103_Bowery_by_Berenice_Abbott_in_1935.jpg | Public domain（纽约公共图书馆，《变换中的纽约》） | 阿博特《花餐厅，包厘街 103 号》（1935）；第 2.1 课、5.2 课读片 |
 
 ## 课程自绘的示意图（Lightroom Classic）
 

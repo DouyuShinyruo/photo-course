@@ -456,5 +456,77 @@
     "source": "https://commons.wikimedia.org/wiki/File:Bright_white_building_facade_(Unsplash).jpg",
     "license": "CC0",
     "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-lange-migrant-mother.jpg",
+    "kind": "figure",
+    "title": "多萝西娅·兰格《移民母亲》（1936，美国国会图书馆藏）",
+    "author": "Lange, Dorothea(w), photographer.",
+    "source": "https://commons.wikimedia.org/wiki/File:Migrant_Mother_(LOC_fsa.8b29516).jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-stieglitz-steerage.jpg",
+    "kind": "figure",
+    "title": "阿尔弗雷德·斯蒂格里茨《统舱》（1907，大都会艺术博物馆藏）",
+    "author": "Alfred Stieglitz",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Steerage_MET_DP217541.jpg",
+    "license": "CC0",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-strand-wall-street.jpg",
+    "kind": "figure",
+    "title": "保罗·斯特兰德《华尔街》（1915）",
+    "author": "Paul Strand",
+    "source": "https://commons.wikimedia.org/wiki/File:Paul_Strand,_Wall_Street,_New_York_City,_1915.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-hine-mechanic.jpg",
+    "kind": "figure",
+    "title": "刘易斯·海因《发电厂技工》（1920）",
+    "author": "Lewis Hine",
+    "source": "https://commons.wikimedia.org/wiki/File:Lewis_Wickes_Hine_-_Power_House_Mechanic_-_Google_Art_Project_(black_and_white).jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-cameron-pomona.jpg",
+    "kind": "figure",
+    "title": "茱莉亚·玛格丽特·卡梅隆《波莫娜》（1872）",
+    "author": "Julia Margaret Cameron",
+    "source": "https://commons.wikimedia.org/wiki/File:Alice_Liddell_as_Pomona_by_Julia_Margaret_Cameron_-_Original.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-blossfeldt-fern.jpg",
+    "kind": "figure",
+    "title": "卡尔·布洛斯菲尔德《哈氏蕨的幼叶，放大约 6 倍》（1935 年《德国摄影年展》图版）",
+    "author": "Karl Blossfeldt (1865–1932)",
+    "source": "https://commons.wikimedia.org/wiki/File:Blossfeldt-karl-junge-blaetter-des-haarfarns-etwa-6fach-in-1935-das-deutsche-lichtbild-jahresschau-s038.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-evans-new-orleans.jpg",
+    "kind": "figure",
+    "title": "沃克·埃文斯《新奥尔良街角》（1935，FSA / 美国国会图书馆藏）",
+    "author": "Walker Evans, for the Farm Security Administration / Office of War Information / Office of Emergency Management / Resettlement Administration",
+    "source": "https://commons.wikimedia.org/wiki/File:Walker_Evans_New_Orleans_street_corner.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-27"
+  },
+  {
+    "file": "figures/reading-abbott-blossom.jpg",
+    "kind": "figure",
+    "title": "贝伦妮丝·阿博特《花餐厅，包厘街 103 号》（1935，《变换中的纽约》）",
+    "author": "Berenice Abbott",
+    "source": "https://commons.wikimedia.org/wiki/File:Blossom_Restaurant;_103_Bowery_by_Berenice_Abbott_in_1935.jpg",
+    "license": "Public domain",
+    "accessed": "2026-12-27"
   }
 ]
