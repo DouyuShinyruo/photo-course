@@ -1,15 +1,20 @@
-// 色彩板。【阶段 3 · 3.5】
+// 色彩板。【阶段 3 · 3.5】【重做 R22，docs/STAGES-2-6.md 11.3】
 //
 // config: {
 //   prompt: '选一个基色和一种配色方案',
 //   initialHue: 20,
 //   initialScheme: 'mono',
-//   schemes: [ { id: 'mono', label: '单色', offsets: [0], note: '…' }, { id: 'analogous', label: '邻近', offsets: [-30, 0, 30], note: '…' }, ... ]
+//   schemes: [ { id: 'mono', label: '单色', offsets: [0], note: '…' }, { id: 'analogous', label: '邻近', offsets: [-30, 0, 30], note: '…' }, ... ],
+//   goals: [...]                      任务灯（goals.js），可省略；有就接上，状态变了调 refresh()
 // }
 // 行为：色轮上点选/拖动选基色（0–360°），或点度数预设按钮；点配色方案按钮看配出的色块和说明。
-// getState() → { baseHue, scheme, hues }（hues 为度数数组，已取模到 0–359）
+//   拖色轮时指针事件来得很密：一个动画帧最多重画一次，松手时按最后的位置补画一次。
+// getState() → { baseHue, scheme, hues }
+//   baseHue 基色的色相（0–359 的整数）；scheme 当前选中的配色方案 id（一个方案都没配时是 null）；
+//   hues 配出的色相，度数数组，已取模到 0–359
 
 import { el } from '../core/dom.js';
+import { attachGoals } from './goals.js';
 import { register } from './registry.js';
 import { widgetStyle } from './style.js';
 
@@ -62,8 +67,11 @@ function mount(container, config, ctx) {
   const ac = new AbortController();
   const on = (node, type, fn, opts) => node.addEventListener(type, fn, { signal: ac.signal, ...opts });
   const schemes = (Array.isArray(config.schemes) ? config.schemes : []).filter((s) => s && typeof s.id === 'string' && Array.isArray(s.offsets));
-  let baseHue = clampHue(config.initialHue === undefined ? 20 : Number(config.initialHue));
+  // 写错的 initialHue（不是数字）退回 20：getState 里的 baseHue 必须是 0–359 的数字，不能带出 NaN
+  const wantedHue = config.initialHue === undefined ? 20 : Number(config.initialHue);
+  let baseHue = clampHue(Number.isFinite(wantedHue) ? wantedHue : 20);
   let schemeId = schemes.some((s) => s.id === config.initialScheme) ? config.initialScheme : schemes[0] && schemes[0].id;
+  let goals = null; // 第一次 render() 时任务面板还没画，所以 refresh 前要判空
 
   const root = el('div', { class: 'color-board', dataset: { role: 'color-board' } });
   if (config.prompt) root.append(el('p', { class: 'cb-prompt', text: config.prompt }));
@@ -150,19 +158,43 @@ function mount(container, config, ctx) {
     render();
   }
   let dragging = false;
+  // 排了队的重画：一个动画帧最多重画一次
+  let frame = 0;
+  let queued = null;
+  function queuePick(e) {
+    queued = { clientX: e.clientX, clientY: e.clientY };
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const at = queued;
+        queued = null;
+        if (at) pickFromPointer(at);
+      });
+    }
+  }
+  /** 松手时把最后的位置立刻画出来，不留到下一帧：状态和看到的一致。 */
+  function flushPick(e) {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    queued = null;
+    pickFromPointer(e);
+  }
   on(wheel, 'pointerdown', (e) => {
     dragging = true;
     wheel.setPointerCapture && wheel.setPointerCapture(e.pointerId);
+    // 按下这一下立刻画：点一下就选中，手感不能等一帧
     pickFromPointer(e);
   });
   on(wheel, 'pointermove', (e) => {
-    if (dragging) pickFromPointer(e);
+    if (dragging) queuePick(e);
   });
-  on(wheel, 'pointerup', () => {
+  on(wheel, 'pointerup', (e) => {
     dragging = false;
+    flushPick(e);
   });
-  on(wheel, 'pointercancel', () => {
+  on(wheel, 'pointercancel', (e) => {
     dragging = false;
+    flushPick(e);
   });
 
   function render() {
@@ -170,6 +202,7 @@ function mount(container, config, ctx) {
       note.textContent = '';
       swatches.replaceChildren(el('p', { class: 'cb-empty', text: '还没有配置配色方案。' }));
       drawWheel();
+      if (goals) goals.refresh();
       return;
     }
     for (const b of schemeBtns) {
@@ -191,17 +224,23 @@ function mount(container, config, ctx) {
     swatches.replaceChildren(...sw);
     note.textContent = currentScheme().note || '';
     drawWheel();
+    if (goals) goals.refresh();
+  }
+
+  function getState() {
+    return { baseHue, scheme: schemeId ?? null, hues: currentHues() };
   }
 
   render();
+  goals = attachGoals(root, config, ctx, getState);
   return {
     destroy() {
       ac.abort();
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
       container.replaceChildren();
     },
-    getState() {
-      return { baseHue, scheme: schemeId, hues: currentHues() };
-    },
+    getState,
   };
 }
 

@@ -1,17 +1,27 @@
-// 景深计算器。【阶段 2 · 2.2】
+// 景深计算器。【阶段 2 · 2.2；重做 R22，docs/STAGES-2-6.md 11.3】
 //
 // config: {
 //   initial: { focalLength: 50, aperture: 'f/4', focusDistanceM: 2 },   // 都可省略，缺的用默认 50、f/4、2 m
-//   backgroundDistanceM: 20                                             // 背景模糊参考距离，默认 20 m
+//   backgroundDistanceM: 20,                                             // 背景模糊参考距离，默认 20 m
+//   goals: [...]                                                         // 任务灯（goals.js），可省略
 // }
 //
 // 行为：拖三个滑块（或点 -/+ / 焦段预设），实时用 src/sim/lens.js 的公式算清晰范围、超焦距和远处背景模糊。
-//   farM / dofM 为 null 表示远界到无穷远（对焦距离不小于超焦距）。
-// getState() → { focalLength, aperture, apertureLabel, focusDistanceM,
-//                hyperfocalM, nearM, farM, dofM, backgroundBlurPx }
+//   对焦距离不小于超焦距时远界到无穷远：farM、dofM 记成 null（Infinity 进不了 JSON），farInf 是 true。
+//   滑杆的输入用 requestAnimationFrame 合帧，一个动画帧最多重画一次；按钮和预设点一下画一次。
+//   每次重画后刷新任务面板（config.goals）。
+// getState() → {
+//   focalLength, aperture, apertureLabel, focusDistanceM, hyperfocalM,
+//   nearM, farM, dofM:            米，保留两位小数；远界无穷远时 farM、dofM 是 null,
+//   backgroundBlurPx:             远处背景在 480 像素宽画面里的模糊半径（像素）,
+//   farInf:                       远界是不是无穷远,
+//   blurRatio:                    背景模糊程度——backgroundDistanceM 那个距离上的弥散圆直径是判据（0.03 mm）的多少倍，
+//                                 保留两位小数。小于 1 表示还在清晰范围里，基本看不出模糊,
+// }
 
 import { el } from '../core/dom.js';
-import { hyperfocalM, dofRange, blurRadiusPx } from '../sim/lens.js';
+import { SENSOR, blurRadiusPx, cocMm, dofRange, hyperfocalM } from '../sim/lens.js';
+import { attachGoals } from './goals.js';
 import { register } from './registry.js';
 import { widgetStyle } from './style.js';
 
@@ -63,6 +73,10 @@ function mount(container, config, ctx) {
   let focusDistanceM = clamp(Number(init.focusDistanceM) || 2, FOCUS_MIN, FOCUS_MAX);
   focusDistanceM = Math.round(focusDistanceM * 20) / 20;
 
+  let goalApi = null;
+  let raf = 0;
+  let dead = false;
+
   const root = el('div', { class: 'dof-calculator', dataset: { role: 'dof-calculator' } });
 
   // 焦段
@@ -83,7 +97,7 @@ function mount(container, config, ctx) {
   const focalRow = el('div', { class: 'dc-row' }, el('span', { class: 'dc-name' }, '焦段'), focalMinus, focalValue, focalPlus, focalSlider, focalPresets);
   on(focalMinus, 'click', () => { focalLength = clamp(focalLength - 5, FOCAL_MIN, FOCAL_MAX); render(); });
   on(focalPlus, 'click', () => { focalLength = clamp(focalLength + 5, FOCAL_MIN, FOCAL_MAX); render(); });
-  on(focalSlider, 'input', () => { focalLength = clamp(Math.round(Number(focalSlider.value)), FOCAL_MIN, FOCAL_MAX); render(); });
+  on(focalSlider, 'input', () => { focalLength = clamp(Math.round(Number(focalSlider.value)), FOCAL_MIN, FOCAL_MAX); schedule(); });
 
   // 光圈
   const apertureValue = el('span', { class: 'dc-value c-aperture', dataset: { role: 'aperture-value' } });
@@ -93,7 +107,7 @@ function mount(container, config, ctx) {
   const apertureRow = el('div', { class: 'dc-row' }, el('span', { class: 'dc-name' }, '光圈'), apertureMinus, apertureValue, aperturePlus, apertureSlider);
   on(apertureMinus, 'click', () => { apertureIdx = clamp(apertureIdx - 1, 0, apertures.length - 1); render(); });
   on(aperturePlus, 'click', () => { apertureIdx = clamp(apertureIdx + 1, 0, apertures.length - 1); render(); });
-  on(apertureSlider, 'input', () => { apertureIdx = clamp(Math.round(Number(apertureSlider.value)), 0, apertures.length - 1); render(); });
+  on(apertureSlider, 'input', () => { apertureIdx = clamp(Math.round(Number(apertureSlider.value)), 0, apertures.length - 1); schedule(); });
 
   // 对焦距离
   const focusValue = el('span', { class: 'dc-value', dataset: { role: 'focus-value' } });
@@ -103,7 +117,7 @@ function mount(container, config, ctx) {
   const focusRow = el('div', { class: 'dc-row' }, el('span', { class: 'dc-name' }, '对焦距离'), focusMinus, focusValue, focusPlus, focusSlider);
   on(focusMinus, 'click', () => { focusDistanceM = Math.round(clamp(focusDistanceM - 0.1, FOCUS_MIN, FOCUS_MAX) * 100) / 100; render(); });
   on(focusPlus, 'click', () => { focusDistanceM = Math.round(clamp(focusDistanceM + 0.1, FOCUS_MIN, FOCUS_MAX) * 100) / 100; render(); });
-  on(focusSlider, 'input', () => { focusDistanceM = Math.round(clamp(Number(focusSlider.value), FOCUS_MIN, FOCUS_MAX) * 100) / 100; render(); });
+  on(focusSlider, 'input', () => { focusDistanceM = Math.round(clamp(Number(focusSlider.value), FOCUS_MIN, FOCUS_MAX) * 100) / 100; schedule(); });
 
   // 输出卡片
   const outNear = el('b', { dataset: { role: 'near-value' } });
@@ -129,7 +143,8 @@ function mount(container, config, ctx) {
     const aperture = apertures[apertureIdx].v;
     const h = hyperfocalM(focalLength, aperture);
     const range = dofRange(focalLength, aperture, focusDistanceM);
-    const far = Number.isFinite(range.farM) ? round2(range.farM) : null;
+    const farInf = !Number.isFinite(range.farM);
+    const far = farInf ? null : round2(range.farM);
     return {
       focalLength,
       aperture,
@@ -140,10 +155,19 @@ function mount(container, config, ctx) {
       farM: far,
       dofM: far === null ? null : round2(range.farM - range.nearM),
       backgroundBlurPx: round2(blurRadiusPx(focalLength, aperture, focusDistanceM, bgDist, 480)),
+      farInf,
+      // 和 backgroundBlurPx 用同一个比值：模糊半径是它扣掉判据以后换算的像素，这里直接给倍数
+      blurRatio: round2(cocMm(focalLength, aperture, focusDistanceM, bgDist) / SENSOR.cocMm),
     };
   }
 
   function render() {
+    if (dead) return;
+    // 按钮点一下就画：排队等着的那一帧不用再画一次
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
     const s = compute();
     focalValue.textContent = `${s.focalLength} mm`;
     focalSlider.value = String(focalLength);
@@ -160,15 +184,37 @@ function mount(container, config, ctx) {
     outHyper.textContent = fmtM(s.hyperfocalM);
     outDof.textContent = s.dofM === null ? '∞' : fmtM(s.dofM);
     outBlur.textContent = `${s.backgroundBlurPx.toFixed(1)} px`;
+    if (goalApi) goalApi.refresh();
   }
 
+  /** 合帧：这一帧里滑杆动了多少次都只在下一个动画帧画一次。 */
+  function schedule() {
+    if (raf || dead) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      render();
+    });
+  }
+
+  /** 有画面等着画时现在就画，读状态的人拿到的界面一定是最新的。 */
+  function getState() {
+    if (raf) render();
+    return compute();
+  }
+
+  // 任务面板画在最下面。attachGoals 会按现在的状态先刷新一次
+  goalApi = attachGoals(root, config, ctx, getState);
   render();
+
   return {
     destroy() {
+      dead = true;
       ac.abort();
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
       container.replaceChildren();
     },
-    getState: compute,
+    getState,
   };
 }
 

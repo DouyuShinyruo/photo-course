@@ -1,8 +1,9 @@
-// 等效曝光滑轨。亮度锁定：拖一个控件，其余控件自动补偿，把亮度拉回初始值——同一个曝光，几组等效设定。
+// 等效曝光滑轨。【T13】【重做 R22，docs/STAGES-2-6.md 11.3】亮度锁定：拖一个控件，其余控件自动补偿，把亮度拉回初始值——同一个曝光，几组等效设定。
 //
 // config: {
 //   initial:  { apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100 }   // 可省略，缺的用机身默认设定（body.defaults）
 //   controls: ['aperture', 'shutter', 'iso']                               // 可省略，默认三个都能拖；只决定出现哪些拖动按钮
+//   goals: [...]                                                           // 任务灯（goals.js），可省略；有就接上，状态变了调 refresh()
 // }
 //
 // 行为：
@@ -12,6 +13,7 @@
 //   补偿顺序固定：拖光圈 → 快门、ISO；拖快门 → 光圈、ISO；拖 ISO → 光圈、快门。controls 只管能拖哪些，不影响补偿。
 //   每个补偿控件一次走一格，走到亮度回到锁定格（snapToThird 相等）为止；一步越过锁定格就退回并换下一个控件；
 //   到刻度尽头就换下一个；全都补不回来时这一下不算：恢复原状、显示“到头了”，亮度仍然锁定。
+//   （重做 R22 只接了任务灯，以上行为不变。）
 //
 // getState() → { aperture, shutter, iso, brightnessStops, locked }
 //   aperture / shutter / iso 是刻度数值（f 数、秒、ISO），同 camera.resolve 的约定；
@@ -20,6 +22,7 @@
 import { el } from '../core/dom.js';
 import { brightnessStops, evOfSetting, formatThird, snapToThird } from '../sim/exposure.js';
 import { indexOfLabel } from '../sim/profiles.js';
+import { attachGoals } from './goals.js';
 import { register } from './registry.js';
 import { widgetStyle } from './style.js';
 
@@ -169,6 +172,7 @@ function mount(container, config, ctx) {
   const limitNote = el('p', { class: 'ss-limit', dataset: { role: 'limit-note' }, hidden: true }, '到头了：这个方向的补偿空间已经用完，设定保持不变。');
 
   let limitShown = false;
+  let goals = null; // 第一次 render() 时任务面板还没画，所以 refresh 前要判空
 
   function drag(name, dir) {
     // 没动成（控件到头或全都补不回来）就显示“到头了”；动成了就收起提示。
@@ -188,18 +192,21 @@ function mount(container, config, ctx) {
     reads.locked.classList.toggle('ss-ok', s.locked);
     reads.locked.classList.toggle('ss-bad', !s.locked);
     limitNote.hidden = !limitShown;
+    if (goals) goals.refresh();
   }
 
   root.append(steppers, readout, limitNote);
   container.replaceChildren(root);
   render();
+  const getState = () => model.getState();
+  goals = attachGoals(root, config, ctx, getState);
 
   return {
     destroy() {
       ac.abort();
       container.replaceChildren();
     },
-    getState: () => model.getState(),
+    getState,
   };
 }
 

@@ -1,12 +1,13 @@
-// 水桶演示。【T12】像素是水桶：光圈和快门决定进多少水（进光量 lightStops），
+// 水桶演示。【T12】【重做 R22，docs/STAGES-2-6.md 11.3】像素是水桶：光圈和快门决定进多少水（进光量 lightStops），
 // ISO 决定水面显示多高（亮度 brightnessStops）。水漫过桶沿（亮度超过 +2.5 挡）是溢出，
 // 落到桶底以下（亮度低于 -shadowStopsForIso(iso)）是见底；噪点越大，水面抖得越厉害。
 // 噪点公式与画面引擎的中灰像素一致（frame.js 文件头）：
 //   noiseSigma(2 ^ brightnessStops, photons(1, lightStops), iso)
 //
-// config: { initial: { apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100 } }（附录 B）
+// config: { initial: { apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100 }, goals? }（附录 B）
 // 初始设定当作“正确曝光”：场景亮度 ev100 = evOfSetting(初始光圈, 初始快门) - log2(初始ISO / 100)，
 // 之后固定不变，所以初始进光量和亮度都是 0。
+// goals 是任务灯（goals.js），可省略；有就接上，每次状态变了调 refresh()（重做 R22 只加了这一条，行为不变）。
 //
 // getState() → { aperture, shutter, iso, lightStops, brightnessStops, noiseSigma }
 //   aperture 是 f 数值，shutter 是秒，iso 是数值。进光量和亮度取整到 1/3 挡
@@ -28,6 +29,7 @@ import {
   snapToThird,
 } from '../sim/exposure.js';
 import { indexOfLabel, values } from '../sim/profiles.js';
+import { attachGoals } from './goals.js';
 import { register } from './registry.js';
 import { widgetStyle } from './style.js';
 
@@ -154,6 +156,7 @@ function mount(container, config, ctx) {
   // paint() 算好的当前数值存下来，getState 直接读，保证界面和状态完全一致。
   let cur = null;
   let firstTurn = true; // 用户没操作前不放动画（组件契约第 3 条）
+  let goals = null; // 第一次 paint() 时任务面板还没画，所以 refresh 前要判空
 
   function paint() {
     const aperture = lists.aperture[idx.aperture];
@@ -199,24 +202,28 @@ function mount(container, config, ctx) {
     flag.hidden = !over && !empty;
     flag.dataset.kind = over ? 'over' : 'empty';
     flag.textContent = over ? '溢出了！亮度超过 +2.5 挡，水漫过桶沿。' : '见底了！亮度低于桶底，桶里没有水。';
+    if (goals) goals.refresh();
+  }
+
+  function getState() {
+    return {
+      aperture: cur.aperture,
+      shutter: cur.shutter,
+      iso: cur.iso,
+      lightStops: snapToThird(cur.light),
+      brightnessStops: snapToThird(cur.bright),
+      noiseSigma: Math.round(cur.sigma * 10000) / 10000,
+    };
   }
 
   paint();
+  goals = attachGoals(root, config, ctx, getState);
   return {
     destroy() {
       ac.abort();
       container.replaceChildren();
     },
-    getState() {
-      return {
-        aperture: cur.aperture,
-        shutter: cur.shutter,
-        iso: cur.iso,
-        lightStops: snapToThird(cur.light),
-        brightnessStops: snapToThird(cur.bright),
-        noiseSigma: Math.round(cur.sigma * 10000) / 10000,
-      };
-    },
+    getState,
   };
 }
 

@@ -1,17 +1,32 @@
-// 白平衡实验室。【阶段 3 · 3.4】
+// 白平衡实验室。【阶段 3 · 3.4；重做 R22，docs/STAGES-2-6.md 11.3】
 //
 // config: {
 //   prompt: '调一调白平衡设定，看画面偏暖还是偏冷',
-//   src: 'scenes/night-street.jpg', alt: '夜晚街头的暖色灯光',
+//   src: 'scenes/night-street.jpg',    // 现场图，地址经 srcFor 解析（local-images.js）
+//   alt: '夜晚街头的暖色灯光',
 //   sceneKelvin: 3000,                 // 现场光的色温
 //   initialWbKelvin: 5500,             // 初始白平衡设定（K）
 //   presets: [ { id: 'tungsten', label: '白炽灯', kelvin: 3000 }, ... ]
+//   goals: [...]                       // 任务灯（goals.js），可省略
 // }
 // 行为：滑轨 2500–10000 K（步长 100）或预设按钮改白平衡设定；画布按 “现场 RGB ÷ 设定 RGB” 的通道增益
-//   模拟偏色（设定 K 高于现场 K → 偏暖；低于 → 偏冷；接近 → 中性），并保持整体亮度大致不变。
-// getState() → { wbKelvin, sceneKelvin, preset, cast }   cast: 'warm' | 'neutral' | 'cool'
+//   模拟偏色，并保持整体亮度大致不变。图加载不到显示占位框，不报错，设定、偏色判定和任务灯照常工作。
+//   滑轨的输入用 requestAnimationFrame 合帧，一个动画帧最多画一次；预设点一下画一次。每次重画后刷新任务面板。
+//
+// 方向约定（docs/STAGES-2-6.md D-40）：设定的 K 高于现场，画面偏暖；低于现场，画面偏冷。
+//   理由：设定是在告诉相机“现场的光有多蓝”。K 越高，相机以为光越蓝，就补越多的暖色去抵消它以为的蓝。
+//   设定比现场高，等于多补了暖色，照片就偏暖；设定比现场低，补的暖色不够，照片就偏冷。
+//   画布的增益也是这个方向：现场 RGB ÷ 设定 RGB，设定偏高时红通道的增益比蓝通道大。
+// cast 的判定：设定比现场高 300 K 以上（含 300 K）是 'warm'，低 300 K 以上（含 300 K）是 'cool'，相差不到 300 K 是 'neutral'。
+//   比如晴天 5200 K 的现场设成闪光灯 5400 K（D-53），只差 200 K，算中性。
+// getState() → { wbKelvin, sceneKelvin, preset, cast, absDiffK }
+//   cast: 'warm' | 'neutral' | 'cool'
+//   preset: 和当前 K 值相同的预设的 id，没有相同的时是 'manual'
+//   absDiffK: 设定和现场色温之差的绝对值（K）
 
 import { el } from '../core/dom.js';
+import { attachGoals } from './goals.js';
+import { srcFor } from './local-images.js';
 import { register } from './registry.js';
 import { widgetStyle } from './style.js';
 
@@ -19,6 +34,8 @@ const W = 480;
 const H = 320;
 const K_MIN = 2500;
 const K_MAX = 10000;
+// 偏色的界线：设定和现场相差不到这个数算中性（见文件头）
+const CAST_K = 300;
 
 const CSS = `
   .wb-lab { display: flex; flex-direction: column; gap: 10px; }
@@ -69,6 +86,10 @@ function mount(container, config, ctx) {
   let wbKelvin = clamp(Math.round((Number(config.initialWbKelvin) || 5500) / 100) * 100, K_MIN, K_MAX);
   const presets = (Array.isArray(config.presets) ? config.presets : []).filter((p) => p && typeof p.id === 'string' && p.kelvin > 0);
 
+  let goalApi = null;
+  let raf = 0;
+  let dead = false;
+
   const root = el('div', { class: 'wb-lab', dataset: { role: 'wb-lab' } });
   if (config.prompt) root.append(el('p', { class: 'wb-prompt', text: config.prompt }));
   const stage = el('div', { class: 'wb-stage' });
@@ -89,7 +110,7 @@ function mount(container, config, ctx) {
   presetBox.append(...presetBtns);
   on(range, 'input', () => {
     wbKelvin = clamp(Math.round((Number(range.value) || 5500) / 100) * 100, K_MIN, K_MAX);
-    render();
+    schedule();
   });
   const note = el('p', { class: 'wb-note' }, `现场光约 ${sceneKelvin} K。白平衡设定比现场光高就偏暖，比现场光低就偏冷。`);
   root.append(stage, el('div', { class: 'wb-row' }, el('span', { class: 'wb-name' }, '白平衡'), value, cast), range, presetBox, note);
@@ -97,16 +118,17 @@ function mount(container, config, ctx) {
 
   let srcImage = null;
   let basePixels = null;
-  let destroyed = false;
 
   function currentPreset() {
     const p = presets.find((x) => x.kelvin === wbKelvin);
     return p ? p.id : 'manual';
   }
+  /** 偏色三档。方向和界线的理由见文件头。 */
   function currentCast() {
     const delta = wbKelvin - sceneKelvin;
-    if (Math.abs(delta) <= 250) return 'neutral';
-    return delta > 0 ? 'warm' : 'cool';
+    if (delta >= CAST_K) return 'warm';
+    if (delta <= -CAST_K) return 'cool';
+    return 'neutral';
   }
 
   /** 把画布底图按增益着色。 */
@@ -140,6 +162,12 @@ function mount(container, config, ctx) {
   }
 
   function render() {
+    if (dead) return;
+    // 预设点一下就画：排队等着的那一帧不用再画一次
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
     value.textContent = `${wbKelvin} K`;
     const c = currentCast();
     cast.textContent = c === 'warm' ? '偏暖' : c === 'cool' ? '偏冷' : '接近中性';
@@ -150,16 +178,32 @@ function mount(container, config, ctx) {
       else delete b.dataset.current;
     }
     draw();
+    if (goalApi) goalApi.refresh();
   }
 
-  // 加载底图
-  const listed = !Array.isArray(ctx.manifest) || !ctx.manifest.length || ctx.manifest.some((e) => e && e.file === config.src);
-  if (!listed || !config.src) {
+  /** 合帧：这一帧里滑轨动了多少次都只在下一个动画帧画一次（画一遍要过 15 万个像素）。 */
+  function schedule() {
+    if (raf || dead) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      render();
+    });
+  }
+
+  /** 有画面等着画时现在就画，读状态的人拿到的界面一定是最新的。 */
+  function getState() {
+    if (raf) render();
+    return { wbKelvin, sceneKelvin, preset: currentPreset(), cast: currentCast(), absDiffK: Math.abs(wbKelvin - sceneKelvin) };
+  }
+
+  // 加载底图：地址都经 srcFor 解析（认得 'local:<id>'）。没有地址直接显示占位框；有地址就加载，失败再换占位框
+  const url = srcFor(config.src, ctx);
+  if (!url) {
     showPlaceholder();
   } else {
     const img = new Image();
     img.onload = () => {
-      if (destroyed) return;
+      if (dead) return;
       const tmp = document.createElement('canvas');
       tmp.width = W;
       tmp.height = H;
@@ -170,21 +214,24 @@ function mount(container, config, ctx) {
       render();
     };
     img.onerror = () => {
-      if (!destroyed) showPlaceholder();
+      if (!dead) showPlaceholder();
     };
-    img.src = ctx.assetUrl(config.src);
+    img.src = url;
   }
 
+  // 任务面板画在最下面。attachGoals 会按现在的状态先刷新一次
+  goalApi = attachGoals(root, config, ctx, getState);
   render();
+
   return {
     destroy() {
-      destroyed = true;
+      dead = true;
       ac.abort();
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
       container.replaceChildren();
     },
-    getState() {
-      return { wbKelvin, sceneKelvin, preset: currentPreset(), cast: currentCast() };
-    },
+    getState,
   };
 }
 
