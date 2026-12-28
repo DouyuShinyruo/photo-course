@@ -295,9 +295,9 @@
 
 | 课文 | 任务 | 条件 | 一个能过的解 |
 |---|---|---|---|
-| 1.3 | `freeze-walker` 凝固行人 | `settings` S 挡；`frozen` ≤ 1.5 px；`brightness` ±0.67 挡；`noClipHigh` ≤ 0.05 | S 挡 1/125，光圈自动到 f/16。1/60 时曝光也对（f/22），但 2.81 px，不够清楚——**这正是要教的** |
+| 1.3 | `freeze-walker` 凝固行人 | `settings` S 挡；`frozen` ≤ 1.5 px；`brightness` ±0.67 挡；`noClipHigh` ≤ 0.05 | S 挡 1/125，光圈自动到 f/14。1/60 时曝光也对，但 2.81 px，不够清楚——**这正是要教的**（2026-12-28 按引擎实测） |
 | 1.4 | `light-trails` 车流拉丝 | `settings` S 挡、快门不慢于 1/8；`motionBlur` ≥ 30 px；`brightness` ±0.67；`steady` ≤ 1.5 px | S 挡 1/8，f/4，ISO 800（EV4 的夜里 f/4、1/8 秒正好要 ISO 800） |
-| 1.7 | `make-black-black` 黑物要黑 | `exposure` 在 −2 到 −0.67 挡之间；`noClipLow` ≤ 0.15（暗部没死黑） | `night-street`，曝光补偿 −1 |
+| 1.7 | `make-black-black` 黑物要黑 | `exposure` 在 −2.33 到 −0.33 挡之间；`noClipLow` ≤ 0.25（暗部没死黑）；`noClipHigh` ≤ 0.02 | `night-street`，P 挡。曝光补偿 −6 到 −8 格能过（−7 格时亮度 −0.67 挡、暗部溢出 0.14）；不减是 +1.67 挡、夜里亮得像白天；减到 −9 格暗部溢出 0.27，不过。第一版写的“−1”不对（2026-12-28 按引擎实测） |
 | 3.7 | `night-handheld` 夜景手持 | `settings` M 挡、f/4、快门不慢于 1/30；`exposure` −1.33 到 −0.33；`steady` ≤ 1.5；`noise` 不超过限值 | M 挡 + 自动 ISO，曝光补偿 −1，1/30 秒 |
 | 3.8 | `long-trails` 靠栏杆拍光轨 | `settings` S 挡、快门不慢于 1/2 秒；`motionBlur` ≥ 120 px；`brightness` ±0.67；`steady` ≤ 1.5 | S 挡 1/2 秒，f/4，ISO 200（28 mm 开减震的安全快门是 0.57 秒，所以手持也稳） |
 
