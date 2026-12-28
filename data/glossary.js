@@ -60,7 +60,7 @@ export const GLOSSARY = Object.freeze({
   polarizer: { term: '偏振镜', en: 'polarizer', def: '能滤掉水面、玻璃等反射眩光的滤镜，也会让天空更蓝；会损失一些进光。' },
   'nd-filter': { term: '减光镜', en: 'ND filter', def: '像给镜头戴墨镜，减少进光量，让白天也能用慢门。' },
   'best-aperture': { term: '最佳光圈', en: 'sweet spot', def: '镜头最清晰的那几档光圈，通常在全开收小 2–3 挡附近（这支 24-120 多在 f/8 左右）。' },
-  'color-temperature': { term: '色温', en: 'color temperature', def: '光线偏暖还是偏冷的程度，用开尔文（K）表示：烛光约 1900 K，白炽灯约 3000 K，晴天正午约 5500 K，阴天约 6500 K。' },
+  'color-temperature': { term: '色温', en: 'color temperature', def: '光线偏暖还是偏冷的程度，用开尔文（K）表示：烛光约 1900 K，白炽灯约 3000 K，晴天约 5200 K，阴天约 6000 K。相机白平衡预设用的就是这几个整数（尼康：晴天 5200 K、阴天 6000 K、背阴 8000 K）。' },
   'hard-light': { term: '硬光', en: 'hard light', def: '方向性强、阴影边缘清晰的光，比如正午的太阳、没加柔光罩的闪光灯。反差大、质感强。' },
   'soft-light': { term: '软光', en: 'soft light', def: '阴影边缘模糊、过渡柔和的光，比如阴天、窗光、加了柔光布的灯。细节柔和、反差小。' },
   'golden-hour': { term: '黄金时刻', en: 'golden hour', def: '日出后和日落前的一小时左右，太阳角度低，光偏暖、偏软，影子长。' },
@@ -118,4 +118,9 @@ export const GLOSSARY = Object.freeze({
   'zone-system': { term: '区域系统', en: 'zone system', def: '安塞尔·亚当斯和弗雷德·阿彻发明的一套方法：把亮度分成 0 到十区，先想好暗部和亮部各落在哪一区，再决定曝光和显影。数码时代取它的思路：按亮部曝光、保住高光，暗部后期再提。' },
   'contact-print': { term: '接触印相', en: 'contact print', def: '把底片直接压在相纸上曝光、冲洗，底片多大印出来就多大，一整卷排成一张小图。它是选片和看节奏的工具；课程里的联系表就是它的数码版。' },
   catchlight: { term: '眼神光', en: 'catchlight', def: '眼睛里那一小块光源的倒影。有它，人就显得有精神、在看着你；没有，眼神是空的。拍人像时留意主体面前的光有没有映进眼睛。' },
+  bulb: { term: 'B 门', en: 'Bulb', def: 'M 挡下把快门拨过 30 秒就到这一挡，说明书里写作“Bulb（B门）”：按住快门释放按钮，快门就一直开着，松开才关，用来拍超过 30 秒的曝光。旁边还有一挡“Time（遥控B门）”，按一下开始、再按一下结束。' },
+  'bounce-flash': { term: '跳闪', en: 'bounce flash', def: '把闪光灯头转向天花板或白墙，让光先落在大面积的墙面上再弹回主体。光源从一小块灯管变成半面天花板，所以变软了；代价是光变弱，天花板越高越弱。' },
+  hue: { term: '色相', en: 'hue', def: '颜色是红还是蓝，也就是颜色的名字。色相、饱和度（鲜还是灰）、明度（亮还是暗）是颜色的三个属性；画面显得乱，多半是色相太多。' },
+  'color-wheel': { term: '色轮', en: 'color wheel', def: '把色相围成一圈：红、橙、黄、绿、青、蓝、紫再回到红，一圈 360°，红在 0°。两种颜色在轮上离多远，决定它们是邻居（邻近色）还是对手（互补色）。' },
+  'triadic-color': { term: '三角配色', en: 'triadic color scheme', def: '色轮上等距的三个颜色（相隔 120°，比如红、黄、蓝）。三个对手互相牵制，画面活泼；要有主有次，不然会吵。' },
 });
