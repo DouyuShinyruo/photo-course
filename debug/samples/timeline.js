@@ -17,6 +17,10 @@ const AXIS = '[data-role="timeline-axis"]';
 const CARD = '[data-role="timeline-card"]';
 const IMAGE = '[data-role="timeline-image"]';
 const MISSING = `${IMAGE}[data-missing="true"]`;
+// 没写 src 的条目顶在图的位置上的年份牌：只在别的条目有图的时间线里出，窄屏不出
+const PLATE = `${IMAGE}[data-plate="true"]`;
+// 读片卡是不是两栏（图在左、文字在右）：这条时间线里有条目写了 src 才是
+const TWO_COLUMN = `root.querySelector('${CARD}').classList.contains('tl-with-media')`;
 const SEEN = `${NODE}[data-visited="true"]`;
 const CURRENT = `${NODE}[aria-current="true"]`;
 const LINK = '[data-role="timeline-link"]';
@@ -92,6 +96,7 @@ export const samples = [
       { eval: `root.querySelector('${NEXT}').getAttribute('aria-disabled')`, equals: 'false' },
       { expectCount: PASSED, equals: 0 },
       // 换节点时卡片的高度不变：先记住现在（有图、有署名）的高度，换到别的节点再比
+      { eval: TWO_COLUMN, equals: true },
       { eval: REMEMBER_HEIGHT, equals: true },
       { eval: TOP, equals: true },
       { screenshot: 'normal' },
@@ -116,8 +121,16 @@ export const samples = [
       { expect: 'visited', equals: [0, 1, 2] },
       { expectCount: SEEN, equals: 3 },
       { expectText: CARD, contains: '没有图的条目' },
-      { expectCount: MISSING, equals: 1 },
+      // 没写 src：不是占位框。这条时间线有图，图的位置换成年份牌，卡片的高度不变
+      { expectCount: MISSING, equals: 0 },
+      { expectCount: PLATE, equals: 1 },
+      { eval: `root.querySelector('${IMAGE}').querySelector('img')`, equals: null },
+      { expectText: PLATE, contains: '2001' },
+      { expectText: PLATE, contains: '测试丁' },
       { eval: SAME_HEIGHT, equals: true },
+      { wait: 200 },
+      { eval: TOP, equals: true },
+      { screenshot: 'plate' },
       { click: node(3) },
       { expect: 'index', equals: 3 },
       { expect: 'visited', equals: [0, 1, 2, 3] },
@@ -188,7 +201,9 @@ export const samples = [
       { screenshot: 'missing' },
       { click: NEXT },
       { expect: 'index', equals: 2 },
-      { expectCount: MISSING, equals: 1 },
+      // 没写 src：不出占位框，是年份牌
+      { expectCount: MISSING, equals: 0 },
+      { expectCount: PLATE, equals: 1 },
       { eval: `root.querySelector('${IMAGE}').querySelector('img')`, equals: null },
       { click: PREV },
       { click: PREV },
@@ -223,7 +238,9 @@ export const samples = [
       { screenshot: 'load-error' },
       { click: NEXT },
       { expect: 'index', equals: 1 },
-      { expectCount: MISSING, equals: 1 },
+      // 第二条没写 src：不是占位框，是年份牌
+      { expectCount: MISSING, equals: 0 },
+      { expectCount: PLATE, equals: 1 },
       { click: PREV },
       { expect: 'index', equals: 0 },
       { expectCount: MISSING, equals: 1 },
@@ -245,6 +262,9 @@ export const samples = [
       { eval: FOCUS_AXIS, equals: true },
       { eval: FOCUSED, equals: 'timeline-axis:' },
       { expect: 'index', equals: 0 },
+      // 整条时间线都没有图：读片卡是单栏，没有图栏，也没有占位框
+      { expectCount: IMAGE, equals: 0 },
+      { eval: TWO_COLUMN, equals: false },
       { key: 'ArrowRight' },
       { expect: 'index', equals: 1 },
       { expect: 'visited', equals: [0, 1] },
@@ -369,7 +389,8 @@ export const samples = [
       { expectCount: SEEN, equals: 1 },
       { eval: `root.querySelector('${NODE}').dataset.year`, equals: '2000' },
       { expectText: CARD, contains: '唯一可用的一条' },
-      { expectCount: MISSING, equals: 1 },
+      { expectCount: IMAGE, equals: 0 },
+      { eval: TWO_COLUMN, equals: false },
       // 只有一条：一挂载就停在这唯一的一个节点上，任务直接亮
       { expectCount: PASSED, equals: 1 },
       { key: 'ArrowRight' },

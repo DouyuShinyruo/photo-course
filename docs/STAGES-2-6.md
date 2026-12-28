@@ -1252,10 +1252,10 @@ durationMin = 12（讲解和互动演示）+ 任务分钟 + 5（副线两段）+
 
 - **只能改**：新建 `src/widgets/timeline.js`、`src/widgets/timeline/model.js`；`index.js`；`widget-samples.js`。
 - **config**：`{ title, items: [{ year, name, title, look, src?, url? }], goals? }`。
-- **行为**：按 `year` 排好（同年的保持原顺序）画一条横向时间轴，窄屏可以横向滚动。每个条目一个节点；点节点显示读片卡：年份和人名、作品名、“看什么”；有 `src` 且在清单里就显示图和署名，否则显示占位框；有 `url` 就有“去看原作”按钮（新标签页，`rel="noopener noreferrer"`）。看过的节点打勾。左右方向键在节点间移动。
+- **行为**：按 `year` 排好（同年的保持原顺序）画一条横向时间轴，窄屏可以横向滚动。每个条目一个节点；点节点显示读片卡：年份和人名、作品名、“看什么”；有 `src` 且在清单里就显示图和署名；写了 `src` 但清单里没有、或加载失败，显示占位框（这是编写错误，验收时清零）；没写 `src` 的条目不出占位框——这条时间线里别的条目有图时，图的位置换成一块年份牌（`data-plate="true"`），卡片的高度和文字的位置不变，整条都没有图时读片卡是单栏（窄屏一律单栏，不出年份牌）；有 `url` 就有“去看原作”按钮（新标签页，`rel="noopener noreferrer"`）。看过的节点打勾。左右方向键在节点间移动。
 - **getState**：`{ index, visited, total, done }`（`done` 是全部看过）。
-- **钩子**：`timeline-axis`、`timeline-node`（`data-index`、`data-visited`）、`timeline-card`、`timeline-image`、`timeline-link`、`timeline-prev`、`timeline-next`。
-- **判题标准**：R-16-01 乱序的条目排完年份递增，同年的保持原顺序；R-16-02（试玩）点过的节点 `data-visited="true"`，全部点过 `done === true`；R-16-03（试玩）`src` 不在清单里时显示占位框、不报错。
+- **钩子**：`timeline-axis`、`timeline-node`（`data-index`、`data-visited`）、`timeline-card`、`timeline-image`（`data-missing="true"` 占位框；`data-plate="true"` 年份牌）、`timeline-link`、`timeline-prev`、`timeline-next`。
+- **判题标准**：R-16-01 乱序的条目排完年份递增，同年的保持原顺序；R-16-02（试玩）点过的节点 `data-visited="true"`，全部点过 `done === true`；R-16-03（试玩）`src` 不在清单里时显示占位框、不报错；R-16-04（试玩）没写 `src` 的条目不出占位框，混着有图的时间线里换到它卡片高度不变。
 
 #### R17 `contact-sheet` 和 `sequence-sorter` 改造
 
@@ -1405,6 +1405,7 @@ durationMin = 12（讲解和互动演示）+ 任务分钟 + 5（副线两段）+
 | 29 | 课文分六段并行写；各阶段的任务正解放在 `debug/mission-solutions-s<阶段号>.js`，试玩脚本自动合并 | 一个人顺序写 |
 | 30 | 画面引擎改成运动主体带自己的颜色（原来只取亮度，红色尾灯渲染成奶油色；行人大衣的颜色也取自底图）。测试 R-11-2 | 保留原样，课文里不写“尾灯是红的” |
 | 31 | 5.2 的真机验证改成“拍的时候显示网格线”：Z5II 的回放显示里没有网格这一项，第一版写错了 | 回放时用别的办法检查竖线 |
+| 32 | 时间线里没配图的节点不再显示“图片暂缺”的占位框（六讲的节点多数没有许可清楚的图，满页“暂缺”像没做完）。时间线里有别的条目带图时，图的位置换成一块年份牌，卡片高度不变；整条都没有图时读片卡只有文字 | 给每个节点都配图（许可核不过）；或保留占位框 |
 
 ---
 

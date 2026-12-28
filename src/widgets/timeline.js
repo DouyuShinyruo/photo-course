@@ -17,7 +17,8 @@
 //   挂载时停在第一个节点上，它算看过。点节点、按左右方向键（Home / End 跳到两头）、点“上一张 / 下一张”
 //   都换读片卡，两头停住。轴装不下时横向滚动，换了节点就把它滚到中间。
 //   整条轴是 Tab 里的一个停靠点，节点用方向键走到，焦点跟着选择走；点节点时焦点也落到它上面。
-//   图：src 在 ctx.manifest 里登记过才显示图和署名；没登记、加载失败都换成占位框，不报错，文字照常。
+//   图：src 在 ctx.manifest 里登记过才显示图和署名；写了 src 但没登记、加载失败，换成占位框（这是编写错误，验收时要清零），不报错，文字照常。
+//        没写 src 的条目不出占位框：别的条目有图时，图这一栏换成一块年份牌，卡片的高度和文字的位置不变；整条都没有图时读片卡是单栏。
 //   看过的节点打勾，只记在组件里，不写草稿。
 //   没有可用的条目（items 不是数组、是空的、year 都不是数字）时只显示一句提示。
 //   位置或“看过”变了就调一次任务灯的 refresh()。
@@ -25,7 +26,8 @@
 //   index 现在停在哪个节点（排好之后的位置）；visited 看过的位置，从小到大；total 条目数；done 全部看过。
 //   visitedCount 看过的个数（给任务灯的条件用）；没有可用的条目时是 { index: null, visited: [], visitedCount: 0, total: 0, done: false }。
 // 钩子：timeline-axis、timeline-node（data-index、data-year、data-visited）、timeline-card、
-//       timeline-image（没有图时 data-missing="true"）、timeline-link、timeline-prev、timeline-next
+//       timeline-image（src 没登记或加载失败时 data-missing="true"；没写 src 时顶在图的位置上的年份牌 data-plate="true"）、
+//       timeline-link、timeline-prev、timeline-next
 
 import { creditText } from '../core/assets.js';
 import { el } from '../core/dom.js';
@@ -66,10 +68,16 @@ const CSS = `
   .timeline .tl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
   /* 读片卡 */
-  .timeline .tl-card { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
-  /* 图这一栏定死高宽比（差不多是 3:2 的图加一行署名），图占剩下的那一行、署名在最后一行：
-     有图、没图、署名换行，卡片的高度都不变，“上一张 / 下一张”不会在鼠标底下跳 */
+  .timeline .tl-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+  /* 有图的时间线一直是两栏。图这一栏定死高宽比（差不多是 3:2 的图加一行署名），图占剩下的那一行、署名在最后一行：
+     有图、年份牌、署名换行，卡片的高度都不变，“上一张 / 下一张”不会在鼠标底下跳，文字也不换位置 */
+  .timeline .tl-card.tl-with-media { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .timeline .tl-media { min-width: 0; margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; aspect-ratio: 11 / 8; }
+  /* 年份牌：没写 src 的条目顶在图的位置上的那一块。年份和人名卡片上都有，所以对读屏软件隐藏 */
+  .timeline .tl-plate { grid-template-rows: minmax(0, 1fr); place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); }
+  .timeline .tl-yearplate { display: grid; gap: 2px; justify-items: center; padding: 12px; text-align: center; }
+  .timeline .tl-plate-year { font-family: var(--mono); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .timeline .tl-plate-name { font-size: 15px; }
   .timeline .tl-img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
   .timeline .tl-credit { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--muted); }
   .timeline .tl-missing { display: grid; place-items: center; min-height: 0; border: 2px dashed var(--line); border-radius: 8px; color: var(--muted); background: repeating-linear-gradient(45deg, #fbfaf7, #fbfaf7 12px, #f5f3ee 12px, #f5f3ee 24px); }
@@ -81,7 +89,8 @@ const CSS = `
   .timeline .tl-look { margin: 0; }
   .timeline .tl-look-label { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
   .timeline .tl-link { display: inline-block; margin-top: 12px; font-weight: 600; }
-  @media (max-width: 640px) { .timeline .tl-card { grid-template-columns: 1fr; } }
+  /* 窄屏单栏：图在上、文字在下，卡片的高度本来就跟文字长短走，年份牌就不用出了 */
+  @media (max-width: 640px) { .timeline .tl-card.tl-with-media { grid-template-columns: 1fr; } .timeline .tl-plate { display: none; } }
 
   /* 上一张 / 下一张 */
   .timeline .tl-nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -196,7 +205,10 @@ function mount(container, config, ctx) {
     });
 
     // ── 读片卡 ────────────────────────────────────────────────────────────
-    const card = el('article', { class: 'tl-card', 'aria-live': 'polite', dataset: { role: 'timeline-card' } });
+    // 这条时间线里只要有一个条目写了 src，读片卡就一直是两栏（样式里的 tl-with-media）
+    const hasSrc = (item) => typeof item.src === 'string' && !!item.src.trim();
+    const withMedia = items.some(hasSrc);
+    const card = el('article', { class: withMedia ? 'tl-card tl-with-media' : 'tl-card', 'aria-live': 'polite', dataset: { role: 'timeline-card' } });
     const whenEl = el('span', { class: 'tl-when' });
     const whoEl = el('span', { class: 'tl-who' });
     const workEl = el('p', { class: 'tl-work' });
@@ -215,26 +227,36 @@ function mount(container, config, ctx) {
       figure.dataset.missing = 'true';
     }
 
-    /** 这个条目的 <figure>：没写 src 就不出图（卡片只剩文字，返回 null）；清单里登记过才出 <img> 和署名；
+    /** 这个条目占图那一栏的元素：没写 src 就不是图；清单里登记过才是 <figure>（<img> 和署名）；
      *  写了 src 但清单里没有、或文件加载失败，才是占位框。 */
     function mediaFor(i) {
       if (mediaCache.has(i)) return mediaCache.get(i);
       const item = items[i];
-      if (!item.src) {
-        mediaCache.set(i, null);
-        return null;
+      let media = null;
+      if (!hasSrc(item)) {
+        // 没写 src 不是缺图，不出占位框。别的条目有图时，这一栏换成年份牌，撑住卡片的高度；
+        // 整条时间线都没有图时卡片是单栏，什么都不出
+        if (withMedia) {
+          media = el(
+            'div',
+            { class: 'tl-media tl-plate', 'aria-hidden': 'true', dataset: { role: 'timeline-image', plate: 'true' } },
+            el('div', { class: 'tl-yearplate' }, el('span', { class: 'tl-plate-year', text: yearLabel(item) }), el('span', { class: 'tl-plate-name', text: text(item.name) })),
+          );
+        }
+      } else {
+        const entry = findInManifest(ctx && ctx.manifest, item.src);
+        const url = entry ? srcFor(item.src, ctx) : null;
+        const figure = el('figure', { class: 'tl-media', dataset: { role: 'timeline-image' } });
+        if (entry && url) {
+          const img = el('img', { class: 'tl-img', src: url, alt: workLabel(item), decoding: 'async' });
+          // 文件在但不是图片、传到一半断了：都走 error。换成占位框，文字照常
+          on(img, 'error', () => showMissing(figure));
+          figure.append(img, el('figcaption', { class: 'tl-credit', text: creditText(entry) }));
+        } else showMissing(figure);
+        media = figure;
       }
-      const entry = findInManifest(ctx && ctx.manifest, item.src);
-      const url = entry ? srcFor(item.src, ctx) : null;
-      const figure = el('figure', { class: 'tl-media', dataset: { role: 'timeline-image' } });
-      if (entry && url) {
-        const img = el('img', { class: 'tl-img', src: url, alt: workLabel(item), decoding: 'async' });
-        // 文件在但不是图片、传到一半断了：都走 error。换成占位框，文字照常
-        on(img, 'error', () => showMissing(figure));
-        figure.append(img, el('figcaption', { class: 'tl-credit', text: creditText(entry) }));
-      } else showMissing(figure);
-      mediaCache.set(i, figure);
-      return figure;
+      mediaCache.set(i, media);
+      return media;
     }
 
     function renderCard(i) {
