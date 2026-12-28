@@ -92,7 +92,7 @@ export default {
       type: 'prose',
       role: 'sideline-b',
       html: `
-        <p>约翰·戈萨奇（John Gossage，1946 年生）是美国摄影师，以摄影书出名，多半盯着城市里没人多看一眼的地方：空地、杂物。《池塘》（1985）是他最有名的一本，拍的是柏林的一个池塘。书和展览不一样，顺序是印死的：只能从他定的那一张开始，一张一张往后翻。<a href="https://en.wikipedia.org/wiki/John_Gossage" target="_blank" rel="noopener noreferrer">去看他的作品（英文维基百科）</a>。</p>
+        <p>约翰·戈萨奇（John Gossage，1946 年生）是美国摄影师，以摄影书出名，多半盯着城市里没人多看一眼的地方：空地、杂物。《池塘》（1985）是他最有名的一本，拍的是华盛顿特区到马里兰州皇后镇之间一个没有名字的小池塘（1981 到 1985 年间拍的，书名是在呼应梭罗的《瓦尔登湖》）。书和展览不一样，顺序是印死的：只能从他定的那一张开始，一张一张往后翻。<a href="https://en.wikipedia.org/wiki/John_Gossage" target="_blank" rel="noopener noreferrer">去看他的作品（英文维基百科）</a>。</p>
         <p>去看的时候问自己：一、这本书为什么不让你自己挑着看，非得从第一页翻到最后？二、翻到一半，有没有你想跳过的一页，它为什么还在书里？</p>
       `,
     },

@@ -215,10 +215,15 @@ function mount(container, config, ctx) {
       figure.dataset.missing = 'true';
     }
 
-    /** 这个条目的 <figure>：清单里登记过才出 <img> 和署名，否则直接是占位框。 */
+    /** 这个条目的 <figure>：没写 src 就不出图（卡片只剩文字，返回 null）；清单里登记过才出 <img> 和署名；
+     *  写了 src 但清单里没有、或文件加载失败，才是占位框。 */
     function mediaFor(i) {
       if (mediaCache.has(i)) return mediaCache.get(i);
       const item = items[i];
+      if (!item.src) {
+        mediaCache.set(i, null);
+        return null;
+      }
       const entry = findInManifest(ctx && ctx.manifest, item.src);
       const url = entry ? srcFor(item.src, ctx) : null;
       const figure = el('figure', { class: 'tl-media', dataset: { role: 'timeline-image' } });
@@ -244,8 +249,8 @@ function mount(container, config, ctx) {
       lookEl.hidden = !lookText.textContent;
       const media = mediaFor(i);
       if (media !== mediaEl) {
-        if (mediaEl) mediaEl.replaceWith(media);
-        else card.prepend(media);
+        if (mediaEl) mediaEl.remove();
+        if (media) card.prepend(media);
         mediaEl = media;
       }
       if (isHttpUrl(item.url)) {
