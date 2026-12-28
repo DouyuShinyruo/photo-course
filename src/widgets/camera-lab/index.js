@@ -817,7 +817,12 @@ function mount(container, config, ctx) {
     },
     /** 调试用：直接把相机设成指定的状态（字段同 config.initial）。 */
     setSettings(partial = {}) {
-      camera = createCamera({ ...readout(camera), ...partial });
+      const keep = {};
+      // readout 里没有“最小快门速度”，不带上它 createCamera 会重置回默认的 1/30，标定自动 ISO 时会被它坑
+      if (partial.autoIsoMinShutterLabel === undefined && camera.autoIsoMinShutterIdx !== undefined) {
+        keep.autoIsoMinShutterLabel = BODY.shutters[camera.autoIsoMinShutterIdx].label;
+      }
+      camera = createCamera({ ...readout(camera), ...keep, ...partial });
       requestUpdate();
     },
     getState() {
