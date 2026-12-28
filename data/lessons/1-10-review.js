@@ -1,11 +1,12 @@
-// 第 1.10 课：阶段收尾。
+// 第 1.10 课：阶段收尾（回看 + 摄影史讲一）。按 docs/STAGES-2-6.md 6.5 节的统一结构；没有新的实拍作业。
+// 时间线节点照抄 6.3 表“一 发明与肖像”那一栏（年份和人名不改），url 取 redo-briefs/history-urls.md 的第一节。
 export default {
   id: '1-10-review',
   stage: 1,
   order: 10,
   title: '曝光八步：把阶段 1 串成一套动作',
   status: 'ready',
-  durationMin: 30,
+  durationMin: 38,
   prereq: ['1-9-manual-auto-iso'],
   sections: [
     {
@@ -76,6 +77,133 @@ export default {
           { id: 'rewrite-three', text: '至少三次作业写了“现在会怎么改”，写的是重拍时第一个要做的动作' },
         ],
       },
+    },
+    {
+      type: 'prose',
+      role: 'history',
+      html: `
+        <p>重评做完，回头学一点摄影史。这是<strong>摄影史讲一：发明与肖像</strong>：从 1826 年到 1878 年，六个人、六件事。</p>
+        <p>为什么现在回头看这六个人？因为你这个阶段练的，和他们当年解决的是同一道题——{{exposure}}：光进来多少，进来多久。有人一等等了好几个小时才得到一张照片，有人把马跑的一瞬间拆开来看，做的都是这道题。点一遍时间线，每个节点都可以去看原作。</p>
+      `,
+    },
+    {
+      type: 'widget',
+      id: 'history-invention',
+      widget: 'timeline',
+      role: 'history',
+      config: {
+        title: '摄影史讲一：发明与肖像',
+        axisLabel: '发明与肖像：1826 年到 1878 年的时间线',
+        items: [
+          {
+            year: 1826,
+            label: '1826–27',
+            name: '尼埃普斯',
+            title: '《勒格拉的窗外景色》',
+            look: '现存最早的一张永久照片，年份有 1826、1827 两说。曝光按传统说法要八小时左右；近年有人照他的笔记重做，认为是连续好几天。看它为什么模模糊糊也是一张照片。',
+            url: 'https://en.wikipedia.org/wiki/View_from_the_Window_at_Le_Gras',
+          },
+          {
+            year: 1838,
+            name: '达盖尔',
+            title: '《圣殿大道》',
+            look: '曝光四到五分钟，街上流动的车马都没留下，只留下一个站着擦鞋的人和他的顾客。看曝光长短怎样决定谁留在画里。',
+            url: 'https://en.wikipedia.org/wiki/Boulevard_du_Temple',
+          },
+          {
+            year: 1844,
+            label: '1844–46',
+            name: '塔尔博特',
+            title: '《自然的画笔》',
+            look: '第一本用照片做插图、公开出售的书。它是用负片印的：一张负片能印很多张正片，不像银版那样一张就是一张。',
+            url: 'https://en.wikipedia.org/wiki/The_Pencil_of_Nature',
+          },
+          {
+            year: 1850,
+            label: '1850 年代',
+            name: '纳达尔',
+            title: '巴黎名人的肖像',
+            look: '玻璃顶棚的大窗光，背景干净。看光从哪来。',
+            url: 'https://en.wikipedia.org/wiki/Nadar',
+          },
+          {
+            year: 1864,
+            label: '1864 起',
+            name: '卡梅隆',
+            title: '故意不锐利的肖像',
+            look: '她故意不把肖像拍得锐利。看她要的是清晰，还是情绪。',
+            url: 'https://en.wikipedia.org/wiki/Julia_Margaret_Cameron',
+          },
+          {
+            year: 1878,
+            name: '迈布里奇',
+            title: '把马奔跑的样子分开拍',
+            look: '把马奔跑的样子一张张分开拍。看每一张里马的腿落在哪：这是“凝固”的起点。',
+            url: 'https://en.wikipedia.org/wiki/The_Horse_in_Motion',
+          },
+        ],
+        goals: [
+          {
+            id: 'walk-through',
+            title: '把这一讲的时间线走一遍',
+            hint: '用“下一张”一路走到 1878 年，每个节点都看一眼。',
+            checks: [
+              { key: 'visitedCount', label: '看过的节点数', min: 6 },
+              { key: 'done', label: '六个节点都看过', eq: true },
+            ],
+          },
+          {
+            id: 'back-to-1838',
+            title: '走完以后，回到 1838 年，停在《圣殿大道》那一格',
+            hint: '用“上一张”往回退，停在达盖尔那一格。',
+            checks: [
+              { key: 'visitedCount', label: '看过的节点数', min: 3 },
+              { key: 'index', label: '停在《圣殿大道》', eq: 1 },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      type: 'question',
+      role: 'history',
+      prompt: '读片题一。达盖尔 1838 年拍《圣殿大道》，曝光了四到五分钟。那条街当时是巴黎热闹的地段，照片里却空荡荡的，只剩下一个站着擦鞋的人和他的顾客。行人和车马去哪了？',
+      options: [
+        '被当年的底片漏掉了：那种感光材料拍不下会动的东西，换今天的相机、同样曝四到五分钟，就全拍到了',
+        '被达盖尔躲开了：他特意挑了人车最少的清早去拍，为的是让街两边的房子看得清楚',
+        '被曝光时间筛掉了：车马一直在走，在底片上留不下影子；站着不动的那两个人才留了下来',
+      ],
+      answer: 2,
+      reveal:
+        '是曝光时间干的。四到五分钟里车马一直在动，每一样东西在一个位置上只停一眨眼，底片上攒不够光，等于没拍进去；擦鞋的人和顾客一直站着，才留了下来。换成今天的相机，把快门打开四到五分钟，走路的人一样会消失。这就是你在 1.3 学的{{shutter}}：它决定谁留在画里。',
+    },
+    {
+      type: 'figure',
+      role: 'history',
+      src: 'figures/reading-cameron-pomona.jpg',
+      alt: '棕褐色调的照片：一个长发的年轻女子穿着白衣服坐在花叶前，脸和衣服都柔柔地融在光里',
+      caption: '茱莉亚·玛格丽特·卡梅隆《波莫娜》，1872。看什么：她要的是清晰，还是情绪。',
+    },
+    {
+      type: 'question',
+      role: 'history',
+      prompt: '读片题二。上面这张是卡梅隆 1872 年拍的《波莫娜》。脸是虚的，白衣服和身后的叶子化在一起。她从 1864 年起一直这么拍。为什么拍得这么模糊？',
+      options: [
+        '是故意的。她要的是这个人当下的情绪，不要求每根睫毛都清楚',
+        '是镜头的问题。那个年代的镜头本来就只能拍到这么清楚，她想拍锐也拍不了',
+        '是模特的问题。那时曝光要好几秒，她坐不住、动了，这张照片就虚了',
+      ],
+      answer: 0,
+      reveal:
+        '是故意的。那个年代把人拍清楚早就做得到，同时代摄影馆里给客人拍的肖像，基本都是实的。卡梅隆偏要把焦点放松，让脸的轮廓化开，因为她要的不是一张“长得准”的记录，是这个人当下的情绪。你看这张：眼睛是虚的，神情却是定的。所以拍人像之前先问自己要什么：是每一根睫毛，还是这个人当时的状态。两种都对，但得是你自己选的。',
+    },
+    {
+      type: 'prose',
+      role: 'history',
+      html: `
+        <p>想接着看，找一本博蒙特·纽霍尔的《摄影的历史》（英文原名 The History of Photography）。先翻开头讲发明的那几章，对着上面的时间线看：尼埃普斯、达盖尔、塔尔博特这三步是怎么接上的。纳达尔那间玻璃顶棚的摄影棚，<a href="https://expositions.bnf.fr/les-nadar/en/" target="_blank" rel="noopener noreferrer">法国国家图书馆的纳达尔展</a>页上有介绍。</p>
+        <p>这门课六讲一共推荐十二本摄影集，取其中五本读完就够，这本可以算在里面。它有没有中译本、中文书名是什么，这门课没有核对过，以你能找到的版本为准。</p>
+      `,
     },
     {
       type: 'prose',
