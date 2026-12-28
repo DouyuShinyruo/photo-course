@@ -46,7 +46,7 @@ for (const l of Object.values(LESSONS)) {
   if (!quiz) problems.push('（这一课没有小测）');
   lines.push(`${problems.length ? '✗' : '✓'} ${l.id}  题数 ${qs.length}  答案位置 ${qs.map((q) => q.answer + 1).join(' ')}`);
   lines.push(...problems);
-  bad += problems.filter((p) => p.startsWith('✗')).length;
+  bad += problems.filter((p) => p.includes('✗')).length;   // 逐题的行是缩进的，按“含 ✗”数，别漏掉
 }
 console.log(lines.join('\n'));
 console.log(bad ? `\n${bad} 处不过。` : '\n全部通过。');

@@ -11,7 +11,7 @@ export default {
     {
       type: 'question',
       prompt: '拍一大面白墙，按相机测光、0 补偿拍出来会怎样？',
-      options: ['白墙变灰', '白墙更白', '没有任何影响'],
+      options: ['白墙被拍成灰色，比眼见的暗', '白墙被拍得更白，几乎接近纯白', '和眼睛看到的一样，测光本来就很准'],
       answer: 0,
       reveal:
         '{{metering}}表把测到的区域都当成{{mid-gray}}（中灰）来曝光。雪、白墙这种大面积浅色会被压暗成灰；深色建筑、夜景又会被提亮。所以要“白加黑减”。',
@@ -40,6 +40,7 @@ export default {
       widget: 'camera-lab',
       config: {
         sceneId: 'white-facade',
+        unlock: { modes: ['P', 'S', 'A', 'M'], controls: ['aperture', 'shutter', 'program', 'iso', 'ec', 'metering'] },
         initial: { mode: 'P', apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100, isoAuto: false, ecSteps: 0 },
         missions: [
           {
@@ -62,6 +63,7 @@ export default {
       widget: 'camera-lab',
       config: {
         sceneId: 'backlit-subject',
+        unlock: { modes: ['P', 'S', 'A', 'M'], controls: ['aperture', 'shutter', 'program', 'iso', 'ec', 'metering'] },
         initial: { mode: 'P', apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100, isoAuto: false, ecSteps: 0 },
         missions: [
           {
@@ -78,10 +80,34 @@ export default {
       },
     },
     {
+      type: 'widget',
+      id: 'black-lab',
+      widget: 'camera-lab',
+      config: {
+        sceneId: 'night-street',
+        unlock: { modes: ['P', 'S', 'A', 'M'], controls: ['aperture', 'shutter', 'program', 'iso', 'ec', 'metering'] },
+        initial: { mode: 'P', apertureLabel: 'f/5.6', shutterLabel: '1/60', iso: 100, isoAuto: false, ecSteps: 0 },
+        missions: [
+          {
+            id: 'make-black-black',
+            title: '黑物要黑：把夜景拍回夜里',
+            conditions: [
+              { type: 'exposure', min: -2.33, max: -0.33 },
+              { type: 'noClipLow', maxFraction: 0.25 },
+              { type: 'noClipHigh', maxFraction: 0.02 },   // 压暗的同时亮部也不能死白
+            ],
+            hint: '按住 ± 键转主指令拨盘，一格一格往下减。减到 6 到 8 格之间才过：不减太亮，减过 9 格暗部就死黑了。',
+          },
+        ],
+      },
+    },
+    {
       type: 'prose',
       html: `
+        <p>从这一课起，实验室里的 ± 键和“测光”按钮开锁了（自动 ISO 还锁着，到 1.9 才开）。三个任务各用一张场景，每张下面有自己的任务面板。</p>
         <p>白墙那张：一开始矩阵测光把白墙拍成了灰（亮度 −1.6 挡）。按住 ± 键转主拨盘加曝光补偿，加 1 挡时还偏暗，加到 1 挡多（4 格）白墙亮起来、高光又没溢出；再加一格，高光就溢出了——“白加”也要有度。</p>
         <p>逆光那张：矩阵测光按亮背景来曝光，人影糊成一团。切到{{spot-metering}}按主体测光，或者加 1 挡补偿，主体就显出来了；代价是背景会更亮，这就是逆光要做的取舍。</p>
+        <p>夜景那张是“黑减”的另一半。夜里的画面大部分是黑的和暗的，测光表照样想把它拍成中灰：一开始 0 补偿，相机给了 f/4、3.2 秒，夜景被提亮了 1.67 挡，夜不像夜。按住 ± 键转主指令拨盘往下减：减 2 挡（6 格）时亮度 −0.33，暗部溢出 4%；减 2.33 挡（7 格）时 −0.67、14%；减 2.67 挡（8 格）时 −1.00、21%；减到 3 挡（9 格），暗部溢出 27%，黑成一片，又过头了。所以这个任务的窗口是 6 到 8 格，7 格站在中间：<strong>黑物要黑，但黑里还要有东西。</strong>“暗部溢出”就是已经黑到看不出细节的像素占画面的比例，下一课的直方图会讲怎么看它。</p>
       `,
     },
     {
@@ -108,36 +134,36 @@ export default {
         ],
       },
     },
-    { type: 'quiz', ids: ['q-meter-1', 'q-meter-2', 'q-meter-3', 'q-meter-4'], review: 1 },
+    { type: 'quiz', ids: ['q-meter-1', 'q-meter-2', 'q-meter-3', 'q-meter-4'], review: 3 },
   ],
   questions: [
     {
       id: 'q-meter-1',
       prompt: '用矩阵测光拍雪景，0 补偿，雪为什么会变灰？',
-      options: ['测光表把画面当成中灰来曝光，把亮的东西压暗了', '雪太冷', '镜头没擦干净'],
-      answer: 0,
-      explain: '测光表的目标是把测到的区域拍成中灰，大面积亮的东西就会被压暗。所以要加曝光补偿。',
+      options: ['雪地反射的光线太杂，测光表根本测不准', '0 补偿的时候，相机默认会稍微欠曝一点', '测光表想把画面拍成中灰，就把雪压暗了'],
+      answer: 2,
+      explain: '测光表的目标是把测到的区域拍成中灰，大面积亮的东西就会被压暗，雪也一样。所以要加曝光补偿，把白加回来。',
     },
     {
       id: 'q-meter-2',
       prompt: '“白加黑减”里的“黑减”是指什么？',
-      options: ['拍深色物或夜景时减曝光补偿，让画面按你想要的暗度出现', '把黑色物体涂白', '减少 ISO'],
-      answer: 0,
-      explain: '深色物和夜景会被测光表提亮，减曝光补偿才能还原现场该有的暗。',
+      options: ['画面里黑色占得太多时，把 ISO 降一两挡', '拍深色的东西和夜景时，减一点曝光补偿', '用点测光对着画面里最黑的地方测一次'],
+      answer: 1,
+      explain: '深色的东西和夜景会被测光表提亮成中灰，减曝光补偿才能还原现场该有的暗。它调的是补偿，不是 ISO；对黑处测光反而会把黑拍得更亮。',
     },
     {
       id: 'q-meter-3',
       prompt: '逆光拍一个人或雕塑，想让主体有亮度，哪种做法最直接？',
-      options: ['用点测光测主体，或加 1 挡左右曝光补偿', '用亮部重点测光再减补偿', '把 ISO 调到 100'],
+      options: ['用点测光按主体测光，或者加 1 挡左右的补偿', '用亮部重点测光，先把背景的亮处保住', '把 ISO 固定在 100，让画面更干净'],
       answer: 0,
-      explain: '点测光按主体亮度来曝光；或者直接加曝光补偿让整体变亮，两种都能把主体提起来。',
+      explain: '点测光按主体亮度来曝光；或者直接加曝光补偿让整体变亮，两种都能把主体提起来。保住背景亮处、或者固定 ISO，都不会让黑着的主体变亮。',
     },
     {
       id: 'q-meter-4',
       prompt: 'Z5II 的“亮部重点测光”有什么特点？',
-      options: ['优先保住高光，画面会整体偏暗', '只测中央一个点', '让暗部自动变亮'],
-      answer: 0,
-      explain: '亮部重点测光会按最亮的区域来定曝光，避免高光溢出，所以画面通常偏暗一些。',
+      options: ['只测画面正中央很小的一个点', '优先提亮暗部，画面整体会偏亮', '优先保住高光，画面整体会偏暗'],
+      answer: 2,
+      explain: '亮部重点测光按画面里最亮的部分来定曝光，高光不容易溢出，代价是其余部分会暗一些。只测中央一个点的是点测光；它也不会提亮暗部。',
     },
   ],
   fieldGuide: [

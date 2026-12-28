@@ -64,8 +64,18 @@ export const MISSION_SOLUTIONS = {
     {
       widget: 'black-lab',
       mission: 'make-black-black',
-      pass: { set: { mode: 'P', iso: 100, isoAuto: false, ecSteps: -3 } },
+      // 测光表把夜景提亮 1.67 挡：0 补偿是 +1.67，减 2.33 挡（7 格）是 −0.67、暗部溢出 0.14。
+      // 能过的窗口是 −6 到 −8 格（−0.33/0.04、−0.67/0.14、−1.00/0.21），7 格在中间
+      pass: { set: { mode: 'P', iso: 100, isoAuto: false, ecSteps: -7 } },
+      // 不减：太亮（+1.67 挡）
       fail: { set: { mode: 'P', iso: 100, isoAuto: false, ecSteps: 0 } },
+    },
+    {
+      widget: 'black-lab',
+      mission: 'make-black-black',
+      pass: { set: { mode: 'P', iso: 100, isoAuto: false, ecSteps: -7 } },
+      // 压过头：−3 挡时暗部溢出 0.27，超过 0.25
+      fail: { set: { mode: 'P', iso: 100, isoAuto: false, ecSteps: -9 } },
     },
   ],
   '1-9-manual-auto-iso': [
@@ -76,28 +86,5 @@ export const MISSION_SOLUTIONS = {
       fail: { set: { mode: 'M', apertureLabel: 'f/4', shutterLabel: '1/60', isoAuto: false, ecSteps: 0 } },
     },
   ],
-  '2-2-dof': [
-    {
-      widget: 'dof-lab',
-      mission: 'front-to-back',
-      pass: { set: { mode: 'A', apertureLabel: 'f/16', isoAuto: true, ecSteps: 0 } },
-      fail: { set: { mode: 'A', apertureLabel: 'f/4', isoAuto: true, ecSteps: 0 } },
-    },
-  ],
-  '3-7-night-handheld': [
-    {
-      widget: 'night-lab',
-      mission: 'night-handheld',
-      pass: { set: { mode: 'M', apertureLabel: 'f/4', shutterLabel: '1/30', isoAuto: true, ecSteps: -3 } },
-      fail: { set: { mode: 'M', apertureLabel: 'f/4', shutterLabel: '1/15', isoAuto: true, ecSteps: -3 } },
-    },
-  ],
-  '3-8-long-exposure': [
-    {
-      widget: 'trails-lab',
-      mission: 'long-trails',
-      pass: { set: { mode: 'S', shutterLabel: '1/2', iso: 200, isoAuto: false, ecSteps: 0 } },
-      fail: { set: { mode: 'S', shutterLabel: '1/8', iso: 200, isoAuto: false, ecSteps: 0 } },
-    },
-  ],
 };
+// 阶段 2–6 的任务正解在各阶段的文件里（debug/mission-solutions-s<阶段号>.js，由写课文的任务校准后写），试玩脚本会自动合并。
