@@ -1,6 +1,6 @@
 # 摄影系统课（互动版）
 
-在线版：<https://douyushinyruo.github.io/photo-course/>（这是主干 `main` 上的旧版，45 课。阶段 2–6 重做后的 49 课版在本地分支 `redo-stages-2-6` 上，没有推送；验收后由负责人决定什么时候合并。）
+在线版：<https://douyushinyruo.github.io/photo-course/>（GitHub Pages，从 `main` 分支的根目录发布；2026-12-29 起是重做后的 49 课版。）
 
 自用的互动式摄影课程加实拍作业：在浏览器里学曝光、景深、用光，在相机实验室里做任务，出门拍作业。
 器材按尼康 Z5II 加 NIKKOR Z 24-120mm f/4 S 建模。给纯新手、每周只有几小时的人用。
