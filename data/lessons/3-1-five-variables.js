@@ -78,7 +78,7 @@ export default {
             title: '把主体压成暗轮廓',
             hint: '把灯拖到罗盘环的正上方（主体正后方）。灯太高主体又会亮起来，把“高度”留在 45° 以内。',
             checks: [
-              { key: 'position', label: '光位（back 是逆光）', eq: 'back' },
+              { key: 'position', label: '光位', eq: 'back', names: { front: '顺光', right: '右侧光', back: '逆光', left: '左侧光', between: '之间' } },
               { key: 'subjectLuma', label: '主体的亮度', max: 0.2 },
             ],
           },

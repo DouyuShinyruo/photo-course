@@ -73,21 +73,21 @@ export default {
             title: '选出橙色的互补色：方案选“互补”，基色落在蓝色一段（190°–230°）',
             hint: '先点“互补”，再把基色拖到色轮的左下方。度数按钮里没有 190°–230°，只能直接在色轮上点或者拖。',
             checks: [
-              { key: 'scheme', label: '配色方案', eq: 'complementary' },
+              { key: 'scheme', label: '配色方案', eq: 'complementary', names: { mono: '单色', analogous: '邻近', complementary: '互补', triadic: '三角' } },
               { key: 'baseHue', label: '基色的色相（度）', min: 190, max: 230 },
             ],
           },
           {
             id: 'triadic',
             title: '配一组三角配色',
-            checks: [{ key: 'scheme', label: '配色方案', eq: 'triadic' }],
+            checks: [{ key: 'scheme', label: '配色方案', eq: 'triadic', names: { mono: '单色', analogous: '邻近', complementary: '互补', triadic: '三角' } }],
           },
           {
             id: 'winter-shanghai',
             title: '配一组“冬天的上海”：蓝色系的邻近色',
             hint: '点“邻近”，把基色调到 200°–240°：点 240° 的度数按钮，或者在色轮上拖。',
             checks: [
-              { key: 'scheme', label: '配色方案', eq: 'analogous' },
+              { key: 'scheme', label: '配色方案', eq: 'analogous', names: { mono: '单色', analogous: '邻近', complementary: '互补', triadic: '三角' } },
               { key: 'baseHue', label: '基色的色相（度）', min: 200, max: 240 },
             ],
           },

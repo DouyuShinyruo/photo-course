@@ -97,9 +97,9 @@ export default {
         // 一次只能停在一格上，三盏灯互相排斥：亮过的保持亮
         holdGoals: true,
         goals: [
-          { id: 'dawn', title: '找出影子最长、颜色最暖的一格', hint: '先读每一格图下面那句说明，再比一比天边的颜色。', checks: [{ key: 'id', label: '选中的时刻', eq: 'dawn' }] },
-          { id: 'blue', title: '找出天没黑透、灯已经亮的一格', checks: [{ key: 'id', label: '选中的时刻', eq: 'blue' }] },
-          { id: 'noon', title: '找出光最硬、影子边缘最清楚的一格', checks: [{ key: 'id', label: '选中的时刻', eq: 'noon' }] },
+          { id: 'dawn', title: '找出影子最长、颜色最暖的一格', hint: '先读每一格图下面那句说明，再比一比天边的颜色。', checks: [{ key: 'id', label: '选中的时刻', eq: 'dawn', names: { dawn: '清晨', overcast: '上午（阴天）', noon: '正午', golden: '黄金时刻', blue: '蓝调时刻', night: '夜晚' } }] },
+          { id: 'blue', title: '找出天没黑透、灯已经亮的一格', checks: [{ key: 'id', label: '选中的时刻', eq: 'blue', names: { dawn: '清晨', overcast: '上午（阴天）', noon: '正午', golden: '黄金时刻', blue: '蓝调时刻', night: '夜晚' } }] },
+          { id: 'noon', title: '找出光最硬、影子边缘最清楚的一格', checks: [{ key: 'id', label: '选中的时刻', eq: 'noon', names: { dawn: '清晨', overcast: '上午（阴天）', noon: '正午', golden: '黄金时刻', blue: '蓝调时刻', night: '夜晚' } }] },
         ],
       },
     },

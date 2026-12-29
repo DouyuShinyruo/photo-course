@@ -60,7 +60,7 @@ export default {
             title: '暗部亮到看得见细节',
             hint: '灯留在逆光（罗盘环顶上）别动，把“反光板”往右拉过一半，看暗部亮度的读数。',
             checks: [
-              { key: 'position', label: '光位保持逆光', eq: 'back' },
+              { key: 'position', label: '光位保持逆光', eq: 'back', names: { front: '顺光', right: '右侧光', back: '逆光', left: '左侧光', between: '之间' } },
               { key: 'shadowLuma', label: '暗部亮度', min: 0.25 },
             ],
           },
@@ -69,7 +69,7 @@ export default {
             title: '补了光，主体仍然比背景暗',
             hint: '反光板拉到三成到六成之间：主体亮起来了，可还是比背景暗。拉到七八成就过头了。',
             checks: [
-              { key: 'position', label: '光位保持逆光', eq: 'back' },
+              { key: 'position', label: '光位保持逆光', eq: 'back', names: { front: '顺光', right: '右侧光', back: '逆光', left: '左侧光', between: '之间' } },
               { key: 'fill', label: '反光板大小', min: 0.3, max: 0.6 },
               { key: 'subjectLuma', label: '主体亮度（这时背景约 0.65 到 0.79）', min: 0.35, max: 0.6 },
             ],

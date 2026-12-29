@@ -229,7 +229,7 @@ export const samples = [
       { eval: settled('generated', true), equals: true },
       { expectCount: CANVAS, equals: 1 },
       { expectCount: PASSED, equals: 3 },
-      { expectText: '[data-goal="generate"]', contains: '已生成：true · 通过' },
+      { expectText: '[data-goal="generate"]', contains: '已生成：是 · 通过' },
       { eval: "window.__results.debug", equals: { passed: ['generate'] } },
       { screenshot: 'goals-done' },
       // 再舍弃一张：精选这一条灭了，但结果已经记过，不再重复记

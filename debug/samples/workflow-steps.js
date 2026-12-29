@@ -107,7 +107,7 @@ export const samples = [
       ...SHUFFLED.map((id, i) => ({ eval: `root.querySelector('${row(id)}').getAttribute('aria-label')`, equals: `${FIVE.find((s) => s.id === id).title}，第 ${i + 1} 位，共 5 位，按上下箭头移动` })),
       { expectCount: '[data-role="goal-list"] > li', equals: 2 },
       { expectCount: PASSED, equals: 0 },
-      { expectText: '[data-goal="order"]', contains: '顺序对不对：false · 未通过' },
+      { expectText: '[data-goal="order"]', contains: '顺序对不对：否 · 未通过' },
       { expectText: '[data-goal="visit"]', contains: '看过的步骤：0 · 未通过' },
       { screenshot: 'order-shuffled' },
       // 调试台把焦点放在排头（导出）上：它就是选中的那一步，排头所以上移是灰的
@@ -163,7 +163,7 @@ export const samples = [
       { eval: 'document.activeElement.dataset.role', equals: 'step-btn' },
       { eval: 'document.activeElement.dataset.index', equals: '0' },
       { expectCount: PASSED, equals: 1 },
-      { expectText: '[data-goal="order"]', contains: '顺序对不对：true · 通过' },
+      { expectText: '[data-goal="order"]', contains: '顺序对不对：是 · 通过' },
       { eval: 'window.__results.debug', equals: { passed: ['order'] } },
       { screenshot: 'order-sorted-by-keyboard' },
       // 讲解阶段顺序固定是对的，方向键不再排序

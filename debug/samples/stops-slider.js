@@ -35,7 +35,7 @@ export const samples = [
       // 一开始亮度就是 0、也锁着：后两盏灯先亮，“光圈”还没到 f/8
       { expectCount: PASSED, equals: 2 },
       { expectText: '[data-goal="aperture"]', contains: '光圈：5.6 · 未通过' },
-      { expectText: '[data-goal="locked"]', contains: '锁定：true · 通过' },
+      { expectText: '[data-goal="locked"]', contains: '锁定：是 · 通过' },
       { eval: 'window.__results.debug', equals: { passed: ['locked'] } },
       // 光圈收一挡到 f/8：快门自己慢一挡，亮度还是 0
       ...times(btn('aperture', 'plus'), 3),

@@ -9,6 +9,8 @@
 //   key 是组件 getState() 返回对象里的一级字段名。
 //   条件三种写法：{ eq } 等于；{ min, max } 范围（可以只给一端，含端点）；{ in } 在列表里。
 //   state 里取不到这个字段（undefined）或是 NaN：这一条不通过，面板上显示“—”。
+//   面板上显示的是现在的取值：布尔值显示成“是 / 否”，数字最多两位小数。取值是组件内部的英文代号时
+//   （比如手稳程度的 steady / normal / shaky），给条件加 names: { steady: '手稳', … }，面板换成中文；判定不受影响。
 //
 // evaluateGoals(goals, state)  纯函数，Node 里也能跑：
 //   → [{ id, title, passed, checks: [{ key, value, passed, target }] }]，和 goals 等长同序
@@ -83,11 +85,14 @@ const CSS = `
   .goal-hint[hidden] { display: none; }
 `;
 
-const show = (v) => {
+// names：可选的“取值 → 显示文字”对照，见文件头
+const show = (v, names) => {
   if (v === null) return '—';
+  if (typeof v === 'boolean') return v ? '是' : '否';
+  if (typeof v === 'string' && isObj(names) && has(names, v)) return String(names[v]);
   if (typeof v === 'number') return String(Math.round(v * 100) / 100);
-  if (Array.isArray(v)) return v.map(show).join(' / ');
-  if (isObj(v)) return Object.entries(v).map(([k, x]) => `${k} ${show(x)}`).join('，');
+  if (Array.isArray(v)) return v.map((x) => show(x, names)).join(' / ');
+  if (isObj(v)) return Object.entries(v).map(([k, x]) => `${k} ${show(x, names)}`).join('，');
   return String(v);
 };
 
@@ -135,9 +140,10 @@ export function attachGoals(root, config, ctx, getState) {
       if (held) return;   // 亮过的灯保持亮，行里留着达成时的读数
       r.checks.forEach((c, ci) => {
         const node = row.checkEls[ci];
-        const label = row.goal.checks[ci].label || c.key;
+        const check = row.goal.checks[ci];
+        const label = check.label || c.key;
         node.dataset.passed = String(c.passed);
-        node.textContent = `${label}：${show(c.value)} · ${c.passed ? '通过' : '未通过'}`;
+        node.textContent = `${label}：${show(c.value, check.names)} · ${c.passed ? '通过' : '未通过'}`;
       });
       if (row.hint) row.hint.hidden = r.passed;
       if (r.passed && !reported.has(r.id)) {

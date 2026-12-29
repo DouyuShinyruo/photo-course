@@ -65,7 +65,7 @@ export const samples = [
       { expect: 'nearM', equals: 1.68 },
       { expect: 'farM', equals: 2.48 },
       { expect: 'blurRatio', equals: 4.81 },
-      { expectText: '[data-goal="to-infinity"]', contains: '远界到无穷远：false · 未通过' },
+      { expectText: '[data-goal="to-infinity"]', contains: '远界到无穷远：否 · 未通过' },
       { expectText: '[data-goal="to-infinity"]', contains: '对焦距离要不小于超焦距。' },
       { eval: RESULTS_TEXT, notContains: 'to-infinity' },
       // 焦段换成 24 mm：f/8 的超焦距是 2.4 m，对焦在 2 m 还差一点，远界是有限的 12 m

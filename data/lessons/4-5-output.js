@@ -99,7 +99,7 @@ export default {
             hint: '排对以后用“下一步”一路点到底，停在最后一步。',
             checks: [
               { key: 'visited', label: '看过的步骤数', min: 5 },
-              { key: 'id', label: '停在最后一步', eq: 'print' },
+              { key: 'id', label: '停在最后一步', eq: 'print', names: { pick: '挑照片', open: '打开导出对话框', place: '定位置和文件名', settings: '按 6 寸填参数', print: '送冲印，打小样' } },
             ],
           },
         ],

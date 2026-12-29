@@ -80,14 +80,14 @@ export default {
             id: 'neutral',
             title: '让白墙变回中性',
             hint: '设定要和现场光（5200 K）对上：拖滑杆，或者点一个接近 5200 K 的预设。',
-            checks: [{ key: 'cast', label: '画面的偏色', eq: 'neutral' }],
+            checks: [{ key: 'cast', label: '画面的偏色', eq: 'neutral', names: { warm: '偏暖', neutral: '接近中性', cool: '偏冷' } }],
           },
           {
             id: 'cloudy-on-sunny',
             title: '用“阴天”预设去拍晴天，让画面偏暖',
             checks: [
-              { key: 'preset', label: '白平衡预设', eq: 'cloudy' },
-              { key: 'cast', label: '画面的偏色', eq: 'warm' },
+              { key: 'preset', label: '白平衡预设', eq: 'cloudy', names: { tungsten: '白炽灯', daylight: '晴天', flash: '闪光灯', cloudy: '阴天', shade: '背阴', manual: '手动' } },
+              { key: 'cast', label: '画面的偏色', eq: 'warm', names: { warm: '偏暖', neutral: '接近中性', cool: '偏冷' } },
             ],
           },
           {
@@ -95,7 +95,7 @@ export default {
             title: '手动把 K 值调到中性，和现场相差 100 K 以内',
             hint: '用滑杆把 K 值拖到 5100 或者 5300，看面板上“和现场相差”这一行。',
             checks: [
-              { key: 'cast', label: '画面的偏色', eq: 'neutral' },
+              { key: 'cast', label: '画面的偏色', eq: 'neutral', names: { warm: '偏暖', neutral: '接近中性', cool: '偏冷' } },
               { key: 'absDiffK', label: '和现场相差（K）', max: 100 },
             ],
           },

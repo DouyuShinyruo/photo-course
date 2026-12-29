@@ -167,7 +167,7 @@ export default {
             hint: '排对以后用“下一步”一路点到底，停在最后一步。',
             checks: [
               { key: 'visited', label: '看过的步骤数', min: 5 },
-              { key: 'id', label: '停在最后一步', eq: 'backup' },
+              { key: 'id', label: '停在最后一步', eq: 'backup', names: { import: '导入', cull: '挑片', edit: '修改照片', export: '导出', backup: '备份' } },
             ],
           },
         ],
