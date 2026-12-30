@@ -90,6 +90,7 @@ export default {
             title: '只把前景提亮，天空基本不动',
             hint: '用“前景（径向）”蒙版：把椭圆从左边的车上拖到两个人身上，幅度往上拉。',
             checks: [
+              { key: 'mask', label: '蒙版', eq: 'subject', names: { subject: '前景（径向）', sky: '天空（线性）' } },
               { key: 'subjectLuma', label: '前景亮度', min: 0.47 },
               { key: 'skyLuma', label: '天空亮度（基本不动）', min: 0.95, max: 1 },
             ],
