@@ -54,9 +54,10 @@ npm run verify        # 全部跑一遍：单元测试、素材校验、试玩�
 node tools/diag-lessons.mjs            # 逐课体检：内容标准（段落数、讲解字数、副线、作业张数、真机验证……）；可以只给阶段号，如 2 5
 node tools/diag-quiz.mjs               # 小测质量：题数、答案位置分布、解析和干扰项
 node tools/playtest.mjs --stage=4      # 只试玩一个阶段；--missions 只跑相机实验室任务的正解和反解；--only=组件名 只跑一个组件的调试场景
+node tools/audit-goals.mjs             # 课文里每盏任务灯的正反解（相机实验室以外）：按正解操作要亮、按反例操作要不亮；约 6 分钟，明细在 tools/screenshots/goals-audit.txt
 ```
 
-任务灯能不能亮，靠三样东西保证：`tools/playtest.mjs` 检查每一盏灯的 `key` 都在组件的 `getState()` 里；相机实验室的每个任务在 `debug/mission-solutions-s<阶段号>.js` 里有一组“能过的解”和“不能过的解”，试玩按它逐一验证；课文里写的操作步骤由写课文的人照着走过一遍。
+任务灯能不能亮，靠三样东西保证：`tools/playtest.mjs` 检查每一盏灯的 `key` 都在组件的 `getState()` 里；相机实验室的每个任务在 `debug/mission-solutions-s<阶段号>.js` 里有一组“能过的解”和“不能过的解”，试玩按它逐一验证；其余组件的每一盏灯由 `tools/audit-goals.mjs` 在无头浏览器里用组件自己的控件按正解、反例各走一遍（改了任务灯的条件以后要跑）。
 
 调试页：`debug/widgets.html?w=组件名&n=场景序号` 看单个组件（场景定义在 `debug/widget-samples.js` 和 `debug/samples/<组件名>.js`）；`debug/frame.html` 看画面引擎。
 
@@ -74,7 +75,7 @@ node tools/playtest.mjs --stage=4      # 只试玩一个阶段；--missions 只�
    - 讲解里的每一句“越……越……”的方向句，对照 `docs/STAGES-2-6.md` 的 D-40 表，别写反。
 2. 在 `data/lessons/index.js` 加一行 import 和注册。
 3. 配图放进 `assets/figures/`，在 `assets/manifest.json` 登记（见下面“素材与许可”），并把来源抄进 `CREDITS.md`（`node tools/check-assets.mjs` 会打印 `npm run check` 用的清单，两边要一致）。
-4. 跑 `node tools/diag-lessons.mjs <阶段>` 和 `node tools/diag-quiz.mjs <阶段>`，再跑 `npm run test:ui`（试玩会走一遍这一课的直觉题、术语弹窗、小测、作业清单，并在 390 像素宽度下检查有没有横向溢出）。有任务灯的课，照课文写的步骤亲手把每盏灯点亮一次、再按反例确认它不亮。
+4. 跑 `node tools/diag-lessons.mjs <阶段>` 和 `node tools/diag-quiz.mjs <阶段>`，再跑 `npm run test:ui`（试玩会走一遍这一课的直觉题、术语弹窗、小测、作业清单，并在 390 像素宽度下检查有没有横向溢出）。有任务灯的课，跑 `node tools/audit-goals.mjs --only=<课文 id>/<组件 id>`（每盏灯按正解走一遍、按反例走一遍），再照课文写的步骤亲手把每盏灯点亮一次。
 5. 发布前自检（`docs/EXECUTION.md` 7.4）：`npm run verify` 全绿；没有“还没做好”的占位框；页面看不到 `{{`；手机宽度截图 `tools/screenshots/lesson-mobile.png` 不乱；小测正确选项确实正确。
 
 ## 怎么加一个组件
